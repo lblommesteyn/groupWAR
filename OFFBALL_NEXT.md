@@ -56,11 +56,11 @@ B does not meet the frozen minimum (−0.1% with CI below 0). It beats the team/
 range −0.05% to +0.34%). Post-hoc (not pre-specified) game bootstrap on the game-level secondary: B −4.9% (CI
 −12.7% to +2.1%), event rates alone −5.8% (CI −12.5% to +1.0%).
 
-**Reading:** existing tracking adds little measurable to lineup prediction beyond box stats and DARKO at one
-season's scale. The only hint is the event-rate group (drives, cuts, screens, touches, passing, help counts), whose
-gain shows at game level but with an interval that includes zero. Gravity, holes, and both EPV credits add nothing
-or slightly hurt, matching the earlier rating-model results. A Bayesian HELP would need to beat this baseline, not
-just box stats.
+**Reading: inconclusive.** The primary comparison neither shows a useful gain nor rules one out (B −0.08%, CI
+−0.30% to +0.14%; the interval includes improvements above the −0.1% bar). The event-rate group is the only one
+leaning toward a gain, at stint and at game level, with intervals that include zero. Gravity, holes and both EPV
+credits lean toward no gain. A Bayesian HELP should be compared against a baseline that includes the existing
+tracking rates, not only box stats.
 
 ## 2. Holder errors (`holder_audit.py` → results/holder_audit/)
 

@@ -1,0 +1,62 @@
+{
+ "games": 575,
+ "totals": {
+  "raw": {
+   "passes": 301249.0,
+   "catches": 301249.0,
+   "lost_pass": 36863.0,
+   "pot_ast": 43944.0,
+   "touches": 618791.0,
+   "drives": 27301.0,
+   "drive_kick": 3585.0,
+   "help_n": 53840.0,
+   "cuts": 36337.0
+  },
+  "clean": {
+   "passes": 299322.0,
+   "catches": 299322.0,
+   "lost_pass": 17967.0,
+   "pot_ast": 42414.0,
+   "touches": 548686.0,
+   "drives": 28381.0,
+   "drive_kick": 3315.0,
+   "help_n": 55860.0,
+   "cuts": 36337.0
+  }
+ },
+ "change_pct": {
+  "passes": -0.6396701731789981,
+  "catches": -0.6396701731789981,
+  "lost_pass": -51.26007107397662,
+  "pot_ast": -3.4817039868924087,
+  "touches": -11.329350297596442,
+  "drives": 3.9558990513168015,
+  "drive_kick": -7.531380753138075,
+  "help_n": 3.7518573551263,
+  "cuts": 0.0
+ },
+ "players_500min": 263,
+ "player_rate_r_raw_vs_clean": {
+  "passes": 0.999523077193294,
+  "lost_pass": 0.9232708747737007,
+  "pot_ast": 0.9978307093549239,
+  "drives": 0.9988172459300871,
+  "help_n": 0.9953279307917138
+ },
+ "lost_pass_share": {
+  "raw": 0.11249606549085628,
+  "clean": 0.05867764211326819
+ },
+ "box_agreement": {
+  "raw": {
+   "passes_vs_ast": 0.7972959831749199,
+   "pot_ast_vs_ast": 0.9611216498741018,
+   "lost_pass_vs_tov": 0.23050329487690155
+  },
+  "clean": {
+   "passes_vs_ast": 0.7883723585498896,
+   "pot_ast_vs_ast": 0.9593115549787226,
+   "lost_pass_vs_tov": 0.27181645965671725
+  }
+ }
+}
