@@ -120,3 +120,51 @@ teams in 2025-26 (traded); report n and r if n ≥ 10, else "insufficient".
 - *Candidate for a separate DUNCAN-prior experiment* only if, in addition, the primary prediction criterion is met
   and the review gate passes. Even then DUNCAN is not changed here; that would be its own pre-registered experiment.
 No other features, targets, windows or model classes will be tried for this question.
+
+## 4. Results (dev: `eval_dev.json`; test, run once: `eval_test.json`)
+
+Implementation note: the first dev run stopped with an error before producing any result because the defending
+and attacking team fields were empty (player_games.pkl has no `team` map; pnr.py has the same gap). Teams are now
+taken from the stint lineups (30 teams, none missing). No other change to the frozen protocol.
+
+Samples: 4,892 / 4,101 / 4,549 eligible screens in P1 / P2 / P3; 53 players with ≥ 20 screens as DH in each
+development half.
+
+**Claim 1, prediction beyond the baseline: not supported.**
+| P3 target | MSE A | MSE B | Δ (B − A) | 95% CI (game bootstrap) |
+|---|---|---|---|---|
+| possession points (primary) | 1.43442 | 1.43440 | −0.00001 (−0.001%) | −0.00055 to +0.00050 |
+| EPV change over 2 s (secondary) | 0.005431 | 0.005425 | −0.10% | −0.58% to +0.36% |
+| future gap at +0.8 s (secondary) | 5.662 | 5.655 | −0.12% | −0.64% to +0.36% |
+The minimum useful improvement (−0.1% with the CI below 0) is not met. Neither model beats a constant for points
+(constant MSE 1.4336): a screen's possession outcome is almost all noise at this sample. NAV does not even
+significantly improve prediction of the defender's own future gap beyond the baseline.
+
+**Claim 2, repeatable after opportunity and context: weak, not established.**
+- Split-half (P1+P2, 53 players): NAV r 0.16 (CI −0.06 to 0.37); placebo (random on-court defender) mean r −0.04
+  (range −0.26 to 0.16); team-centred NAV r 0.19 (CI −0.01 to 0.39).
+- Raw mean gap (no context) r 0.51 (CI 0.29 to 0.69): most of the raw stability is the situations a player is put
+  in (handlers, screeners, geometry, scheme), not the residual.
+- Chronological (P1+P2 → P3, 71 players with ≥ 20 in each): NAV r 0.37 (CI 0.07 to 0.60). Larger samples per side
+  show some persistence, but this is one comparison and the split-half test did not reach the threshold.
+
+**Claim 3, transfer: not supported / insufficient.**
+- Across opponent-team groups: r −0.09 (CI −0.28 to 0.08, 81 players).
+- Main screener-defender partner vs others: r 0.10 (CI −0.13 to 0.32, 72 players).
+- Across teams: no player had ≥ 20 screens as DH on two teams in the development window (insufficient).
+
+## 5. Conclusion
+
+**Classification: descriptive only.** Fails three of the four pre-set gates (split-half lower bound −0.06 vs > 0.2
+required; NAV exceeds placebo by 0.19, not > 0.2; opponent transfer CI includes 0); only the chronological check
+passes. Not a skill candidate and not a candidate for a DUNCAN-prior experiment. Independently of the statistics, the
+construct is not human-validated (blinded package ready, no labels).
+
+Supported: raw separation after a ball screen is a stable *descriptor*, and it is largely explained by context
+(who the defender guards, who screens, geometry, team scheme). Measurement inputs are fresh (H and DH observed in
+99–100% of eligible screens) and the response is robust to timing and sampling rate given a detected screen.
+Unsupported: that the context-adjusted residual is repeatable individual skill, that it transfers across
+opponents or partners, or that it improves prediction of possession outcomes. No causal claim was tested.
+What would change this: roughly twice the per-player sample (the chronological r 0.37 with full windows hints at a
+small signal that the half-season splits cannot resolve), human validation of detection, and the 2026-27
+pre-holdout data processed through the same frozen pipeline as a second, independent dev season.
