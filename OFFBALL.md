@@ -146,3 +146,47 @@ features listed in A (players with ≥ 50 cuts / ≥ 120 helper rows).
   beating the team/role control, opponent transfer CI lower > 0, chronological r CI lower > 0.
 - *Promising enough for a separate DUNCAN-prior experiment*: all of the above pass.
 No other measures, targets, windows or model classes will be tried.
+
+## 4. Results (`offball_eval.py`; dev → eval_dev.json, test run once → eval_test.json)
+
+Implementation note: the first dev run stopped with an error before any result (some per-game off-ball credit
+entries lack the defensive keys); missing keys now count as 0. No other change to the frozen protocol.
+Eligible events: CUT 8,402 / 7,358 / 8,214 and HELP rows 25,384 / 21,992 / 24,934 in P1 / P2 / P3.
+
+| | CUT (cut decoy space) | HELP (drive help beyond context) |
+|---|---|---|
+| split-half r, P1+P2 (95% CI, players) | 0.26 (0.07, 0.44; 91) | **0.49** (0.34, 0.60; 161) |
+| raw response, no context | 0.41 (0.22, 0.57) | 0.72 (0.63, 0.78) |
+| placebo preserving team/role (mean, range) | 0.22 (−0.09, 0.38) | 0.10 (0.00, 0.20) |
+| team-centred | 0.16 (−0.05, 0.36) | 0.50 (0.37, 0.61) |
+| chronological P1+P2 → P3 | 0.23 (0.02, 0.43; 96) | **0.53** (0.42, 0.63; 172) |
+| transfer: opponent-team groups | 0.33 (0.20, 0.45; 166) | 0.43 (0.32, 0.53; 231) |
+| transfer: main holder vs others / high- vs low-assist drivers | 0.21 (0.02, 0.39; 78) | 0.41 (0.28, 0.52; 256) |
+| transfer across teams | insufficient (0 players) | insufficient (2 players) |
+| redundancy: CV R² on existing player features | −0.06 (107 players) | 0.47 (185 players) |
+| P3 ΔMSE, primary (EPV change over 2 s) | −0.010% (CI −0.04% to +0.02%) | +0.004% (CI −0.05% to +0.06%) |
+| beats team/role control | yes, by a negligible margin | no |
+| P3 ΔMSE, possession points | −0.012% (CI spans 0) | +0.057% (CI spans 0) |
+| P3 ΔMSE, the event's own response | −0.22% (CI spans 0) | −0.27% (CI −0.67% to +0.13%) |
+
+Neither measure meets the minimum predictive improvement (−0.1% with the CI below 0) on any target.
+
+## 5. Verdicts
+
+- **CUT: unreliable.** The context-adjusted residual is barely more repeatable than a placebo that credits the
+  same cuts to a random teammate on the floor (0.26 vs 0.22), and loses most of it when centred on team. Raw cut
+  space is moderately stable (0.41), which is mostly where and with whom a player cuts. No predictive value.
+- **HELP: useful descriptive information.** A player's tendency to collapse on drives beyond what geometry, his
+  assignment, his man's shooting threat, the driver and team help level predict is repeatable (split-half 0.49,
+  forward in time 0.53), survives team-centring, and transfers across opponents and driver types. About half of it
+  is already explained by existing features (R² 0.47, near the 0.5 redundancy line). It adds nothing to predicting
+  the drive's EPV change or points beyond the baseline, and does no better than swapping in a same-team, same-role
+  player's value. It describes a consistent behaviour, not shown to be valuable, and not shown to be good help
+  (help has a cost on the man left open, which this measure does not value).
+- Neither is a candidate for a DUNCAN-prior experiment. Positioning (BOWEN, gravity) and passing (EPV move credit)
+  were judged already covered or not measurable reliably (holder errors), so this is not a verdict on tracking-derived
+  skill in general, and the NAV result remains specific to that one screen proxy.
+
+Limits: automated checks only (no human labels); one season of development data reused across many analyses;
+EPV is a model value, and points per possession are too noisy at this sample for any per-event baseline to beat a
+constant by much; no causal or optimal-positioning claim is made.
