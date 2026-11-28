@@ -30,8 +30,10 @@ HOOP = np.array([41.75, 0.0])
 def frames(gid, step=1):
     d = np.load(H / f'{gid}.npz'); a = np.load(M / f'{gid}.npz')
     sl = slice(None, None, step)
-    return dict(pos=d['pos'].astype(np.float32)[sl], vel=d['vel'].astype(np.float32)[sl], meta=d['meta'][sl],
-                pe=d['pe'].astype(np.float32)[sl], asg=a['assign'][sl], conf=a['conf'].astype(np.float32)[sl])
+    F = dict(pos=d['pos'].astype(np.float32)[sl], vel=d['vel'].astype(np.float32)[sl], meta=d['meta'][sl],
+             pe=d['pe'].astype(np.float32)[sl], asg=a['assign'][sl], conf=a['conf'].astype(np.float32)[sl])
+    import holder_fix                                   # opt-in HOLDER_CLEAN / CAUSAL variants (default: unchanged)
+    return holder_fix.apply(F, gid, d['ball'].astype(np.float32)[sl])
 
 
 def detect(F, step=1):
@@ -185,7 +187,8 @@ def build(step=1):
     for e in E:
         v = pg.get(e['gid'], {})
         e['date'] = v.get('date'); e['def_team'] = v.get('team', {}).get(e['dh']); e['off_team'] = v.get('team', {}).get(e['handler'])
-    name = 'events.pkl' if step == 1 else f'events_step{step}.pkl'
+    import os
+    name = ('events' if step == 1 else f'events_step{step}') + ('_clean' if os.environ.get('HOLDER_CLEAN') == '1' else '') + ('_causal' if os.environ.get('CAUSAL') == '1' else '') + '.pkl'
     pickle.dump(E, open(OUT / name, 'wb'))
     print('step', step, 'games', len(gids()), 'screens', len(E))
 

@@ -1,0 +1,30 @@
+{
+ "games": 553,
+ "frames": 3283230,
+ "frames_with_offense_holder": 0.7343241259369584,
+ "frames_with_defender_holder": 0.012965890297055034,
+ "spells": 28671,
+ "spell_ms_median": 200.0,
+ "spell_ms_p90": 600.0,
+ "classes": {
+  "< 1 s, different attacker after (relabelled to no holder: pass / loose ball)": {
+   "n": 14459,
+   "share": 0.5043074884029158
+  },
+  "< 1 s, same attacker before and after (relabelled to him)": {
+   "n": 10961,
+   "share": 0.3823026751770081
+  },
+  "ends offense holding (possession-ending: steal/deflection kept)": {
+   "n": 2540,
+   "share": 0.08859125946077918
+  },
+  ">= 1 s, offense regains (kept; ambiguous)": {
+   "n": 711,
+   "share": 0.02479857695929685
+  }
+ },
+ "attacker_also_within_3_5ft": 0.528373617941474,
+ "short_resumed_attacker_within_3_5ft": 0.5599921321793863,
+ "defender_to_ball_ft_median": 2.58922798580967
+}

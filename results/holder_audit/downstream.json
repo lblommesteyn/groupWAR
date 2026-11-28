@@ -1,0 +1,57 @@
+{
+ "screens": {
+  "raw": 22398,
+  "clean": 22412,
+  "raw_found_in_clean": 1.0,
+  "clean_found_in_raw": 0.999375334642156,
+  "nav_eligible": [
+   13542.0,
+   13579.0
+  ],
+  "player_mean_gap_r": {
+   "r": 0.9989145528053672,
+   "n": 117
+  }
+ },
+ "cuts": {
+  "raw": 31326,
+  "clean": 31419,
+  "raw_found_in_clean": 0.9993934750686331,
+  "clean_found_in_raw": 0.9964352780164868,
+  "player_mean_space_r": {
+   "r": 0.9974254361381695,
+   "n": 206
+  }
+ },
+ "drives": {
+  "raw": 18839,
+  "clean": 19838,
+  "clean_causal": 19838,
+  "raw_found_in_clean": 0.9999469186262541,
+  "clean_found_in_raw": 0.9495916927109588,
+  "player_mean_collapse_r_raw_vs_clean": {
+   "r": 0.9940885882047185,
+   "n": 341
+  },
+  "player_mean_collapse_r_clean_vs_causal": {
+   "r": 0.9952469261991108,
+   "n": 344
+  }
+ },
+ "causal_vs_smoothed": {
+  "matched_rows": 79352,
+  "share_of_clean": 1.0,
+  "same_assigned_man": 0.935515172900494,
+  "drv_speed_r": 0.9696023047905782,
+  "drv_speed_missing_causal": 0.08408105655812077,
+  "drv_speed_mean": [
+   14.227860087543382,
+   13.789148515151622
+  ],
+  "man_gap_r": 0.9152663357238056,
+  "assign_conf_median": [
+   0.87353515625,
+   0.9984019994735718
+  ]
+ }
+}

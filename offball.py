@@ -33,9 +33,11 @@ HOOP = np.array([41.75, 0.0])
 def frames(gid, step):
     d = np.load(H / f'{gid}.npz'); a = np.load(M / f'{gid}.npz'); sl = slice(None, None, step)
     f = lambda k, src=d: src[k][sl]
-    return dict(pos=f('pos').astype(np.float32), vel=f('vel').astype(np.float32), ball=f('ball').astype(np.float32),
-                pe=f('pe').astype(np.float32), meta=f('meta'), open_i=f('open_i').astype(np.float32),
-                A=f('A').astype(np.float32), asg=f('assign', a), conf=f('conf', a).astype(np.float32))
+    F = dict(pos=f('pos').astype(np.float32), vel=f('vel').astype(np.float32), ball=f('ball').astype(np.float32),
+             pe=f('pe').astype(np.float32), meta=f('meta'), open_i=f('open_i').astype(np.float32),
+             A=f('A').astype(np.float32), asg=f('assign', a), conf=f('conf', a).astype(np.float32))
+    import holder_fix                                   # opt-in HOLDER_CLEAN / CAUSAL variants (default: unchanged)
+    return holder_fix.apply(F, gid)
 
 
 def game(task):
@@ -172,7 +174,8 @@ def build(step=1):
     for e in Hh:
         e['date'] = pg[e['gid']]['date']; e['off_team'] = side.get((e['gid'], e['driver'])); e['def_team'] = side.get((e['gid'], e['helper']))
         e['team_ok'] = e['team_ok'] and e['off_team'] is not None and e['def_team'] not in (None, e['off_team']) and side.get((e['gid'], e['man'])) == e['off_team']
-    suf = '' if step == 1 else f'_step{step}'
+    import os
+    suf = ('' if step == 1 else f'_step{step}') + ('_clean' if os.environ.get('HOLDER_CLEAN') == '1' else '') + ('_causal' if os.environ.get('CAUSAL') == '1' else '')
     pickle.dump(C, open(OUT / f'cuts{suf}.pkl', 'wb')); pickle.dump(Hh, open(OUT / f'helps{suf}.pkl', 'wb'))
     print('step', step, 'games', len(gids), 'cuts', len(C), 'help rows', len(Hh), 'drives', len({e['drive'] for e in Hh}))
 
