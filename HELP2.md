@@ -97,3 +97,66 @@ tercile × EC tercile.
 prediction criterion, beating both controls, opponent transfer lower CI > 0, chronological lower CI > 0); promising
 enough for a separate DUNCAN-prior experiment (all pass). B contains both parameters, so the prediction result is
 shared. No other measures, targets, windows or model classes will be tried.
+
+## Results (`help2_eval.py`: dev → eval_dev.json, test run once → eval_test.json)
+
+Eligible opportunities: P1 19,874; P2 16,995; P3 19,319; T 39,550 (246 games). 545 defenders with parameters
+(2025-26). EM: role means for (τ, γ) rise from guards to bigs (bigs (−0.13 → +0.20) respond most to the balance).
+
+**Repeatability and transfer (2025-26 unless stated)**
+
+| | τ (help tendency) | γ (responsiveness to danger − cost) |
+|---|---|---|
+| split-half r (348 players, ≥ 100 rows per half) | 0.51 (0.44, 0.59) | 0.68 (0.63, 0.74) |
+| placebo: helpers shuffled within opportunities (mean, range) | 0.12 (−0.04, 0.25) | 0.02 (−0.22, 0.17) |
+| team-centred | 0.51 (0.43, 0.58) | — |
+| chronological P1+P2 → P3 (317) | 0.51 (0.44, 0.58) | 0.71 (0.66, 0.76) |
+| opponent-team groups (403) | 0.55 (0.48, 0.61) | 0.74 (0.70, 0.77) |
+| driver types (413) | 0.52 (0.45, 0.59) | 0.72 (0.68, 0.77) |
+| across teams within 2025-26 | insufficient (6 players) | insufficient |
+| **2025-26 → 2026-27** (304 players, ≥ 100 rows each) | **0.56 (0.48, 0.63)** | **0.74 (0.68, 0.79)** |
+| players on a new team in 2026-27 (73) | 0.54 (0.35, 0.68) | 0.73 (0.64, 0.82) |
+| redundancy: CV R² on existing features (364) | 0.35 | **0.64** |
+
+Post-hoc check (not pre-specified): the role-based prior shrinks both halves toward the same role mean, which
+inflates agreement. With a single common prior: split-half τ 0.47 (0.40, 0.55), γ 0.45 (0.37, 0.54); chronological
+τ 0.47, γ 0.49; redundancy R² τ 0.33, γ 0.48. Per-player least squares without any prior: τ 0.36, γ 0.33 (0.23,
+0.43). Both remain well above the placebo; γ's apparent edge over τ is mostly the role prior.
+
+**Prediction on 2026-27 (opportunity level; models fit on 2025-26 P3 with parameters from P1+P2, applied with
+parameters from all 2025-26)**
+
+| Target (base rate) | A | B | Δ (B − A) | 95% CI | constant |
+|---|---|---|---|---|---|
+| breakdown, primary (0.42) | 0.66534 | 0.66533 | −0.001% | −0.02% to +0.02% | 0.68143 |
+| driver penetration (0.13) | 0.30107 | 0.30104 | −0.012% | −0.03% to +0.004% | 0.37909 |
+| open catch (0.33) | 0.64461 | 0.64356 | **−0.16%** | −0.19% to −0.13% | 0.63378 |
+| possession points (MSE) | 2.3158 | 2.3166 | +0.03% | +0.0005% to +0.07% | 2.3072 |
+
+Primary criterion not met. B does not beat the controls: shuffling parameters among the opportunity's own helpers
+gives −0.019% (range −0.028% to −0.010%), better than B; same team and role, −0.006%. The open-catch gain is
+significant, but both A and B are worse than a constant on 2026-27 for that target (the base rate and feed
+changed between seasons), so it reflects a partial correction of a miscalibrated baseline rather than a clean
+predictive gain. Points: B slightly worse.
+
+**Teammate responses (2025-26, descriptive only, never inputs).** When the exposed cost is high, teammates rarely
+cover the left man within 1 s (rotation 5–7% in the top EC tercile, against 13–23% in the bottom), and the man's open
+catch rate rises with both help and EC (3% for low help, low EC to 13% for high help, high EC). Help toward the
+driver in high-cost spots is followed by more open catches; this is an association, not an effect estimate.
+
+## Verdicts (frozen rules)
+
+- **τ, help tendency: useful descriptive information.** Reliable (split-half 0.51 vs placebo 0.12; 0.47 without
+  the role prior), stable forward in time and across seasons and data feeds (0.56), follows players to new teams
+  (0.54, 73 players), transfers across opponents and driver types, mostly not explained by existing features (R²
+  0.35). It does not improve prediction of breakdowns, penetration or points beyond the baseline, and does not
+  beat the controls.
+- **γ, responsiveness to the danger–cost balance: redundant.** Repeatable and stable across seasons, but existing
+  features (mostly rebounding/blocking role) explain R² 0.64 (0.48 without the role prior: borderline). It is a
+  behavioural slope, not a measure of correct decisions.
+- Neither is a candidate for a DUNCAN-prior experiment. The cost-aware structure (danger and cost at the decision,
+  action, then teammate response) made the help measure better behaved and more portable, not more predictive.
+
+Limits: automated validation only; one development season plus 246 later games from a different feed (more
+complete, noisier); expected danger and cost are model quantities; optimal help is not estimated. The existing-
+tracking comparison these baselines build on is inconclusive (OFFBALL_NEXT.md §1).
