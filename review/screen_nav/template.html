@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Screen Review</title>
+<style>
+:root{--bg:#f4f2ed;--panel:#fff;--ink:#1c2024;--muted:#5b6168;--line:#d9d4c9;--floor:#eadfc8;--fl:#a8916c;--off:#2357b5;--def:#c0392b;--ball:#e08a00;--acc:#1f6f5c}
+@media (prefers-color-scheme:dark){:root{--bg:#17191c;--panel:#212429;--ink:#e9e6df;--muted:#a3a7ad;--line:#3a3e44;--floor:#3b3428;--fl:#8d7a58;--off:#6d9cf0;--def:#ef7a6b;--ball:#f5a524;--acc:#5ec4a8}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
+header{padding:14px 16px;border-bottom:1px solid var(--line);display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+h1{font-size:18px;margin:0}.muted{color:var(--muted)}.grow{flex:1}
+main{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px;padding:16px;max-width:1300px;margin:auto}
+@media (max-width:860px){main{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px}
+svg{width:100%;height:auto;display:block;background:var(--floor);border-radius:6px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
+button{font:inherit;padding:6px 12px;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+button.primary{background:var(--acc);color:#fff;border-color:var(--acc)}
+input[type=range]{flex:1;min-width:160px}
+fieldset{border:0;padding:0;margin:0 0 12px}legend{font-weight:600;margin-bottom:4px}
+label.opt{display:inline-flex;align-items:center;gap:4px;margin:2px 10px 2px 0;font-size:14px}
+select,textarea{font:inherit;padding:4px;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
+textarea{width:100%;min-height:54px}.mono{font-family:ui-monospace,Menlo,monospace;font-size:13px}
+.done{color:var(--acc);font-weight:600}
+</style>
+</head>
+<body>
+<header>
+  <h1>Ball-screen replay review</h1>
+  <span class="muted" id="prog"></span><span class="grow"></span>
+  <label class="muted">Reviewer <input id="who" size="10" style="font:inherit"></label>
+  <button id="exp" class="primary">Export answers</button>
+  <label class="muted" style="cursor:pointer"><input type="file" id="imp" accept=".json" hidden><u>Import</u></label>
+</header>
+<main>
+  <section class="card">
+    <div class="row" style="margin-top:0"><b id="cid"></b><span class="muted" id="meta"></span></div>
+    <svg id="court" viewBox="-1 -26 49 52" role="img" aria-label="Half court replay, offense attacks right"></svg>
+    <div class="row"><button id="play">Play</button><input id="scrub" type="range" min="0" value="0" aria-label="Frame"><button id="spd">1×</button></div>
+    <div class="row mono"><span id="fi"></span></div>
+    <div class="row"><button id="prev">← Prev</button><button id="next">Next →</button><button id="nextun">Next unanswered</button></div>
+    <p class="muted" style="font-size:13px">Blue = offense (attacking the hoop on the right), red = defense, orange = ball. A hollow marker means that
+      player's position at that frame is interpolated across a tracking gap (the number after it is the estimated error in feet).
+      Nothing on the page marks the handler, screener or the detector's call.</p>
+  </section>
+  <section class="card" id="form">
+    <fieldset><legend>1. Is there an on-ball screen in this clip?</legend><span data-q="screen" data-opts="yes,no,unclear"></span></fieldset>
+    <fieldset><legend>2. Screen contact frame</legend><button id="mark">Mark current frame</button> <span class="mono" id="marked">not marked</span></fieldset>
+    <fieldset><legend>3. Roles at the screen</legend>
+      Handler <select data-sel="handler"></select> Screener <select data-sel="screener"></select> Handler's defender <select data-sel="dh"></select></fieldset>
+    <fieldset><legend>4. Coverage by the screener's defender</legend><span data-q="coverage" data-opts="drop,switch,show,blitz,soft,unclear"></span></fieldset>
+    <fieldset><legend>5. Handler's defender navigation</legend><span data-q="nav" data-opts="over,under,switched off,caught on screen,trap,unclear"></span></fieldset>
+    <fieldset><legend>6. Data problems (any)</legend><span data-q="problems" data-multi="1" data-opts="crosses possession change or dead ball,player jumps or teleports,player frozen,player missing,ball implausible,lineup looks wrong,none"></span></fieldset>
+    <fieldset><legend>Notes</legend><textarea data-note="note"></textarea></fieldset>
+    <div class="row"><span id="saved" class="muted"></span></div>
+  </section>
+</main>
+<script>
+const DATA=/*CLIPS*/null;
+const C=DATA.clips, KEY='screen-nav-review-1';
+let A={};try{A=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
+let who='';try{who=localStorage.getItem(KEY+':who')||''}catch(e){}
+const $=id=>document.getElementById(id);$('who').value=who;
+$('who').oninput=e=>{try{localStorage.setItem(KEY+':who',e.target.value)}catch(_){}};
+let ci=0,fi=0,timer=null,speed=1;
+const svg=$('court'),NS='http://www.w3.org/2000/svg';
+function el(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);(p||svg).appendChild(e);return e}
+function court(){svg.innerHTML='';const s={fill:'none',stroke:'var(--fl)','stroke-width':.25};
+ el('rect',{x:0,y:-25,width:47,height:50,...s});el('rect',{x:28,y:-8,width:19,height:16,...s});
+ el('circle',{cx:28,cy:0,r:6,...s});el('circle',{cx:41.75,cy:0,r:.75,stroke:'var(--fl)',fill:'none','stroke-width':.3});
+ el('line',{x1:43,y1:-3,x2:43,y2:3,stroke:'var(--fl)','stroke-width':.4});
+ el('path',{d:'M47,-22 L33.1,-22 A23.75,23.75 0 0 0 33.1,22 L47,22',...s});el('line',{x1:0,y1:-25,x2:0,y2:25,...s})}
+court();const g=el('g',{});
+function save(){A[C[ci].id]=A[C[ci].id]||{};try{localStorage.setItem(KEY,JSON.stringify(A))}catch(e){}$('saved').textContent='Saved in this browser';prog()}
+function prog(){const n=C.filter(c=>A[c.id]&&A[c.id].screen).length;$('prog').textContent=`${n} / ${C.length} answered`}
+function draw(){const c=C[ci],f=c.frames[fi];g.innerHTML='';
+ f.p.forEach((p,j)=>{const off=j<5,col=off?'var(--off)':'var(--def)',interp=p[2]>0.5;
+  el('circle',{cx:p[0],cy:-p[1],r:1.1,fill:interp?'none':col,stroke:col,'stroke-width':.35},g);
+  const t=el('text',{x:p[0]+1.3,y:-p[1]+.5,'font-size':1.5,fill:col},g);t.textContent=c.players[j]+(interp?` ±${p[2]}`:'')});
+ if(isFinite(f.b[0]))el('circle',{cx:f.b[0],cy:-f.b[1],r:.6,fill:'var(--ball)'},g);
+ $('fi').textContent=`frame ${fi+1}/${c.frames.length} · t=${((f.ms-c.start_ms)/1000).toFixed(1)} s · ms ${f.ms} · shot clock ${f.shot_clock<0?'?':f.shot_clock}`;
+ $('scrub').value=fi}
+function load(i){ci=(i+C.length)%C.length;fi=0;stop();const c=C[ci];$('cid').textContent=c.id;$('meta').textContent=` · period ${c.period} · ${c.frames.length} frames`;
+ $('scrub').max=c.frames.length-1;const a=A[c.id]||{};
+ document.querySelectorAll('[data-q]').forEach(s=>{const q=s.dataset.q,multi=s.dataset.multi;s.innerHTML='';
+  s.dataset.opts.split(',').forEach(o=>{const l=document.createElement('label');l.className='opt';const inp=document.createElement('input');
+   inp.type=multi?'checkbox':'radio';inp.name=q;inp.value=o;inp.checked=multi?(a[q]||[]).includes(o):a[q]===o;
+   inp.onchange=()=>{A[c.id]=A[c.id]||{};if(multi){A[c.id][q]=[...s.querySelectorAll('input:checked')].map(x=>x.value)}else A[c.id][q]=o;save()};
+   l.append(inp,document.createTextNode(o));s.appendChild(l)})});
+ document.querySelectorAll('[data-sel]').forEach(s=>{const q=s.dataset.sel,pre=q==='dh'?'D':'O';s.innerHTML='<option value="">—</option>'+[1,2,3,4,5].map(n=>`<option>${pre}${n}</option>`).join('');
+  s.value=a[q]||'';s.onchange=()=>{A[c.id]=A[c.id]||{};A[c.id][q]=s.value;save()}});
+ const nt=document.querySelector('[data-note]');nt.value=a.note||'';nt.oninput=()=>{A[c.id]=A[c.id]||{};A[c.id].note=nt.value;save()};
+ $('marked').textContent=a.frame_ms?`marked at t=${((a.frame_ms-c.start_ms)/1000).toFixed(1)} s`:'not marked';$('saved').textContent='';draw()}
+function stop(){clearInterval(timer);timer=null;$('play').textContent='Play'}
+$('play').onclick=()=>{if(timer)return stop();$('play').textContent='Pause';timer=setInterval(()=>{const n=C[ci].frames.length;fi=(fi+1)%n;draw()},200/speed)};
+$('spd').onclick=()=>{speed=speed===1?0.5:speed===0.5?0.25:1;$('spd').textContent=speed+'×';if(timer){stop();$('play').click()}};
+$('scrub').oninput=e=>{fi=+e.target.value;draw()};
+$('mark').onclick=()=>{const c=C[ci];A[c.id]=A[c.id]||{};A[c.id].frame_ms=c.frames[fi].ms;save();$('marked').textContent=`marked at t=${((c.frames[fi].ms-c.start_ms)/1000).toFixed(1)} s`};
+$('prev').onclick=()=>load(ci-1);$('next').onclick=()=>load(ci+1);
+$('nextun').onclick=()=>{for(let k=1;k<=C.length;k++){const c=C[(ci+k)%C.length];if(!(A[c.id]&&A[c.id].screen))return load(ci+k)}};
+$('exp').onclick=()=>{const blob=new Blob([JSON.stringify({version:KEY,reviewer:$('who').value,exported:new Date().toISOString(),answers:A},null,1)],{type:'application/json'});
+ const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=`screen_nav_labels_${($('who').value||'reviewer').replace(/\W+/g,'_')}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)};
+$('imp').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{const d=JSON.parse(t);Object.assign(A,d.answers||{});save();load(ci)}catch(_){}})};
+document.addEventListener('keydown',e=>{if(e.target.tagName==='TEXTAREA'||e.target.tagName==='INPUT'&&e.target.type!=='range')return;
+ if(e.key===' '){e.preventDefault();$('play').click()}if(e.key==='ArrowRight'){fi=Math.min(fi+1,C[ci].frames.length-1);draw()}if(e.key==='ArrowLeft'){fi=Math.max(fi-1,0);draw()}});
+load(0);prog();
+</script>
+</body>
+</html>

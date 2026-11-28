@@ -1,0 +1,143 @@
+{
+ "screens": {
+  "all": 27860,
+  "regular_season": 22398,
+  "playoffs_playin": 5462,
+  "games": 644,
+  "date_range": [
+   "2026-01-19",
+   "2026-06-13"
+  ]
+ },
+ "coverage_mix_regular": {
+  "soft": 5208,
+  "drop": 11001,
+  "show": 1771,
+  "switch": 3322,
+  "blitz": 1096
+ },
+ "eligibility_funnel": {
+  "regular": 22398,
+  "not_ds_switch": 15838,
+  "response_frame_with_ball": 13542,
+  "H_and_DH_observed_t0_and_response": 13353
+ },
+ "response_missing": {
+  "handler no longer holds the ball at t0+0.8 s": {
+   "n": 1049,
+   "share": 0.06623311024119206
+  },
+  "no frame at t0+0.8 s in the same run (possession end / gap / out of half-court)": {
+   "n": 1247,
+   "share": 0.07873468872332365
+  }
+ },
+ "freshness": {
+  "H@pre": {
+   "observed_share": 0.9932063210751735,
+   "p90_pe_ft": 0.5,
+   "max_pe_ft": 1.7001953125
+  },
+  "H@t0": {
+   "observed_share": 1.0,
+   "p90_pe_ft": 0.5,
+   "max_pe_ft": 0.5
+  },
+  "H@t0+0.8": {
+   "observed_share": 1.0,
+   "p90_pe_ft": 0.5,
+   "max_pe_ft": 0.5
+  },
+  "DH@pre": {
+   "observed_share": 0.9825727366710973,
+   "p90_pe_ft": 0.5,
+   "max_pe_ft": 1.7001953125
+  },
+  "DH@t0": {
+   "observed_share": 0.9910648353271304,
+   "p90_pe_ft": 0.5,
+   "max_pe_ft": 1.7001953125
+  },
+  "DH@t0+0.8": {
+   "observed_share": 0.9948308964702407,
+   "p90_pe_ft": 0.5,
+   "max_pe_ft": 1.7001953125
+  },
+  "S@pre": {
+   "observed_share": 0.9603455914931325,
+   "p90_pe_ft": 0.5,
+   "max_pe_ft": 1.7001953125
+  },
+  "S@t0": {
+   "observed_share": 0.9509673608034264,
+   "p90_pe_ft": 0.5,
+   "max_pe_ft": 1.7001953125
+  },
+  "S@t0+0.8": {
+   "observed_share": 0.9745237040319008,
+   "p90_pe_ft": 0.5,
+   "max_pe_ft": 1.7001953125
+  },
+  "DS@pre": {
+   "observed_share": 0.9404076207354896,
+   "p90_pe_ft": 0.5,
+   "max_pe_ft": 1.7001953125
+  },
+  "DS@t0": {
+   "observed_share": 0.9426229508196722,
+   "p90_pe_ft": 0.5,
+   "max_pe_ft": 1.7001953125
+  },
+  "DS@t0+0.8": {
+   "observed_share": 0.9663269827204254,
+   "p90_pe_ft": 0.5,
+   "max_pe_ft": 1.7001953125
+  }
+ },
+ "assignment": {
+  "dh_conf_median": 0.60205078125,
+  "dh_conf_below_0_6": 0.49121252399940923,
+  "dh_is_nearest_defender_at_t0": 0.9591640821149018,
+  "pre_gap_ft_median": 5.519035577774048,
+  "pre_gap_over_10ft": 0.03729138975040614
+ },
+ "possession_boundary": {
+  "screen_within_1s_of_halfcourt_possession_start": 0.09850834440998375,
+  "shot_clock_missing": 0.004356815832225669,
+  "shot_clock_under_4s": 0.01676266430364791
+ },
+ "archive_quality_sample": {
+  "games": 40,
+  "frames": 4930,
+  "source_interpolated": 0.00020283975659229209,
+  "source_interpolated_unknown": 0.20628803245436106,
+  "clock_interpolated": 0.9945233265720081,
+  "all_ten_and_ball_observed": 0.5716024340770791,
+  "observed_players_median": 10.0
+ },
+ "sampling_2p5hz": {
+  "screens_5hz": 22398,
+  "screens_2p5hz": 17335,
+  "share_5hz_found_at_2p5hz": 0.7593981605500492,
+  "coverage_label_same_when_found": 0.9061085307778235,
+  "same_dh_when_both_eligible": 0.9999116139296447,
+  "gap08_r_matched": 0.97304314965543,
+  "gap08_mean_abs_diff_ft": 0.27568735404867617
+ },
+ "player_sensitivity_dev": {
+  "players_with_30": 117,
+  "fresh_only_vs_all": 0.9897314642597481,
+  "hz2p5_vs_5hz": 0.9053049114144863,
+  "gap06_vs_gap08": 0.8714125984849859,
+  "gap10_vs_gap08": 0.9103419626392412,
+  "conf_ge_0_6_vs_all": 0.8305264105495892
+ },
+ "response_distribution_dev": {
+  "gap08_median": 4.919707775115967,
+  "gap08_p10_p90": [
+   2.690414571762085,
+   8.848251724243164
+  ],
+  "beaten08_share": 0.3876348270877349
+ }
+}
