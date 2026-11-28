@@ -104,6 +104,7 @@ def game(gid):
                 help=float(np.linalg.norm(P_ - drv) - np.linalg.norm(pos[i10, 5 + j] - pos[i10, h])),
                 left=float(np.linalg.norm(pos[i10, 5 + j] - pos[i10, m]) - np.linalg.norm(P_ - pos[i, m])),
                 cov10=cov10, cov20=cov20, rotated=cov10 <= 6, man_open_catch=m in open_by and m != h,
+                pos=[[round(float(v), 2) for v in pos[q, c]] for q in (i, i10) for c in (5 + j, h, m)],   # P0 D0 M0 P1 D1 M1
                 pe0=float(max(pe[i, 5 + j], pe[i, m])), pe10=float(max(pe[i10, h], pe[i10, 5 + j], pe[i10, m])), vmax=vmax))
         rows.append(dict(gid=gid, k=int(k[i]), t=int(t[i]), period=int(meta[i, 3]), driver=int(ids[i, h]), onball=int(ids[i, 5 + d0]),
                          offense=[int(x) for x in ids[i, :5]], defense=[int(x) for x in ids[i, 5:]],
@@ -118,7 +119,8 @@ def game(gid):
 
 
 def main():
-    gids = sorted(p.stem for p in F.glob('*.npz'))
+    import os
+    gids = sorted(p.stem for p in F.glob(os.environ.get('HELP2_GLOB', '*') + '.npz'))
     gl = pd.read_parquet(ROOT / 'results/latent/gamelogs.parquet')
     gl = gl[gl.game_id.isin(gids)]
     team = {(r.game_id, int(r.player_id)): int(r.team_id) for r in gl.itertuples()}
@@ -133,7 +135,7 @@ def main():
                                 and all(team.get((gid, p)) == r['off_team'] for p in r['offense'])
                                 and all(team.get((gid, p)) == r['def_team'] for p in r['defense']))
             R += rows
-    pickle.dump(R, open(OUT / 'rows.pkl', 'wb'))
+    pickle.dump(R, open(OUT / os.environ.get('HELP2_OUT', 'rows.pkl'), 'wb'))
     print('opportunities', len(R), {s: sum(r['season'] == s for r in R) for s in (2026, 2027)}, 'missing date', sum(r['date'] is None for r in R))
 
 

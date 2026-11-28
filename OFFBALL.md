@@ -183,6 +183,9 @@ Neither measure meets the minimum predictive improvement (−0.1% with the CI be
   the drive's EPV change or points beyond the baseline, and does no better than swapping in a same-team, same-role
   player's value. It describes a consistent behaviour, not shown to be valuable, and not shown to be good help
   (help has a cost on the man left open, which this measure does not value).
+- **Qualification (added later, HELP2.md "Action definition audit"):** `collapse` is relative closure; on 2025-26 its
+  mean is mostly the driver's movement (+5.9 ft vs the defender's own −0.7 ft). HELP describes how much drivers end up
+  closer to a defender plus his own movement toward them, not purely a help action. The numbers above are unchanged.
 - Neither is a candidate for a DUNCAN-prior experiment. Positioning (BOWEN, gravity) and passing (EPV move credit)
   were judged already covered or not measurable reliably (holder errors), so this is not a verdict on tracking-derived
   skill in general, and the NAV result remains specific to that one screen proxy.

@@ -1,0 +1,97 @@
+{
+ "rows": 208514,
+ "opportunities": 56188,
+ "reproduces_stored_help_max_abs_err_ft": 0.023343607718285142,
+ "reproduces_stored_left_max_abs_err_ft": 0.022917797419708563,
+ "row_level": {
+  "help_mean": 5.191665186793596,
+  "own_mean": -0.6846819777865051,
+  "drv_mean": 5.8763713277949154,
+  "var_help": 28.31788667172825,
+  "var_own": 13.114654817854133,
+  "var_drv": 27.37623068837179,
+  "cov_own_drv": -6.08645841654648,
+  "r_help_own": 0.3647034181854549,
+  "r_help_drv": 0.7646304825795597,
+  "share_help_ge3_with_disp_lt1_5": 0.07762548318098544,
+  "share_of_help_ge3_rows_where_defender_barely_moved": 0.11993005438567893,
+  "share_help_pos_own_le0": 0.48431759977747296,
+  "left_mean": 0.7481673893335108,
+  "leave_own_mean": 1.3306442002880303,
+  "leave_man_mean": -0.5825033208344252,
+  "r_left_leave_own": 0.34641336459265576,
+  "share_disp_following_man": 0.6559127924264078,
+  "r_drv_with_start_dist_to_driver": 0.2557542767213192,
+  "r_drv_with_start_dist_to_path": -0.2896189953738136
+ },
+ "context_r2": {
+  "help": 0.38272291243341605,
+  "_own": 0.5212867445615337,
+  "_drv": 0.5468323180912851,
+  "_leave_own": 0.5244121448520169,
+  "_follow_man": 0.496394614499166
+ },
+ "player_level": {
+  "help": {
+   "split_half_r": 0.3678365442049666,
+   "split_half_ci": [
+    0.27029274601034947,
+    0.46283311154643
+   ],
+   "n": 348,
+   "r_with_tau": 0.9458166101356839,
+   "r_with_dreb36": 0.2194241476478948,
+   "sd_player_means": 0.31613542147658075,
+   "players": 364
+  },
+  "own": {
+   "split_half_r": 0.6403221781374797,
+   "split_half_ci": [
+    0.5762212362177339,
+    0.6953921133980036
+   ],
+   "n": 348,
+   "r_with_tau": 0.6970574631687533,
+   "r_with_dreb36": 0.14154703514739073,
+   "sd_player_means": 0.2541341604891084,
+   "players": 364
+  },
+  "drv": {
+   "split_half_r": 0.17010459606044426,
+   "split_half_ci": [
+    0.08066359628400753,
+    0.2650459893154065
+   ],
+   "n": 348,
+   "r_with_tau": 0.5695008944223838,
+   "r_with_dreb36": 0.13227085280673376,
+   "sd_player_means": 0.2043284177711683,
+   "players": 364
+  },
+  "leave_own": {
+   "split_half_r": 0.8250190675663295,
+   "split_half_ci": [
+    0.7914641030690542,
+    0.8571996910472502
+   ],
+   "n": 348,
+   "r_with_tau": 0.6938258286303886,
+   "r_with_dreb36": 0.5239994465556931,
+   "sd_player_means": 0.4020043751062502,
+   "players": 364
+  },
+  "follow_man": {
+   "split_half_r": 0.5973642499572843,
+   "split_half_ci": [
+    0.5172979486918919,
+    0.6661090840493102
+   ],
+   "n": 348,
+   "r_with_tau": 0.1828304577588671,
+   "r_with_dreb36": 0.2957267330549293,
+   "sd_player_means": 0.2870071878230108,
+   "players": 364
+  }
+ },
+ "tau_own_vs_tau_r": 0.7039657650168442
+}

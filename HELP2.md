@@ -160,3 +160,49 @@ driver in high-cost spots is followed by more open catches; this is an associati
 Limits: automated validation only; one development season plus 246 later games from a different feed (more
 complete, noisier); expected danger and cost are model quantities; optimal help is not estimated. The existing-
 tracking comparison these baselines build on is inconclusive (OFFBALL_NEXT.md §1).
+
+## Action definition audit (added after the results; qualifies them, changes no number above)
+
+`help` = d(helper, driver) at t_d − at t_d + 1.0 s is a **relative closure**: a stationary defender scores help when
+the driver comes at him. `help_action.py` splits it exactly into the defender's own movement and the driver's
+movement (symmetric two-order average, so own + drv = help) and does the same for the distance to his man
+(leave_own + leave_man = left); it also reports displacement toward the driver / driver-rim path and how much of the
+defender's movement follows his man. Synthetic checks (`python help_action.py test`, all pass): stationary defender
+with an approaching driver (help 12.4 ft, own 0); defender moving to a still driver (own = help); random positions
+(parts add up, error < 1e-14); driver moving away (help < 0, own 0); man relocating from a still defender (left 8.9,
+leave_own 0); defender trailing a cutting man (displacement is following, own ≈ 0); true help (own > 0, leave_own > 0).
+
+Applied to the 2025-26 development rows only (`help_action_audit.py` → results/help2/action_audit.json; positions
+re-extracted to rows_pos_2025_26.pkl, identical rows and help values; no 2026-27 data, no outcomes, no refit of the
+frozen models):
+- Row level: mean help +5.2 ft = **driver +5.9 ft** + **defender −0.7 ft** (on average helpers drift slightly
+  away). Help correlates 0.76 with the driver part, 0.36 with the defender's own part. In 48% of rows with positive
+  help the defender's own movement was zero or away; 12% of rows with help ≥ 3 ft had a defender who moved < 1.5 ft.
+  The old `left` correlates only 0.35 with the defender's own leaving (the rest is his man moving). 66% of defender
+  displacement is mainly following his man.
+- Player level (context-residualized means, split-half over alternating games, 348 players): own movement 0.64
+  (0.58, 0.70); driver part 0.17 (0.08, 0.27); old help 0.37; leaving his man (own part) 0.83, strongly tied to
+  rebounding role (r 0.52 with dreb per 36). The published τ correlates 0.70 with the own part and 0.57 with the
+  driver part; a τ re-estimated from own movement only correlates 0.70 with the published τ.
+
+**Qualified interpretation of the results above.** τ is a *closure* tendency: about half the defender's own
+movement toward the driver and the rest how often drivers come at him beyond what his starting spot predicts (which
+reflects positioning, role and driver choices, not a help action). Its repeatability, cross-season stability and
+mover result stand as computed but describe that blend, and its zero predictive gain applies to the blend. γ is a
+slope of that blend on the danger–cost balance. The teammate-response table used the same help terciles, so "high
+help" there means high closure, not necessarily a defender who moved. The earlier HELP measure in OFFBALL.md
+(`collapse`) has the same definition and the same qualification.
+
+**Does the corrected measurement warrant another experiment?** Not a new predictive test now:
+- The own-movement component is the better-defined and more repeatable quantity (0.64 vs 0.37), so it should replace
+  relative closure in any descriptive use, with driver approach, starting position and man movement kept as separate
+  covariates rather than mixed into the action.
+- But it correlates 0.70 with τ, which showed no predictive gain against this baseline, so a large gain is unlikely,
+  and every predictive comparison so far (NAV, CUT, HELP, cost-aware help, existing tracking) has been null or
+  inconclusive.
+- There is no clean window left to test it on: 2025-26 has been used throughout, the 2026-27 pre-holdout window has
+  now served as a test, and everything from 2026-11-27 is reserved. A valid test needs a pre-registered protocol
+  written now and data not yet seen (e.g. a later season, or games released from reservation by their own protocol).
+- Cheap, valid next steps that need no new test: switch the descriptive help outputs to the own-movement definition,
+  and pre-register the corrected help (own movement and own leaving, with the danger/cost layer unchanged) so it can be
+  evaluated once fresh data exist.
