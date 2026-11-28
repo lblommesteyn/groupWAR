@@ -1,0 +1,80 @@
+{
+ "cuts": {
+  "n": 31326,
+  "team_consistent": 0.8740981931941518,
+  "response_frame_missing": 0.12296494924343995,
+  "cutter_defender_unassigned": 0.12590180680584817,
+  "implausible_speed_gt35": 0.0032241588456872884,
+  "vmax_p99": 23.080913424491882,
+  "cutter_observed_all_frames": 0.9922109429866565,
+  "defender_observed": 0.9540574099773574,
+  "assign_conf_median": 0.7529296875,
+  "assign_is_nearest": 0.6976952052608058,
+  "fed_share": 0.01356700504373364,
+  "eligible": 23974.0
+ },
+ "helps": {
+  "rows": 75356,
+  "drives": 18839,
+  "team_consistent": 1.0,
+  "helper_assigned_to_driver": 0.038683051117362914,
+  "implausible_speed_gt35": 0.001857848081108339,
+  "drive_duration_median_s": 1.0,
+  "observed_driver_and_helper": 0.8950979351345613,
+  "assign_conf_median": 0.8740234375,
+  "assign_is_nearest": 0.7207256223791072,
+  "eligible": 72310
+ },
+ "pass_sequences_sample": {
+  "transitions": {
+   "same_team_transition": 6546,
+   "pass_speed_over_70ftps": 39.0,
+   "holder_on_defense_inside_offense_possession": 2208
+  },
+  "implied_pass_speed_ftps_median": 27.098372138941173,
+  "p99": 54.126250093606345
+ },
+ "sampling_cuts": {
+  "n_5hz": 31326,
+  "n_2p5hz": 26539,
+  "found_at_2p5hz": 0.8447296175700696,
+  "player_mean_space_r": [
+   0.9243894225105498,
+   176
+  ]
+ },
+ "sampling_helps": {
+  "drives_5hz": 18839,
+  "drives_2p5hz": 16049,
+  "found_at_2p5hz": 0.8248314666383566,
+  "player_mean_collapse_r": [
+   0.9663426120275715,
+   323
+  ]
+ },
+ "assignment_sensitivity": {
+  "help_conf_ge_0_6_vs_all": [
+   0.9782496248527113,
+   321
+  ],
+  "help_nearest_assignment_vs_all": [
+   0.9549572545531383,
+   295
+  ],
+  "cut_conf_ge_0_6_vs_all": [
+   0.8845441356269221,
+   147
+  ],
+  "cut_defender_differs_if_nearest": 0.20181140895478783
+ },
+ "freshness_sensitivity": {
+  "cut_observed_only_vs_all": [
+   0.9972223082245437,
+   204
+  ],
+  "help_observed_only_vs_all": [
+   0.9812882930950025,
+   325
+  ]
+ }
+}
