@@ -9,7 +9,7 @@ training cutoff, so any backtest before that date is invalid, and post-training 
 | # | Step | Status | Compute |
 |---|---|---|---|
 | 1 | Contamination audit of cached models (`llm_audit.py`) | **running** (PC CPU) | CPU |
-| 2 | Timestamped text feed: ESPN news + injury notes every 2 h, with first-seen times (`court-live/collect_news.py`, `news.yml`) | **running** since 2026-11-29 01:57Z | GitHub Actions |
+| 2 | Timestamped text feed: ESPN news + injury notes every 2 h, with first-seen times (`court-live/collect_news.py`, `news.yml`); plus RSS every 15 min on the PC (Rotowire NBA player news, ESPN, CBS, Google News "NBA injury"; `D:\nba-text\rss_collect.py`, task `NBATextRSS`, output `D:\nba-text\rss\*.jsonl`) | **running** since 2026-11-29 01:57Z / 02:04Z | GitHub Actions + PC |
 | 3 | Text features into IGGY (idea #1): an LLM extracts per-player minutes / role / restriction flags from text first seen before the forecast time; shadow minutes model scored against IGGY B2 | queued: needs ~2 weeks of text and step 1 | GPU (small) |
 | 4 | Possession reader (idea #2, BioReason-style): the interaction model's embeddings as soft tokens into a small LLM, supervised on play-by-play descriptions aligned with 2025-26 tracking | queued | GPU |
 | 5 | Post-trained forecaster (RL with verifiable rewards), three arms below | queued: after steps 1–2 | GPU |
