@@ -211,3 +211,42 @@ open-catch log loss; trajectories (minADE6 by group); the same comparisons on wi
 than 35 ft/s between consecutive frames (history or future), per feed.
 **Caveat:** the test windows were already used once (section 6), so this remains exploratory development work. The
 reserved holdout (games from 2026-11-27) and production are untouched.
+
+### 8.1 Results (`interact_run.py eval_geo` → results/interact/eval_geo.json; run once after training)
+
+Training: geo seeds 0 and 1 to the frozen budget on the Mac (MPS), resumable 1,000-step chunks. Test: the same
+98,107 windows in 120 games as section 6.
+
+**Primary (frozen): next-receiver log loss, pooled test**
+
+| Model | Log loss | Accuracy | Seeds |
+|---|---|---|---|
+| temporal (no cross-agent information) | 1.214 | 60.1% | 1.215, 1.211 |
+| **geo** (temporal + 9 engineered relational features) | **0.927** | **67.2%** | 0.930, 0.926 |
+| interaction (learned cross-agent attention) | 0.966 | 66.1% | 0.955, 0.987 |
+
+Interaction − geo: **+0.039 (+4.2%), 95% game-bootstrap CI +0.036 to +0.041**, positive (interaction worse) in both
+feeds (2025-26 +4.7%, 2026-27 +3.8%) and on clean windows (+4.7%, +4.4%). **Decision rule: the learned interaction
+does not add beyond engineered geometry.** Geo closes 116% of the temporal → interaction gap.
+
+**Secondary (pooled; interaction − geo with CI; share of the gap closed by geo)**
+
+| Target | temporal | geo | interaction | interaction − geo | gap closed |
+|---|---|---|---|---|---|
+| penetration within 2 s | 0.228 | 0.176 | 0.176 | +0.2% (−0.001, +0.001) | 101% |
+| open catch within 2 s | 0.566 | 0.486 | 0.504 | +3.8% (+0.017, +0.020) | 129% |
+| attackers minADE6 (ft) | 1.98 | 2.06 | 2.08 | +0.02 (+0.019, +0.025) | — |
+| defenders minADE6 (ft) | 1.79 | 1.80 | 1.80 | +0.00 (−0.002, +0.006) | — |
+| ball minADE6 (ft) | 3.94 | 3.94 | 3.91 | −0.03 (−0.043, −0.023) | — |
+
+Per feed: penetration is the one event target where interaction edges geo, in 2026-27 only (−1.2%), against +1.7%
+in 2025-26. Trajectories: neither cross-agent route helps attackers (both slightly worse than temporal); interaction
+is marginally better for the ball (−0.03 ft) and, in 2025-26 only, defenders (−0.01 ft).
+
+**Reading.** The section 6 gain was real but it is *relational geometry*, not something only learned attention
+finds: nine hand-built features (ball and rim distances, nearest opponents and teammate, passing-lane clearance,
+closest-to-ball, crowding, goal-side) recover all of it for next receiver, penetration and open catch, with
+slightly better calibration and accuracy than the attention model at this data size and budget. Learned attention
+may still pay off with more data or longer training (not tested), but nothing here justifies it now.
+**Consequence (as pre-registered):** the next step (player representations for `lineup_res`) uses geo-style
+features, not the attention model. Exploratory development data; holdout and production untouched.
