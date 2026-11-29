@@ -184,3 +184,30 @@ not human-validated.
 4. Multi-step event sequences: targets cover the next 2 s only (next receiver, not the extra pass after it).
 5. Scale and fresh data: the scale criterion is met, so a larger run (all games, longer training, the four items
    above) is justified, but its confirmation needs data not yet used, which is reserved today.
+
+## 8. Follow-up: engineered-geometry baseline (pre-registered 2026-11-29, before any geo model was trained)
+
+**Question.** Does *learned* cross-agent attention add anything beyond hand-built relational geometry? Section 6
+compared it with a model that saw no cross-agent information at all.
+
+**New arm `geo`.** Same network, data, splits, budget (4,000 steps, batch 128, LR 3e-4, seeds 0 and 1) and the
+**temporal** attention pattern (own agent + clock tokens only: no cross-agent attention). Each agent token additionally
+receives 9 relational features computed per history frame from the carried-forward positions of all agents at that
+frame (so causal, same information as the interaction model's inputs):
+1. distance to the ball; 2. distance to the rim; 3–4. nearest and second-nearest opponent distance (ball: nearest
+attacker / nearest defender); 5. nearest teammate distance; 6. passing lane: attackers = smallest distance of any
+defender to the ball→attacker segment, defenders = smallest distance to any ball→attacker segment, ball = 0;
+7. closest-to-ball flag within own team; 8. opponents within 6 ft (/3); 9. goal-side flag (attackers: nearest
+defender closer to the rim than the attacker; defenders: closer to the rim than their nearest attacker; ball = 0).
+The section 6 temporal and interaction networks are reused unchanged.
+
+**Primary:** next-receiver log loss, pooled test, **interaction − geo**, 95% game-bootstrap CI (2,000, seed 0).
+**Decision rule:** the learned interaction *adds beyond engineered geometry* only if interaction − geo ≤ −1% with the
+CI upper bound < 0 **and** negative in both feeds. Otherwise the section 6 gain is attributed to relational geometry
+that simple features capture, and the next step (player representations for `lineup_res`) uses geo-style features
+instead of the attention model.
+**Secondary:** geo − temporal and the share of the temporal→interaction gap closed by geo; penetration and
+open-catch log loss; trajectories (minADE6 by group); the same comparisons on windows with no player moving faster
+than 35 ft/s between consecutive frames (history or future), per feed.
+**Caveat:** the test windows were already used once (section 6), so this remains exploratory development work. The
+reserved holdout (games from 2026-11-27) and production are untouched.
