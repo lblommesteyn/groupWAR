@@ -1,0 +1,110 @@
+[
+ {
+  "category": "interact_gain",
+  "split": "test_2627",
+  "window": 38380,
+  "game": 22600045,
+  "actual": "O5",
+  "p_interact": 0.7082253098487854,
+  "p_temporal": 0.016000036150217056
+ },
+ {
+  "category": "interact_gain",
+  "split": "test_2627",
+  "window": 7,
+  "game": 22600034,
+  "actual": "O3",
+  "p_interact": 0.8831441402435303,
+  "p_temporal": 0.030045222491025925
+ },
+ {
+  "category": "interact_gain",
+  "split": "test_2627",
+  "window": 19253,
+  "game": 22600250,
+  "actual": "O3",
+  "p_interact": 0.7219324707984924,
+  "p_temporal": 0.02583591267466545
+ },
+ {
+  "category": "interact_loss",
+  "split": "test_2627",
+  "window": 33350,
+  "game": 22600270,
+  "actual": "O4",
+  "p_interact": 0.0005777168553322554,
+  "p_temporal": 0.1494164913892746
+ },
+ {
+  "category": "interact_loss",
+  "split": "test_2627",
+  "window": 51280,
+  "game": 22600286,
+  "actual": "O1",
+  "p_interact": 0.0006864569731988013,
+  "p_temporal": 0.15037839114665985
+ },
+ {
+  "category": "interact_loss",
+  "split": "test_2627",
+  "window": 47402,
+  "game": 22600280,
+  "actual": "O2",
+  "p_interact": 0.0005257176235318184,
+  "p_temporal": 0.07453707605600357
+ },
+ {
+  "category": "confident_interact_error",
+  "split": "test_2526",
+  "window": 17403,
+  "game": 22501117,
+  "actual": "O2",
+  "p_interact": 0.007525729946792126,
+  "p_temporal": 0.03532227873802185
+ },
+ {
+  "category": "confident_interact_error",
+  "split": "test_2627",
+  "window": 16342,
+  "game": 22600245,
+  "actual": "O1",
+  "p_interact": 0.0025196641217917204,
+  "p_temporal": 0.046388380229473114
+ },
+ {
+  "category": "confident_interact_error",
+  "split": "test_2627",
+  "window": 12128,
+  "game": 22600240,
+  "actual": "none",
+  "p_interact": 0.01530742272734642,
+  "p_temporal": 0.06740275025367737
+ },
+ {
+  "category": "random",
+  "split": "test_2627",
+  "window": 15840,
+  "game": 22600244,
+  "actual": "O5",
+  "p_interact": 0.2651183009147644,
+  "p_temporal": 0.18932829797267914
+ },
+ {
+  "category": "random",
+  "split": "test_2627",
+  "window": 3497,
+  "game": 22600039,
+  "actual": "O4",
+  "p_interact": 0.23915904760360718,
+  "p_temporal": 0.16729524731636047
+ },
+ {
+  "category": "random",
+  "split": "test_2627",
+  "window": 36801,
+  "game": 22600044,
+  "actual": "none",
+  "p_interact": 0.6130167841911316,
+  "p_temporal": 0.6072638630867004
+ }
+]

@@ -32,12 +32,19 @@ def tens(d, b, gs):
     return feat.to(DEV), g.to(DEV), X.to(DEV)
 
 
-def train(mode, seed):
-    torch.manual_seed(seed); rng = np.random.default_rng(seed); d = load('train'); v = load('val'); gs = gstats()
+def train(mode, seed, until=None):
+    """Resumable (checkpoint every call); identical schedule and batch sequence to a single uninterrupted run."""
+    d = load('train'); v = load('val'); gs = gstats(); ck = NETDIR / f'partial_{mode}_{seed}.pt'
     net = im.Net(mode).to(DEV); opt = torch.optim.AdamW(net.parameters(), LR, weight_decay=0.01)
     sched = torch.optim.lr_scheduler.OneCycleLR(opt, LR, total_steps=STEPS, pct_start=0.05)
-    t0 = time.time(); log = []
-    for step in range(STEPS):
+    if ck.exists():
+        st = torch.load(ck, map_location=DEV, weights_only=False)
+        net.load_state_dict(st['net']); opt.load_state_dict(st['opt']); sched.load_state_dict(st['sched'])
+        rng = np.random.default_rng(); rng.bit_generator.state = st['rng']; torch.set_rng_state(st['torch'].cpu()); start = st['step']; log = st['log']
+    else:
+        torch.manual_seed(seed); rng = np.random.default_rng(seed); start = 0; log = []
+    stop = min(STEPS, until or STEPS); t0 = time.time()
+    for step in range(start, stop):
         b = rng.choice(len(d['X']), BS, replace=False)
         feat, g, X = tens(d, b, gs)
         Y = torch.as_tensor(d['Y'][b].astype(np.float32), device=DEV); YM = torch.as_tensor(d['YM'][b], device=DEV); L = torch.as_tensor(d['L'][b], device=DEV)
@@ -50,7 +57,13 @@ def train(mode, seed):
                                    torch.as_tensor(v['YM'][vb], device=DEV), torch.as_tensor(v['L'][vb], device=DEV))
             log.append(dict(step=step, train=parts, val=vp, sec=round(time.time() - t0)))
             print(mode, seed, log[-1], flush=True)
+    if stop < STEPS:
+        torch.save(dict(net=net.state_dict(), opt=opt.state_dict(), sched=sched.state_dict(), rng=rng.bit_generator.state,
+                        torch=torch.get_rng_state(), step=stop, log=log), ck)
+        print('checkpoint at', stop, flush=True); return
     torch.save(dict(state=net.state_dict(), log=log, steps=STEPS, bs=BS, lr=LR, gstats=gs), NETDIR / f'net_{mode}_{seed}.pt')
+    if ck.exists():
+        ck.unlink()
 
 
 def predict(net, d, gs, bs=1024):
@@ -213,8 +226,56 @@ def evaluate():
     print(json.dumps({k: R[k] for k in ('primary', 'sensitivity_seed0')}, indent=1, default=float))
 
 
+def examples(per_cat=3):
+    """Automatically selected test windows (seed-0 models): largest interact gains / losses in receiver log loss,
+    confident interact errors, random. Illustrations only."""
+    import matplotlib; matplotlib.use('Agg'); import matplotlib.pyplot as plt
+    P = np.load(NETDIR / 'preds_seed0.npz'); exdir = OUT / 'examples'; exdir.mkdir(exist_ok=True)
+    items = []
+    for split in ('test_2526', 'test_2627'):
+        te = load(split); y = te['L'].astype(int)
+        pt, pi = P[f'{split}_temporal_rec'], P[f'{split}_interact_rec']
+        gain = ll_rec(pt, y[:, 0]) - ll_rec(pi, y[:, 0])
+        for j in range(len(y)):
+            items.append((split, j, gain[j], pi[j].max(), pi[j].argmax() != y[j, 0]))
+    gains = np.array([x[2] for x in items]); rng = np.random.default_rng(0)
+    cats = dict(interact_gain=list(np.argsort(-gains)[:per_cat]), interact_loss=list(np.argsort(gains)[:per_cat]),
+                confident_interact_error=[i for i in np.argsort(-np.array([x[3] if x[4] else 0 for x in items]))[:per_cat]],
+                random=list(rng.choice(len(items), per_cat, replace=False)))
+    cache = {}
+    names = ['O1', 'O2', 'O3', 'O4', 'O5', 'none']
+    index = []
+    for cat, idxs in cats.items():
+        fig, axes = plt.subplots(1, per_cat, figsize=(6 * per_cat, 6.5))
+        for ax, ii in zip(np.atleast_1d(axes), idxs):
+            split, j = items[ii][0], items[ii][1]
+            te = cache.setdefault(split, load(split)); X = te['X'][j].astype(float); Y = te['Y'][j].astype(float); L = te['L'][j]
+            ax.add_patch(plt.Rectangle((0, -25), 47, 50, fill=False, lw=0.6, color='#999'))
+            ax.add_patch(plt.Circle((41.75, 0), 0.75, fill=False, color='#999')); ax.add_patch(plt.Rectangle((28, -8), 19, 16, fill=False, lw=0.6, color='#999'))
+            for a in range(11):
+                col = '#2458b8' if a < 5 else '#c0392b' if a < 10 else '#e08a00'
+                ax.plot(X[:, a, 0], X[:, a, 1], color=col, lw=1, alpha=0.5)
+                ax.plot(np.r_[X[-1, a, 0], Y[:, a, 0]], np.r_[X[-1, a, 1], Y[:, a, 1]], color=col, lw=2)
+                for m, ls in (('interact', '--'), ('temporal', ':')):
+                    md = P[f'{split}_{m}_modes'][j, a].astype(float); top = P[f'{split}_{m}_ml'][j, a].astype(float).argmax()
+                    ax.plot(np.r_[X[-1, a, 0], md[top, :, 0]], np.r_[X[-1, a, 1], md[top, :, 1]], color=col, lw=1.2, ls=ls)
+                ax.text(X[-1, a, 0] + 0.6, X[-1, a, 1] + 0.6, (names[a] if a < 5 else f'D{a - 4}' if a < 10 else 'ball'), fontsize=7, color=col)
+            pi, pt = P[f'{split}_interact_rec'][j], P[f'{split}_temporal_rec'][j]
+            ax.set_title(f"{split} #{j}  actual next receiver: {names[L[0]]}  pen {L[1]}  open {L[2]}\n"
+                         f"interact P(actual) {pi[L[0]]:.2f} (top {names[pi.argmax()]})   temporal P(actual) {pt[L[0]]:.2f} (top {names[pt.argmax()]})", fontsize=8)
+            ax.set_xlim(-1, 48); ax.set_ylim(-26, 26); ax.set_aspect('equal'); ax.axis('off')
+            index.append(dict(category=cat, split=split, window=int(j), game=int(te['game'][j]), actual=names[L[0]],
+                              p_interact=float(pi[L[0]]), p_temporal=float(pt[L[0]])))
+        fig.suptitle(f'{cat}: thin = 2 s history, thick = actual 2 s future, dashed = interact most likely mode, dotted = temporal', fontsize=9)
+        fig.tight_layout(rect=(0, 0, 1, 0.93)); fig.savefig(exdir / f'{cat}.png', dpi=110); plt.close(fig)
+    json.dump(index, open(exdir / 'index.json', 'w'), indent=1)
+    print('examples written', len(index))
+
+
 if __name__ == '__main__':
     if sys.argv[1] == 'train':
-        train(sys.argv[2], int(sys.argv[3]))
+        train(sys.argv[2], int(sys.argv[3]), int(sys.argv[4]) if len(sys.argv) > 4 else None)
     elif sys.argv[1] == 'eval':
         evaluate()
+    elif sys.argv[1] == 'examples':
+        examples()

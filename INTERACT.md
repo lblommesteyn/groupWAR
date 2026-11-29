@@ -95,3 +95,92 @@ confident interact errors, random), plotting history, actual future and each mod
 receiver probabilities. Not a review requirement.
 **Interpretation limits:** better forecasting is not optimal positioning, causal credit or basketball IQ; attention
 weights are not responsibility.
+
+## 6. Results (`interact_run.py eval` → results/interact/eval.json; run once after training)
+
+Training notes: the four models were trained to the frozen budget (4,000 steps each, 2 seeds per arm). A
+background run was stopped by the OS for low memory after the first model; the rest were trained in resumable
+chunks with the identical schedule and batch sequence (checkpointed optimizer, scheduler and sampler state), all on
+the Mac (MPS). Test: 98,107 windows in 120 games (46,649 from 2025-26, 51,458 from 2026-27).
+
+**Primary (frozen): next-receiver log loss, pooled test**
+
+| Model | Log loss | Accuracy |
+|---|---|---|
+| constant (training base rates) | 1.361 | — |
+| extrapolation + geometry rules | 1.208 | 60.0% |
+| temporal (no interactions) | 1.214 (seeds 1.215, 1.211) | 60.1% |
+| **interaction** | **0.966** (seeds 0.955, 0.987) | **66.1%** |
+
+Interaction − temporal: **−0.249 (−20.5%), 95% game-bootstrap CI −0.254 to −0.243**; 2025-26 feed −22.6%,
+2026-27 feed −18.7%. The pre-set scale criterion (≥ 1% gain, CI below 0, both feeds) is met.
+
+**Other basketball events (secondary)**
+
+| Target | extrapolation | temporal | interaction | interaction − temporal (CI) |
+|---|---|---|---|---|
+| penetration within 2 s | 0.222 | 0.228 | 0.176 | −22.7% (−23.8%, −21.5%) |
+| open catch within 2 s | 0.571 | 0.566 | 0.504 | −11.0% (−11.5%, −10.5%) |
+
+**Trajectories (secondary; ft, 2 s horizon)**
+
+| Agents | extrapolation ADE | temporal minADE6 / top-mode ADE | interaction minADE6 / top-mode ADE | interaction − temporal minADE6 (CI) |
+|---|---|---|---|---|
+| attackers | 4.98 | 1.98 / 3.35 | 2.08 / 3.44 | +0.10 (+0.10, +0.11), worse |
+| defenders | 4.41 | 1.79 / 2.97 | 1.80 / 2.91 | +0.01 (+0.006, +0.015); top mode −0.06 |
+| ball | 9.72 | 3.94 / 7.13 | 3.91 / 7.16 | −0.03 (−0.04, −0.02); minFDE6 −0.10 |
+
+Both learned models beat constant-velocity extrapolation by 2–3 ft. Interactions do not improve movement forecasts
+at this budget (attackers slightly worse, defenders and ball about level); the whole gain is in what happens next.
+
+**Sensitivity (seed 0, pooled; receiver log loss / defender minADE6)**
+
+| Test-time perturbation | temporal | interaction |
+|---|---|---|
+| none | 1.218 / 1.81 | 0.959 / 1.78 |
+| 0.5 ft position noise | 1.378 / 2.95 | 1.027 / 2.59 |
+| 20% of player observations dropped | 1.264 / 1.93 | 0.979 / 1.87 |
+| 2.5 Hz history | 1.520 / 2.30 | 1.103 / 2.12 |
+
+The interaction model degrades less under every perturbation; neither was trained with perturbations, and 2.5 Hz
+inputs hurt both most.
+
+**Post-hoc diagnostics (not pre-specified; seed 0)**
+- Where the gain comes from: half from the 29% of windows where the ball is in the air or loose at t (mostly
+  reading a pass already thrown; mean Δ −0.44), half from windows with a holder at t (Δ −0.18), mostly those that
+  end in a pass (Δ −0.37). So the model anticipates passes, not only reads them in flight.
+- Feed quality: 22% of 2026-27 test windows contain an implausible jump (> 35 ft/s for some player within the 4 s),
+  against 1% of 2025-26 windows. On windows without jumps the gain is −23.8% (2025-26) and −22.3% (2026-27); the
+  automatically selected worst interaction losses are all jump-affected 2026-27 windows.
+
+**Illustrations** (results/interact/examples/*.png, index.json; automatically selected: largest interaction gains,
+largest interaction losses, confident interaction errors, random). Thin lines = 2 s history, thick = actual 2 s,
+dashed = interaction model's most likely mode, dotted = temporal. The loss panel shows players teleporting across
+the court in the 2026-27 feed, where every model's "actual future" is not basketball movement.
+
+## 7. Verdict
+
+**Modelling interactions improves prediction of possession progression; it does not improve movement forecasts.**
+With identical inputs, parameters and budget, letting players and the ball attend to each other cuts next-receiver
+log loss by about a fifth, penetration by a fifth and open-catch by a tenth, in both feeds, on clean windows, and
+more robustly to noise and missing data. A model of each agent's own motion is no better than extrapolation rules
+at anticipating events. The cut → follow → help → pass sequence is exactly the kind of cross-agent dependency the
+interaction model can use and the temporal one cannot (the synthetic follower check confirms the mechanism).
+
+**What this does not show.** These are exploratory results on development data (2025-26 used throughout earlier
+work; the 2026-27 pre-holdout window already served as a test), not confirmation. Better forecasts are not optimal
+positioning, causal credit or basketball IQ, and attention weights were not inspected or interpreted. No player
+rankings or DUNCAN priors were produced. The targets are proximity-based holder events, stable to definition but
+not human-validated.
+
+**What remains missing.**
+1. A stronger non-interaction baseline: the temporal model sees no cross-agent geometry at all, and the geometry rules
+   are crude. A temporal model plus hand-built relational features (ball distance, nearest defender, passing lanes)
+   would show how much the *learned* interaction adds beyond engineered geometry.
+2. Joint (scene-level) futures: modes are per agent, so the model cannot yet produce one consistent multi-player
+   possession sequence (cut, rotation, pass) to compare against what happened.
+3. Feed quality: the 2026-27 feed's position jumps affect 22% of its windows and 59% of training windows come from it;
+   a jump filter or smoother (causal) is needed before scaling.
+4. Multi-step event sequences: targets cover the next 2 s only (next receiver, not the extra pass after it).
+5. Scale and fresh data: the scale criterion is met, so a larger run (all games, longer training, the four items
+   above) is justified, but its confirmation needs data not yet used, which is reserved today.
