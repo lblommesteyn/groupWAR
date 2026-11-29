@@ -62,20 +62,24 @@ def score(name, T):
     if name in CACHES:
         kw['cache_dir'] = CACHES[name]
     tok = AutoTokenizer.from_pretrained(name, **kw)
-    model = AutoModelForCausalLM.from_pretrained(name, torch_dtype=torch.bfloat16, **kw).eval()
+    dev = 'cuda' if torch.cuda.is_available() else 'cpu'
+    model = AutoModelForCausalLM.from_pretrained(name, dtype=torch.bfloat16 if dev == 'cuda' else torch.float32, **kw).to(dev).eval()
+    torch.set_num_threads(8)                                     # fp32 on CPU: bf16 matmuls are very slow there
     def lp(ctx, cont):
         a = tok(ctx, return_tensors='pt').input_ids; b = tok(cont, add_special_tokens=False, return_tensors='pt').input_ids
-        x = torch.cat([a, b], 1)
+        x = torch.cat([a, b], 1).to(model.device)
         with torch.no_grad():
             lo = model(x).logits[0, a.shape[1] - 1:-1].float().log_softmax(-1)
-        return float(lo.gather(1, b[0][:, None]).sum())
+        return float(lo.gather(1, b[0][:, None].to(lo.device)).sum())
     neutral = {}
     def nprior(team):
         if team not in neutral:
             neutral[team] = lp('The winner of the NBA game was the', ' ' + nick(team))
         return neutral[team]
-    S = []
-    for r in T.itertuples():
+    S = []; t0 = time.time()
+    for n_, r in enumerate(T.itertuples()):
+        if n_ % 200 == 0:
+            print(f'  {name} {n_}/{len(T)} {time.time() - t0:.0f}s', flush=True)
         d = date.fromisoformat(r.date); ds = d.strftime('%B ') + str(d.day) + d.strftime(', %Y')
         ctx = f'On {ds}, the {r.team_away} played the {r.team} in an NBA regular-season game. The winner was the'
         s = (lp(ctx, ' ' + nick(r.team)) - lp(ctx, ' ' + nick(r.team_away))) - (nprior(r.team) - nprior(r.team_away))
