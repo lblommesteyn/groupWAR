@@ -5,6 +5,8 @@ One network, two attention patterns (identical parameters, inputs and training b
              attention logits get a learned bias from the pair's distance, team relation and time gap)
   temporal : token (a, t) attends only to its own agent's tokens at frames <= t and to the clock tokens
              (no cross-agent information anywhere, including the output heads)
+  geo      : temporal attention pattern, plus 9 hand-built relational features per agent token and frame
+             (geo_features; INTERACT.md section 8): engineered geometry instead of learned cross-agent attention
 Tokens: 11 agents (5 attackers, 5 defenders, ball) + 1 clock token per history frame (10 frames, 2 s). Agent token
 features: x, y (scaled), observed flag, frames since last observation, causal frame-to-frame displacement of the
 carried-forward position. Clock token: shot clock, seconds into possession, feed, unknown-shot-clock flag.
@@ -34,6 +36,45 @@ def build_inputs(X, M, S, G, gstats):
     return feat, torch.as_tensor(g, dtype=torch.float32), X
 
 
+NGEO = 9
+
+
+def _seg_dist(p, a, b):
+    """distance from points p [...,2] to segments a->b [...,2] (broadcast)."""
+    ab = b - a; t = (((p - a) * ab).sum(-1) / (ab * ab).sum(-1).clamp(min=1e-6)).clamp(0, 1)
+    return (a + t[..., None] * ab - p).norm(dim=-1)
+
+
+def geo_features(X):
+    """X [B,T,11,2] carried-forward positions -> [B,T,11,9] per-frame relational features (INTERACT.md section 8)."""
+    att, dfn, ball = X[..., :5, :], X[..., 5:10, :], X[..., 10, :]
+    hoop = torch.tensor(HOOP, device=X.device)
+    dball = (X - ball[..., None, :]).norm(dim=-1)                                            # [B,T,11]
+    drim = (X - hoop).norm(dim=-1)
+    D = (att[..., :, None, :] - dfn[..., None, :, :]).norm(dim=-1)                            # [B,T,5 att,5 def]
+    Da = (att[..., :, None, :] - att[..., None, :, :]).norm(dim=-1) + torch.eye(5, device=X.device) * 1e3
+    Dd = (dfn[..., :, None, :] - dfn[..., None, :, :]).norm(dim=-1) + torch.eye(5, device=X.device) * 1e3
+    so_a = D.sort(-1).values; so_d = D.transpose(-1, -2).sort(-1).values
+    near1 = torch.cat([so_a[..., 0], so_d[..., 0], dball[..., :5].min(-1).values[..., None]], -1)
+    near2 = torch.cat([so_a[..., 1], so_d[..., 1], dball[..., 5:10].min(-1).values[..., None]], -1)
+    mate = torch.cat([Da.min(-1).values, Dd.min(-1).values, dball[..., 5:10].min(-1).values[..., None]], -1)
+    # lanes: L[b,t,i_def,j_att] = distance of defender i to the ball->attacker j segment
+    L = _seg_dist(dfn[..., :, None, :], ball[..., None, None, :], att[..., None, :, :])
+    lane = torch.cat([L.min(-2).values, L.min(-1).values, torch.zeros_like(dball[..., :1])], -1)
+    ca = F_onehot_min(dball[..., :5]); cd = F_onehot_min(dball[..., 5:10])
+    close = torch.cat([ca, cd, torch.zeros_like(dball[..., :1])], -1)
+    within = torch.cat([(D < 6).float().sum(-1), (D < 6).float().sum(-2), torch.zeros_like(dball[..., :1])], -1) / 3
+    nd_idx = D.argmin(-1); na_idx = D.argmin(-2)                                              # nearest def per att, nearest att per def
+    rim_a, rim_d = drim[..., :5], drim[..., 5:10]
+    gs_a = (rim_d.gather(-1, nd_idx) < rim_a).float(); gs_d = (rim_d < rim_a.gather(-1, na_idx)).float()
+    goal = torch.cat([gs_a, gs_d, torch.zeros_like(dball[..., :1])], -1)
+    return torch.stack([dball / 20, drim / 30, near1 / 10, near2 / 10, mate / 10, lane / 10, close, within, goal], -1)
+
+
+def F_onehot_min(d):
+    return Fn.one_hot(d.argmin(-1), d.shape[-1]).float()
+
+
 class Block(nn.Module):
     def __init__(self, D, H):
         super().__init__()
@@ -50,8 +91,8 @@ class Block(nn.Module):
 class Net(nn.Module):
     def __init__(self, mode, D=64, layers=3, H=4):
         super().__init__()
-        assert mode in ('interact', 'temporal'); self.mode = mode; self.H = H
-        self.inp = nn.Linear(6, D); self.cin = nn.Linear(4, D)
+        assert mode in ('interact', 'temporal', 'geo'); self.mode = mode; self.H = H
+        self.inp = nn.Linear(6 + (NGEO if mode == 'geo' else 0), D); self.cin = nn.Linear(4, D)
         self.typ = nn.Embedding(4, D); self.time = nn.Embedding(HIST, D)
         self.edge = nn.Sequential(nn.Linear(4, 32), nn.GELU(), nn.Linear(32, H))
         self.blocks = nn.ModuleList([Block(D, H) for _ in range(layers)]); self.norm = nn.LayerNorm(D)
@@ -64,7 +105,7 @@ class Net(nn.Module):
         B = X.shape[0]; T, A = HIST, NA + 1; L = T * A
         tt = torch.arange(T, device=dev).repeat_interleave(A); aa = torch.arange(A, device=dev).repeat(T)
         allowed = tt[None, :] <= tt[:, None]                                                   # causal over frames
-        if self.mode == 'temporal':
+        if self.mode in ('temporal', 'geo'):
             allowed = allowed & ((aa[None, :] == aa[:, None]) | (aa[None, :] == NA))           # own agent + clock tokens
         P = torch.cat([X, torch.zeros(B, T, 1, 2, device=dev)], 2).reshape(B, L, 2)            # clock token at origin
         dist = torch.cdist(P, P) / 30
@@ -76,6 +117,8 @@ class Net(nn.Module):
 
     def forward(self, feat, g, X):
         B = feat.shape[0]; dev = feat.device
+        if self.mode == 'geo':
+            feat = torch.cat([feat, geo_features(X)], -1)
         h = self.inp(feat) + self.typ(self.types[:NA])[None, None] + self.time.weight[None, :, None]
         c = (self.cin(g)[:, None, :] + self.typ.weight[3][None, None] + self.time.weight[None])[:, :, None]     # clock tokens [B,10,1,D]
         h = torch.cat([h, c], 2).reshape(B, HIST * (NA + 1), -1)

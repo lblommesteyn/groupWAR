@@ -2,6 +2,7 @@
   python interact_run.py train interact 0     (mode, seed) -> results/interact/net_{mode}_{seed}.pt
   python interact_run.py eval                 -> results/interact/eval.json, preds.npz
   python interact_run.py examples             -> results/interact/examples/*.png
+  python interact_run.py train geo 0 / eval_geo -> section 8 follow-up (engineered-geometry baseline) -> eval_geo.json
 """
 import json, os, sys, time
 import numpy as np
@@ -272,10 +273,66 @@ def examples(per_cat=3):
     print('examples written', len(index))
 
 
+def clean_mask(d, vmax=35.0):
+    """True for windows with no player moving faster than vmax ft/s between consecutive frames (history or future)."""
+    X = d['X'][:, :, :10].astype(np.float32); Y = np.where(d['YM'][:, :, :10, None], d['Y'][:, :, :10].astype(np.float32), np.nan)
+    P = np.concatenate([X, Y], 1); step = np.linalg.norm(np.diff(P, axis=1), axis=-1) / 0.2
+    return ~(np.nan_to_num(step, nan=0.0) > vmax).any((1, 2))
+
+
+def evaluate_geo():
+    """INTERACT.md section 8 (frozen before training): interaction vs geo vs temporal, same test windows."""
+    gs = gstats(); MODES = ('temporal', 'geo', 'interact'); per = {}
+    nets = {}
+    for m in MODES:
+        for s in SEEDS:
+            ck = torch.load(NETDIR / f'net_{m}_{s}.pt', map_location=DEV); n = im.Net(m).to(DEV); n.load_state_dict(ck['state']); n.eval(); nets[(m, s)] = n
+    for split in ('test_2526', 'test_2627'):
+        te = load(split); y = te['L'].astype(int); r = {}
+        for m in MODES:
+            P = [predict(nets[(m, s)], te, gs) for s in SEEDS]
+            avg = lambda k: np.mean([p[k] for p in P], 0)
+            tj = [traj_metrics(p['modes'], p['ml'], te['Y'], te['YM']) for p in P]
+            r[m] = dict(rec=ll_rec(avg('rec'), y[:, 0]), pen=ll_bin(avg('pen'), y[:, 1]), oc=ll_bin(avg('oc'), y[:, 2]),
+                        acc=(avg('rec').argmax(1) == y[:, 0]).astype(float),
+                        rec_seed=[float(ll_rec(p['rec'], y[:, 0]).mean()) for p in P],
+                        **{f'ade_{g}': np.mean([t[g]['minADE6'] for t in tj], 0) for g in ('attackers', 'defenders', 'ball')})
+            del P, tj
+        per[split] = dict(r=r, game=te['game'], clean=clean_mask(te))
+        print(split, 'done', flush=True)
+    def summ(splits, clean_only=False):
+        sel = {s: (per[s]['clean'] if clean_only else np.ones(len(per[s]['game']), bool)) for s in splits}
+        cat = lambda m, k: np.concatenate([per[s]['r'][m][k][sel[s]] for s in splits])
+        g = np.concatenate([per[s]['game'][sel[s]] for s in splits]); out = dict(windows=int(len(g)), games=int(len(np.unique(g))))
+        for k in ('rec', 'pen', 'oc', 'ade_attackers', 'ade_defenders', 'ade_ball'):
+            v = {m: cat(m, k) for m in MODES}; ok = np.all([np.isfinite(v[m]) for m in MODES], 0)
+            o = {m: float(v[m][ok].mean()) for m in MODES}
+            for a, b in (('interact', 'geo'), ('geo', 'temporal'), ('interact', 'temporal')):
+                dl = v[a][ok] - v[b][ok]; o[f'{a}_minus_{b}'] = float(dl.mean()); o[f'{a}_minus_{b}_pct'] = 100 * float(dl.mean()) / o[b]
+                o[f'{a}_minus_{b}_ci'] = boot(dl, g[ok])
+            gap = o['temporal'] - o['interact']; o['gap_closed_by_geo'] = float((o['temporal'] - o['geo']) / gap) if abs(gap) > 1e-9 else None
+            out[k] = o
+        out['acc'] = {m: float(cat(m, 'acc').mean()) for m in MODES}
+        out['rec_seed_ll'] = {m: [float(np.mean([per[s]['r'][m]['rec_seed'][i] for s in splits])) for i in range(len(SEEDS))] for m in MODES}
+        return out
+    R = dict(pooled=summ(['test_2526', 'test_2627']), feed_2025_26=summ(['test_2526']), feed_2026_27=summ(['test_2627']),
+             clean_2025_26=summ(['test_2526'], True), clean_2026_27=summ(['test_2627'], True))
+    p = R['pooled']['rec']
+    R['primary'] = dict(metric='next-receiver log loss, pooled test, interaction - geo', interact=p['interact'], geo=p['geo'], temporal=p['temporal'],
+                        delta=p['interact_minus_geo'], pct=p['interact_minus_geo_pct'], ci=p['interact_minus_geo_ci'],
+                        gap_closed_by_geo=p['gap_closed_by_geo'],
+                        learned_interaction_adds=bool(p['interact_minus_geo_pct'] <= -1 and p['interact_minus_geo_ci'][1] < 0 and
+                                                      R['feed_2025_26']['rec']['interact_minus_geo'] < 0 and R['feed_2026_27']['rec']['interact_minus_geo'] < 0))
+    json.dump(R, open(NETDIR / 'eval_geo.json', 'w'), indent=1, default=float)
+    print(json.dumps(R['primary'], indent=1, default=float))
+
+
 if __name__ == '__main__':
     if sys.argv[1] == 'train':
         train(sys.argv[2], int(sys.argv[3]), int(sys.argv[4]) if len(sys.argv) > 4 else None)
     elif sys.argv[1] == 'eval':
         evaluate()
+    elif sys.argv[1] == 'eval_geo':
+        evaluate_geo()
     elif sys.argv[1] == 'examples':
         examples()
