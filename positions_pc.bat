@@ -10,6 +10,7 @@ cd /d C:\Users\LukeB\dev\court-live
 python collect_positions.py --out C:\Users\LukeB\dev\court-live\data\positions_pc >> %LOG% 2>&1
 git add data/positions_pc >nul 2>&1
 git diff --cached --quiet && exit /b 0
-git -c user.name=lblommesteyn -c user.email=lblommesteyn@icloud.com commit -q -m "positions (PC) %date% %time%" >> %LOG% 2>&1
+rem commit ONLY this folder (pathspec): anything another job left staged must never ride along (11-28: stale SCOREBOARD did)
+git -c user.name=lblommesteyn -c user.email=lblommesteyn@icloud.com commit -q -m "positions (PC) %date% %time%" -- data/positions_pc >> %LOG% 2>&1
 git pull --rebase -X theirs -q >> %LOG% 2>&1
 git push -q >> %LOG% 2>&1
