@@ -57,3 +57,45 @@ bootstrap); per-season log loss.
 lower in at least 4 of the 6 seasons. With ~9 arms, a single CI excluding zero by a hair is weak evidence.
 **Pipeline check:** dup must match duncan2 (max |Δp| < 0.01); otherwise the comparison is invalid and stops.
 Compute: CPU on the PC (via `pcslurm --cpu-only`) for the benchmark; sequence models on the Mac's GPU (MPS).
+
+## Results (`ablate_bench.py` on the PC; results/ablate/summary.json; run once after the freeze)
+
+Pipeline check passed: `dup` reproduces duncan2 exactly (max |Δp| = 0.0). Comp tuning (2019-20 cutoffs only) chose
+short memories for most stats (half-life 60 days, light shrinkage), 120 days for 3PA and blocks, 480 days for
+offensive rebounds, steals and fouls, with heavy shrinkage only for steals (400 pseudo-minutes); 2019-20 offers at
+most a few months of history, so long half-lives could not show their value.
+
+| Arm | Log loss | vs duncan2 (95% CI) | vs darko_cal | Seasons better than duncan2 | Margin r | Promising |
+|---|---|---|---|---|---|---|
+| duncan2 | 0.6256 | — | +0.0113 (+0.006, +0.017) | — | 0.419 | — |
+| darko_cal | 0.6143 | −0.0113 (−0.017, −0.006) | — | 6 | 0.417 | (reference) |
+| wm (world model) | 0.6293 | +0.0037 (+0.001, +0.007) | +0.015 | 1 | 0.412 | no, worse |
+| mask (masked transformer) | 0.6313 | +0.0057 (+0.004, +0.008) | +0.017 | 0 | 0.410 | no, worse |
+| comp (per-stat decay) | 0.6240 | −0.0016 (−0.0031, −0.0002) | +0.0097 | 5 | 0.425 | yes, small |
+| comp_wm | 0.6239 | −0.0017 (−0.0033, −0.0000) | +0.0096 | 3 | 0.425 | no |
+| lineup_res (interactions) | 0.6231 | −0.0025 (−0.0035, −0.0015) | +0.0088 | 6 | 0.423 | yes, small |
+| blend_dd | 0.6143 | −0.0113 (−0.014, −0.009) | −0.0000 (−0.003, +0.003) | 6 | 0.434 | yes |
+| stack | 0.6179 | −0.0077 (−0.0125, −0.0031) | +0.0036 | 5 | 0.422 | yes |
+
+**Post-hoc comparison (not pre-specified):** the older `spm_lpit_h` arm (same box prior and target, λ chosen per
+block on the validation window, no pull toward the prior) scores 0.6183: better than duncan2 by 0.0072 (CI +0.004,
++0.010 in duncan2's disfavour) and within the CI of DARKO (−0.0041, CI −0.009 to +0.001). DUNCAN-2's fixed heavy
+shrinkage (λ 10,000, K 0.7) was chosen for stint-level accuracy and costs game-level log loss. Every new prior arm here
+was built on the DUNCAN-2 recipe, so comp and lineup_res still trail spm_lpit_h (+0.0056 and +0.0048). The mean of
+spm_lpit_h and DARKO logits scores **0.6114, better than DARKO alone by 0.0029 (CI −0.0053 to −0.0004)**, the best
+of everything tested.
+
+## Reading
+
+- **The fancy sequence priors lose.** A transformer world model of each player's game log and a masked transformer
+  both make the prior worse than simple decayed box rates. With ~190k player-games, a learned sequence summary is
+  noisier than the box arithmetic it replaces, and the plus-minus step cannot undo a noisier prior.
+- **What helps is small and specific.** DARKO-style per-stat memories (comp) and a learned lineup-interaction
+  correction (lineup_res, better in all 6 seasons) each shave 0.002–0.003, consistent with the interaction pilot,
+  but neither closes the gap to DARKO on their own.
+- **Ensembling is the real win.** DUNCAN-type and DARKO ratings make different errors; averaging them beats either.
+  The live test already logs a DUNCAN-2 + DARKO blend.
+- **DARKO caveat:** its history was downloaded in November 2026 and may have been recomputed after the fact
+  (`darko_hindsight.py` exists but its result is not recorded), which would flatter darko_cal in every backtest.
+- Exploratory: these seasons shaped DUNCAN-2 and spm_lpit_h; 9 arms were tested. Nothing here changes the frozen live
+  model. Candidates for a pre-registered prospective test: spm_lpit_h + comp + lineup_res, blended with DARKO.
