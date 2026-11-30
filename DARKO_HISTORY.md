@@ -73,3 +73,47 @@ logit with the final margin; median absolute value difference pub vs match per p
 **Secondary check (stability inside the season).** For players with snapshots in more than one of March, April
 and May 2026, compare rows dated before the earlier snapshot. If they are identical, DARKO was point-in-time during
 the season and the history was rewritten later. If they differ, DARKO re-estimates its past on every run.
+
+## As-published rescore: results (`darko_published.py`, `darko_pub_rescore.py`, 2026-11-30; run once)
+
+Fetched 900 archived pages (899 parsed). Outputs (git-ignored): `results/benchmarks/darko_published.json`,
+`darko_pub_rescore.json`. Calibration reproduction check: the rebuilt `darko_hind` equals the stored `darko_cal`
+exactly (max abs difference 0.0) in all three blocks.
+
+**Coverage.** Only the 2026-03-20 block qualifies: 533 players with an as-published value (pages from Mar 13–15),
+168 of 188 games at ≥ 90% coverage (median coverage 100%). The Apr 19 block (65 playoff games, median coverage 36%) and the
+May 19 block (15 games, 3%) qualify no games: the archived pages there are mostly of players not playing. So this
+is **one 30-day window, 168 games, late March to mid April 2026**.
+
+| Arm (168 games) | Log loss | Margin r |
+|---|---|---|
+| darko_hind (original backtest) | 0.4617 | 0.608 |
+| darko_match (our copy, same date as the published row) | 0.4575 | 0.612 |
+| darko_pub (as published) | 0.4554 | 0.612 |
+| duncan2 | 0.4465 | 0.649 |
+
+| Difference (log loss, 95% CI) | |
+|---|---|
+| **pub − match (primary)** | −0.0021 (−0.013, +0.008) |
+| pub − hind | −0.0063 (−0.018, +0.005) |
+| duncan2 − pub | −0.0089 (−0.051, +0.028) |
+| duncan2 − hind | −0.0152 (−0.059, +0.023) |
+
+Per-player values, published vs our copy on the same date: median abs difference 0.26 DPM (90th pct 0.71; 899).
+
+**Decision (pre-registered): not measurable.** The primary CI crosses 0, and its point estimate goes the *other*
+way: the as-published values score slightly better than our recomputed copy on these games. There is no sign
+here that the recomputation flatters DARKO. With one window of 168 games the CI (about ±0.01) is as wide as the
+whole DUNCAN-vs-DARKO gap in the 6-season benchmark, so this neither confirms nor rules out a bias of that size.
+
+**Secondary: stability inside the season.** For players archived in two of March, April and May 2026 (313
+pairs, 18,735 shared past rows), only 24% of rows are identical between the earlier and later page (7 pairs fully
+identical); the median largest change per pair is 0.11 DPM. **DARKO re-estimates its past values on ordinary runs
+during the season**, not only once later. The changes are smaller than those against our November copy (0.25–0.43),
+so there was probably also a larger revision after August. Whether a re-estimated value for date t uses games
+after t is still not shown either way.
+
+**Reading.** Rewritten history is real but, on the one window we can check, it does not make DARKO look better
+than it was. The earlier conclusion "backtests plausibly flatter DARKO" should be softened to "backtests use a
+re-estimated DARKO; on 168 checkable games the as-published version scores the same or slightly better". The
+6-season DUNCAN-vs-DARKO comparison stands as it was, with this caveat. The live test (as published) is unaffected.
