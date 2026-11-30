@@ -56,3 +56,35 @@ interval lower bound > 0.
 - Conditional on realised participation, as v1/v2.
 - The label is noisy: in a game with a blowout or foul trouble, the "top gainer" can be incidental. Top-1 accuracy
   has a ceiling well below 100%.
+
+## Results (`iggy_pick.py run` on the PC, 2026-11-30; results/iggy_pick/eval.json; run once)
+
+Games: train 3,408, validate 683, test 765 (same 765 as v2's concentration metric). T: best validation epoch 15.
+
+| Test (765 games) | U | Hsub | Hresp | Z2 | CL | G | T |
+|---|---|---|---|---|---|---|---|
+| Top-1 (picks the actual top gainer) | 5.9% | 9.9% | 10.2% | 19.4% | 17.0% | 19.6% | **23.8%** |
+| Top-3 | 17.6% | 27.6% | 29.9% | 38.2% | 36.2% | 41.7% | **47.5%** |
+| Log loss | 2.690 | | | | 2.511 | 2.421 | **2.375** |
+| Mean probability on the top gainer | 6.8% | | | | 10.9% | 11.1% | **14.1%** |
+
+**Primary (98.33% Bonferroni intervals), top-1 minus Z2:** CL −2.4 pt (−5.8, +1.3); G +0.3 pt (−3.3, +4.3);
+**T +4.4 pt (+0.9, +8.0)**. Pre-registered decision: **the backup is predictable beyond the point model** (T passes).
+
+Secondary: the top gainer is a starter in 34% of games. Hsub/Hresp coverage 88% / 79%. The hand-built "like-for-like
+backup" pick (Hsub) is right only 10% of the time, vs 6% by chance. **Hybrid minutes (T's probabilities × Z2's
+predicted total gain) is worse on every measure:** concentration 9.7% vs Z2 14.5%; MAE (a) 5.71 vs 4.07
+(+1.64, CI +1.52..+1.77); top gainer / everyone else 10.7 / 5.3 vs 9.5 / 3.7. As expected in the protocol, an
+expected-value allocation of a diffuse probability spreads minutes even more, and starting from base instead of Z2
+loses Z2's other adjustments.
+
+**Reading.**
+- A model trained to pick the backup does pick it better than the minutes model (24% vs 19% top-1), but the absolute
+  level is low: the best model names the right player about 1 time in 4, puts 14% probability on him on average, and
+  has him in its top 3 less than half the time.
+- So the ~40% vs ~14% gap is mostly **irreducible from these inputs**, not a modelling failure: who gets the big jump
+  on a given night is largely not knowable from rotations, shared minutes and past responses. The obvious
+  like-for-like backup (least floor time with the absent player) is barely better than chance.
+- Implication for IGGY: point forecasts *should* spread minutes. The useful output is the per-player probability of
+  being the main beneficiary (T), reported alongside the minutes forecast, not folded into it.
+- Exploratory development data (test seasons re-used from v0–v2); holdout, live forecasts and the IGGY shadow untouched.
