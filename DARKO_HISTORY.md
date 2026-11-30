@@ -33,3 +33,43 @@ compare DUNCAN against a later DARKO, not the DARKO that was available at each c
 - The live test (court-live, from 2026-11-27) records DARKO as published each day and is not affected.
 - Possible follow-up: rebuild an as-published DARKO series from all parseable snapshots (sparse: one value per
   player per snapshot day) and rescore the backtest on those dates only.
+
+## As-published rescore: protocol (recorded 2026-11-30, before any snapshot beyond the audit sample was fetched or any game scored)
+
+**Question.** On the backtest games where we can rebuild what DARKO actually showed, how much does using our
+(recomputed) copy instead of the as-published values change DARKO's score, and DUNCAN-2's gap to it?
+
+**Which backtest.** `ms_bench.py` 2025-26 blocks (results/latent/msb_2026_<b0>.npz): every game in a 30-day block
+starting b0 is scored with each player's latest DARKO value dated before b0, seconds-weighted over the game's realised
+stints, through a logistic calibration fit on the previous 30 days. DUNCAN-2 = the `duncan2` arm in those files.
+
+**As-published values.** Archived darko.app player pages (CDX index cached in `darko_wayback_cdx.json`) captured on
+or before b0 and at most K = 10 days before it (fixed now). From each page, the latest past row dated before b0 is
+what DARKO showed for that player at the snapshot. If a player has several qualifying snapshots, the latest is used.
+Snapshots after b0 are not used even when their rows predate b0. Usable blocks, from the index: b0 = 2026-03-20
+(533 players, pages from Mar 13–15), 2026-04-19 (150, Apr 18), 2026-05-19 (230, May 8–17; playoffs). Earlier
+2025-26 blocks and all earlier seasons have no archive and cannot be rescored.
+
+**Arms (same games, same calibration map).**
+- `darko_hind`: the original backtest value (our copy, latest row before b0).
+- `darko_match`: our copy's value **on the same date** as the as-published row (same information date, recomputed
+  model). For players without an as-published value: same as `darko_hind`.
+- `darko_pub`: the as-published value. For players without one: same as `darko_hind`.
+- `duncan2`: unchanged.
+The calibration map is the one the original block fits (hindsight strength on the 30 validation days); it is held
+fixed so that only the test-time DARKO values differ between the DARKO arms.
+
+**Games.** A block game qualifies if players with an as-published value account for ≥ 90% of its player-seconds
+(both teams together). Reserved holdout games (from 2026-11-27) are not involved (all games are from 2025-26).
+
+**Metrics.** Log loss of the home-win probability. Primary: `darko_pub − darko_match` (positive = the recomputed copy
+scores better than what DARKO actually published, i.e. hindsight flatters DARKO). Also `duncan2 − darko_pub` and
+`duncan2 − darko_hind`. Paired game bootstrap, 2,000 draws, seed 0, 95% CI. Secondary: correlation of each arm's
+logit with the final margin; median absolute value difference pub vs match per player.
+
+**Decision.** "Hindsight flatters DARKO in the backtest" only if the primary CI lower bound is > 0. If the CI crosses
+0, the effect is not measurable at this sample size (a few hundred games), not shown to be zero.
+
+**Secondary check (stability inside the season).** For players with snapshots in more than one of March, April
+and May 2026, compare rows dated before the earlier snapshot. If they are identical, DARKO was point-in-time during
+the season and the history was rewritten later. If they differ, DARKO re-estimates its past on every run.
