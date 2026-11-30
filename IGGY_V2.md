@@ -69,3 +69,46 @@ Secondary: (a), (c) and all rows; concentration.
 - The BORIS mixture model was fitted on possessions from both tracking seasons (AUDIT I3), so archetype definitions
   carry some information from the test season; the per-player mixes used are point-in-time.
 - Question 2's sample is small (one test season, part of it); a null result there is weak evidence.
+
+## Results (`iggy_v2.py fit1/fit2/eval` on the PC, 2026-11-30; results/iggy_v2/eval.json; run once)
+
+Z1 reproduces v1's Z exactly (identical MAE on every stratum).
+
+**Question 1: backup concentration (test 2026 + 2027).**
+
+| | Z1 (v1) | Z2 sees absent | Z3 share head | P2 (v1 trees) |
+|---|---|---|---|---|
+| Share of predicted gain given to the actual top gainer (765 one-absence games; actual 40.4%) | 14.0% | 14.5% | 14.1% | 12.3% |
+| vs Z1 (95% CI) | | +0.5 pt (−0.3, +1.2) | +0.1 pt (−0.7, +0.8) | |
+| MAE (a) one absence | 4.091 | **4.060** (−0.031, CI −0.055..−0.007) | 4.075 (CI includes 0) | 4.428 |
+| MAE (b) two or more | 4.855 | **4.819** (−0.036, CI −0.065..−0.008) | 4.839 | 5.328 |
+| MAE (d) arrival / returner rows | 3.889 | **3.811** (−0.078, CI −0.112..−0.044) | 3.863 | 4.631 |
+| MAE (e) season openers | 3.751 | 3.770 (CI includes 0) | 3.804 (+0.053, CI +0.017..+0.090) | 4.452 |
+| Gain rank correlation | 0.419 | 0.429 | 0.428 | 0.387 |
+| **Target vs non-target error** (one-absence games): MAE on the actual top gainer / everyone else | 9.66 / 3.71 | 9.54 / 3.69 | 9.71 / 3.69 | 10.16 / 4.04 |
+
+Pre-registered decisions: **neither arm fixes concentration** (both CIs include 0); both pass the no-harm guard;
+**neither is adopted** under the rule. Z2 (absent teammates visible) is slightly better on MAE in (a)–(d)
+(secondary, not decisive).
+
+**Question 2: archetypes (test 2026-27).** BORIS mix coverage: 58% of training rows, 78% of test rows.
+A1 − A0 on the primary stratum (arrivals + openers, 6,233 rows): +0.015 (CI −0.014..+0.044); A1 − A1s +0.010
+(CI −0.013..+0.035). **Archetypes do not help** under the rule. On arrival/returner rows alone: A1 4.20 vs A0 4.14
+(CI −0.05..+0.18).
+
+**Design flaw (found after the results, recorded here, not fixed post hoc):** question 2's training window
+(Jan–Mar 2026) contains no season-opener rows, so no arm learned openers (opener MAE ≈ 11.3 for all three, against
+3.8 for the full-history Z). The opener part of the primary stratum is therefore uninformative, and the
+arrival-row result (1,522 rows, wide CI) is the only usable evidence: no sign that archetypes help, but weak.
+
+**Reading.**
+- **The backup problem is not about what the model can see.** Letting the pairwise net see the absent player, or
+  giving it a softmax that can put most freed minutes on one player, leaves the predicted share at ~14% vs 40% actual.
+  The error sits almost entirely on that one player (MAE ~9.6 min on the top gainer vs ~3.7 on everyone else).
+- A likely reason (post-hoc, untested): all arms are trained for the conditional median of each player's minutes.
+  When it is uncertain *which* of two or three backups gets the big jump, the median for each is a small gain, so
+  point predictions spread minutes by construction. Concentration needs a distributional target, e.g. predict
+  which player will be the top gainer (a softmax over candidates scored by log loss / top-1 accuracy), not a better
+  point forecast.
+- **Archetypes:** no evidence they help IGGY's minutes (weak test, see flaw). So far the two papers are independent.
+- Exploratory development data; holdout, live forecasts and the IGGY shadow untouched.
