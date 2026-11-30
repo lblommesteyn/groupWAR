@@ -70,3 +70,45 @@ actual gains in absence games), team-game total absolute error, per-season resul
 - The 2026 and 2027 test seasons were already used for v0's absence results, so strata (a)–(b) are re-used test data;
   (c)–(e) are new. Everything here is exploratory development work.
 - Arrival rows are known to play (> 0 minutes), which flatters every arm equally on stratum (d).
+
+## Results (`iggy_v1.py build/fit/eval` on the PC, 2026-11-29; results/iggy_v1/eval.json; run once)
+
+Rows: 274,802 candidate-games (2020–2027 seasons), 16,818 team-games with pair features. Z: best validation epoch 24
+(early stopping on 2025). Test = 2026 and 2027 seasons.
+
+**Minutes MAE per non-absent candidate (test)**
+
+| Stratum | rows | V0 | P1 | P2 | Z |
+|---|---|---|---|---|---|
+| (a) one rotation absence | 11,535 | 4.60 | 4.49 | 4.43 | **4.09** |
+| (b) two or more | 15,550 | 5.83 | 5.52 | 5.33 | **4.86** |
+| (c) team-games with an arrival / returner | 33,080 | 5.05 | 4.85 | 4.73 | **4.34** |
+| (d) arrival / returner rows | 8,482 | 5.17 | 4.76 | 4.63 | **3.89** |
+| (e) season opener window | 9,263 | 6.43 | 4.73 | 4.45 | **3.75** |
+
+Pre-registered decisions (CI upper < 0): **all pass.** P1 − V0: −0.11 (a) … −1.70 (e); P2 − P1: −0.06 (a), −0.19 (b);
+Z − P2: −0.34 (a), −0.47 (b), −0.39 (c), −0.74 (d), −0.70 (e). Both test seasons agree.
+
+**Concentration (one-absence games, secondary):** the actual top gainer takes 40% of the freed minutes; the share of
+predicted gain the models give that same player: V0 8.5%, P1 10%, P2 12%, Z 14%. Gain rank correlation 0.37 / 0.38 /
+0.39 / 0.42. The substitute features move in the right direction but every arm still spreads minutes far too thinly.
+
+**Post-hoc diagnostic (NOT pre-specified; `iggy_v1_diag.py`, results/iggy_v1/diag_posthoc.json).** Z was trained
+with an absolute-error loss and the gradient-boosting arms with squared error, and MAE rewards the former on a target
+with many zeros. P2 refit with absolute-error loss (P2-L1): (a) 4.22, (b) 5.25, (c) 4.57, (d) 4.20, (e) 4.57. Z still
+beats it (Z − P2-L1: −0.13, −0.39, −0.23, −0.31, −0.81; all CIs < 0). Where the gain comes from: 24–27% of test rows
+(53% in d) are candidates who did not play; MAE on those rows P2 3.40 / P2-L1 2.23 / Z 1.56 (a). On rows where the
+player played, P2 is as good or better (a: 4.80 / 4.94 / 4.99; b: 5.44 / 5.77 / 5.47), except season openers
+(5.16 / 5.33 / 4.82).
+
+**Reading.**
+- **Gains are fixed.** Arrivals, returners and especially season openers (old roster → new roster) were v0's blind
+  spot; node features from a player's previous team and last season cut opener error from 6.4 to 4.7 minutes.
+- **Who backs up whom helps, a little.** Shared-minutes substitution and role similarity reduce error and shift
+  predicted gains toward the real replacement, but the models still give him ~12–14% of the freed minutes where the
+  coach gives him ~40%.
+- **The learned pairwise (Zoo-style) network is the best model**, robust to the loss confound, but most of its edge is
+  telling which fringe players won't play given who else is available. For players who play, hand-built features are
+  as good, except at season openers, where the pairwise model is better on both.
+- Conditional on realised participation; exploratory development data; holdout, live forecasts and the IGGY shadow
+  untouched. A genuinely pregame version needs `AVAIL_BENCH.md`.
