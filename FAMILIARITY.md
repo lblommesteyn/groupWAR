@@ -84,3 +84,23 @@ Question: is the familiarity effect just thrown-together units playing in garbag
 - **Decision:** the familiarity effect "survives garbage-time exclusion" if the chosen arm's test CI lower bound > 0
   under the primary definition. Report the offense coefficient alongside; if it falls by more than half, say so
   even if the CI clears zero.
+
+### Garbage-time results (`pop_familiar.py 3 g20` / `3 h15` on the PC, 2026-11-30; results/pop/familiar_{g20,h15}.json; run once)
+
+Garbage time is concentrated in unfamiliar units: 4th-quarter/OT stints at |margin| ≥ 20 are 5.0% of all
+possessions but 12.2% of the least-familiar quartile's possessions vs 1.4% of the most-familiar quartile's
+(broad definition: 14.7% overall; 23.2% vs 10.5%). Excluding it changes nothing material:
+
+| Test (chosen lam_s 3e4 in both) | SSE gain | 95% CI | Offense coef (pts/100 per unit) | Defense coef |
+|---|---|---|---|---|
+| All rows (above) | +0.024% | +0.010 .. +0.038 | +0.97 | −0.12 |
+| Primary exclusion (4th/OT, ≥ 20) | **+0.025%** | +0.011 .. +0.039 | +0.96 (+0.75 .. +1.16 across blocks) | −0.18 |
+| Broad exclusion (2nd half, ≥ 15) | +0.024% | +0.009 .. +0.040 | +0.97 (+0.78 .. +1.30) | −0.25 |
+
+Per season (primary): 2023 +0.039, 2024 +0.038, 2025 +0.022, 2026 +0.001 (CI −0.023 .. +0.024). Movers +0.028
+(CI −0.003 .. +0.060).
+
+Pre-registered decision: **the familiarity effect survives garbage-time exclusion**; the offense coefficient is
+unchanged (not halved). Without garbage time the defense coefficient moves toward the expected sign (familiar units
+allow fewer points), but it is still unstable across blocks. Remaining caveats: coaches choose who plays together
+(not causal), and the effect is absent in the latest season tested (2025-26).

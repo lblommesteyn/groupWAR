@@ -4,7 +4,8 @@ Same data, ridge, blocks, tuning and scoring as pop_synergy.py; adds two columns
 mean over the 10 pairs in the five of log(1 + shared possessions in the previous 365 days / 100)).
 Training rows use familiarity as of the start of their own 30-day bucket (point in time); test rows use the table
 frozen at the block cutoff.
-  python pop_familiar.py [every=3]  ->  results/pop/familiar.json      (PC)
+  python pop_familiar.py [every=3] [excl=none|g20|h15]  ->  results/pop/familiar.json (or familiar_<excl>.json)  (PC)
+  excl drops garbage-time rows from fit and scoring: g20 = 4th quarter/OT start with |margin| >= 20; h15 = 2nd half, >= 15.
 """
 import json, sys, time
 from collections import defaultdict
@@ -53,17 +54,36 @@ class Fam:
         return F
 
 
+def garbage_flags(excl):
+    """per FData row (same order as ms_spm.Data with live=True): is the stint garbage time?"""
+    import pickle
+    t_min, m_min = {'g20': (2160, 20), 'h15': (1440, 15)}[excl]; out = []
+    for f in ('ms2_stints.pkl', 'ms2_stints_2325.pkl', 'ms2_stints_2526.pkl', 'ms2_stints_2627.pkl'):
+        for st in pickle.load(open(OUT / f, 'rb'))['stints']:
+            g = st['t0'] >= t_min and abs(st['score0'][0] - st['score0'][1]) >= m_min
+            out += [g for k in (0, 1) if st['poss_team'][k] > 0]
+    return np.array(out, bool)
+
+
 def main():
     every = int(sys.argv[1]) if len(sys.argv) > 1 else 3
+    excl = sys.argv[2] if len(sys.argv) > 2 else 'none'
     t00 = time.time(); Dt = FData(); n = Dt.n; FM = Fam(Dt)
     Fpit = FM.point_in_time(); print('point-in-time familiarity', f'{time.time() - t00:.0f}s', flush=True)
+    keep = np.ones(len(Dt.Y), bool); desc = None
+    if excl != 'none':
+        gf = garbage_flags(excl); assert len(gf) == len(Dt.Y), (len(gf), len(Dt.Y)); keep = ~gf
+        q = np.quantile(Fpit[:, 0], [.25, .5, .75]); qi = np.searchsorted(q, Fpit[:, 0])
+        desc = dict(garbage_share_of_poss=round(float(Dt.W[gf].sum() / Dt.W.sum()), 4),
+                    garbage_share_by_off_familiarity_quartile=[round(float(Dt.W[gf & (qi == k)].sum() / Dt.W[qi == k].sum()), 4) for k in range(4)])
+        print(excl, desc, flush=True)
     blocks = sorted({f.stem.split('_')[2]: int(f.stem.split('_')[1]) for f in OUT.glob('msb_*.npz')}.items())[::every]
     arms = ['base'] + [f'fam_{l:g}' for l in LAM_S]
     per, coefs = [], {}
     DST.mkdir(parents=True, exist_ok=True)
     for b0, season in blocks:
         t0 = time.time(); cut = sp.dnum(b0)
-        tr = np.flatnonzero(Dt.DAY < cut); te = np.flatnonzero((Dt.DAY >= cut) & (Dt.DAY < cut + 30))
+        tr = np.flatnonzero((Dt.DAY < cut) & keep); te = np.flatnonzero((Dt.DAY >= cut) & (Dt.DAY < cut + 30) & keep)
         if len(te) < 1000:
             continue
         y = Dt.luck_target(cut, 0.5); m = Dt.spm_prior(cut, y)
@@ -121,13 +141,13 @@ def main():
     chosen = max((a for a in arms if a != 'base'), key=lambda a: tune[a]['sse_gain_pct'])
     test_s = set(seasons) - TUNE_SEASONS
     ta = pooled(test_s)
-    res = dict(blocks=[p['b0'] for p in per], lam_s=LAM_S, tune=tune, chosen=chosen, test_all=ta,
+    res = dict(exclusion=excl, garbage=desc, blocks=[p['b0'] for p in per], lam_s=LAM_S, tune=tune, chosen=chosen, test_all=ta,
                test_movers=pooled(test_s, lambda p: p['mv']),
                test_by_season={int(s): pooled({s}) for s in sorted(test_s)},
                decision_familiarity_helps=bool(ta[chosen]['ci_pct'][0] > 0),
                coef_chosen_per_block={k[:-len(chosen) - 1]: v for k, v in coefs.items() if k.endswith('_' + chosen)},
                coef_note='per unit of raw familiarity (mean pair log(1 + shared poss / 100)): [offense (points scored), defense (points allowed)], points per 100')
-    json.dump(res, open(DST / 'familiar.json', 'w'), indent=1)
+    json.dump(res, open(DST / ('familiar.json' if excl == 'none' else f'familiar_{excl}.json'), 'w'), indent=1)
     print(json.dumps({k: res[k] for k in ('tune', 'chosen', 'test_all', 'test_movers', 'decision_familiarity_helps')}, indent=1))
 
 
