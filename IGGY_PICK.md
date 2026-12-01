@@ -88,3 +88,21 @@ loses Z2's other adjustments.
 - Implication for IGGY: point forecasts *should* spread minutes. The useful output is the per-player probability of
   being the main beneficiary (T), reported alongside the minutes forecast, not folded into it.
 - Exploratory development data (test seasons re-used from v0–v2); holdout, live forecasts and the IGGY shadow untouched.
+
+## Follow-ups (recorded 2026-11-30, after the results above, before computing either)
+
+**F1. Reshuffle or like-for-like?** Descriptive, `iggy_reshuffle.py`, all seasons in rows.parquet (2020 to
+2026-11-26; regular season). Same one-absence games as above. Reported:
+- distribution of the top gainer's share of freed minutes; top-2 share; number of available players gaining ≥ 3 min;
+- **placebo noise floor:** regular-season team-games with no absent rotation player (n_abs = 0, ≥ 5 candidates):
+  the largest positive gain (y − base) and its share of total positive gain. If the absence-game top gain is not
+  clearly above this, "the top gainer" is mostly game-to-game noise;
+- where freed minutes go: share of total positive gain to starters (start rate ≥ 0.5) vs bench, split by whether
+  the absent player was a starter; the top gainer's role (starter / bench) and whether he is Hsub's pick;
+- per season, to show it is stable.
+No decision rule (descriptive); the questions and the placebo are fixed here.
+
+**F2. Calibration of T.** From `results/iggy_pick/probs.parquet`, validation (2025) and test (2026+2027)
+separately: reliability table in bins of p_T (0–5, 5–10, 10–20, 20–30, 30–50, 50–100%): mean p vs observed rate,
+counts; expected calibration error (count-weighted |mean p − rate|); mean of each game's max p vs top-1 accuracy.
+"Calibrated enough to report" if test ECE ≤ 0.02 and no bin with ≥ 100 rows is off by more than 5 points.
