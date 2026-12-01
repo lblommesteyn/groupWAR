@@ -1,0 +1,19 @@
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[sci, width=0.55\linewidth, height=4.8cm, xmin=-24, xmax=20, xtick={-20,-10,0,10,20},
+  ymin=-0.6, ymax=4.6, ytick={0,...,4},
+  yticklabels={flat pull vs DARKO (2026 events), reversed pull (placebo) vs flat (2026), \textbf{tracking pull vs flat (2026)}, DUNCAN-2 vs DARKO (5 held events), \textbf{flat 0.5 pull vs none (5 held events)}},
+  y tick label style={font=\scriptsize}, xlabel={stint $R^2$ gain on mover stints ($\times 10^{-4}$)}]
+\draw[g2, line width=.4pt] (axis cs:0,-0.6) -- (axis cs:0,4.6);
+\addplot[only marks, mark=*, mark size=2pt, hl, error bars/.cd, x dir=both, x explicit, error bar style={line width=.8pt, hl}, error mark options={mark size=1.3pt, hl}]
+  table[x=g, y=y, x error plus expr=\thisrow{hi}-\thisrow{g}, x error minus expr=\thisrow{g}-\thisrow{lo}] {data/movers.dat};
+\end{axis}
+\end{tikzpicture}
+\caption{Players who change teams (movers identified from transactions at the cutoff; stints after the cutoff that
+include a mover; game-resampled 95\% intervals; corrected runs, \cref{sec:movers}). The flat pull halfway to the box
+prior helps on held-out events (2024--26 deadlines, 2025 and 2026 offseasons). The tracking-informed pull, the
+pre-registered duncan-3 candidate, beats the flat pull on the two 2026 events and its reversal is worse, but on those
+two events DARKO is ahead of both (interval spans zero).}
+\label{fig:movers}
+\end{figure}

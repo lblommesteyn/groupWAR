@@ -1,0 +1,601 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{newtxtext,newtxmath}
+\usepackage[margin=1in]{geometry}
+\usepackage{microtype}
+\usepackage{booktabs,array,multirow}
+\usepackage{amsmath}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage[font=small,labelfont=bf,labelsep=period]{caption}
+\usepackage{subcaption}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc,fit,backgrounds,shapes.geometric,decorations.pathreplacing,shadows}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepgfplotslibrary{groupplots,fillbetween}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=hl,citecolor=hl,urlcolor=hl]{hyperref}
+\usepackage[capitalise,noabbrev]{cleveref}
+
+% ---------------------------------------------------------------- figure style (journal conventions, as the IGGY paper)
+\definecolor{hl}{HTML}{2B6CB0}        % accent: the model of interest
+\definecolor{hllight}{HTML}{9CC3EA}
+\definecolor{slate}{HTML}{8A95A5}
+\definecolor{slatelight}{HTML}{D5DAE1}
+\definecolor{warm}{HTML}{C05621}      % comparator / what actually happened
+\definecolor{g1}{HTML}{4A5568}
+\definecolor{g2}{HTML}{8A95A5}
+\definecolor{g3}{HTML}{C3CAD4}
+\definecolor{g4}{HTML}{EEF1F5}
+
+\newcommand{\jaden}[1]{\textcolor{warm}{\textsf{\small[JADEN: #1]}}}
+\newcommand{\tocheck}[1]{\textcolor{warm}{\textsf{\small[CHECK: #1]}}}
+
+\pgfplotsset{
+  sci/.style={
+    axis lines*=left, axis line style={line width=.5pt},
+    tick style={line width=.5pt, black}, tick align=outside, major tick length=2.5pt,
+    xtick pos=bottom, ytick pos=left,
+    tick label style={font=\footnotesize}, label style={font=\small},
+    legend style={draw=none, fill=none, font=\footnotesize, row sep=-1pt}, legend cell align=left,
+    every axis plot/.append style={line width=.7pt},
+    scaled ticks=false, clip=false,
+  },
+  panel/.style={after end axis/.append code={
+    \node[anchor=south west, font=\small\bfseries, inner sep=0pt] at (rel axis cs:-0.12,1.05) {#1};}},
+  barlegend/.style={area legend, legend image code/.code={\draw[##1, line width=.4pt] (0cm,-0.08cm) rectangle (0.28cm,0.1cm);}},
+}
+
+\tikzset{
+  blk/.style={draw, line width=.5pt, inner sep=4pt, align=center, font=\small, minimum height=7mm},
+  arr/.style={-{Latex[length=5pt,width=3.5pt]}, line width=.5pt},
+  lbl/.style={font=\footnotesize, align=center},
+}
+
+\title{\textbf{DUNCAN: Daily-Updated, Noise-Cancelled Adjusted Net}\\[4pt]
+\large A box-prior plus-minus rating that ties DARKO, and the many additions that did not help}
+\author{Luke Blommesteyn \and Jaden Majumdar\\[2pt] \jaden{author order, affiliations, and whether you want to be a
+co-author on this one or only on IGGY}}
+\date{First draft --- 30 November 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent DUNCAN (Daily-Updated, Noise-Cancelled Adjusted Net) is an NBA player rating in points per 100 possessions,
+split into offense and defense. It is a ridge regression on stint outcomes, refit every day from data before that day,
+with three ingredients: a box-score prior relearned at each cutoff, a target from which half of the three-point and
+free-throw shooting luck has been removed, and a one-year recency half-life. We compare it with DARKO, a widely used
+public projection system, on 6{,}057 games over six seasons (2020--21 to 2025--26), both calibrated identically and
+scored from the realised stints of each game. DUNCAN ties DARKO on win log loss (0.6178 against 0.6143; block-bootstrap
+95\% interval of the difference $-0.0014$ to $+0.0081$) and beats it on correlation with the final margin (0.438
+against 0.417; $+0.009$ to $+0.031$) and on held-out stint prediction. Most of what we added on top did not help:
+a full-covariance Kalman filter, physical and draft priors, a shot-quality luck target, lineup-fit terms, sequence-model
+priors, and about a dozen ways of using two seasons of player tracking (about 900 games). The tracking signal that looked real
+on development blocks was matched by a box-score proxy and then failed a pre-declared test on six seasons. The averaged
+logits of DUNCAN and DARKO beat DARKO alone ($-0.0029$, CI $-0.0053$ to $-0.0004$), found post hoc. A pregame version
+(availability known, projected minutes) is level with DARKO. All of these backtests reused the same seasons for many
+choices and are exploratory. The confirmatory test is prospective: since 27 November 2026 both models forecast every
+game before tip-off with independently timestamped receipts, under a protocol written before the first forecast; it
+has scored 17 games so far and says nothing yet. A second registered test, of a tracking-informed adjustment for
+players who change teams, will be judged at the 2027 trade deadline.
+\end{abstract}
+
+% =====================================================================================================================
+\section{Introduction}
+
+Public NBA player ratings have converged on one recipe: regress points scored on who was on the floor, and shrink
+each player toward what his box score says he should be. RAPM, EPM, LEBRON, RAPTOR and DARKO differ in the prior, the
+target, the time weighting and the bookkeeping, and they publish their numbers every day. They publish much less about
+how each choice matters out of sample, or about the changes that did not work.
+
+This paper describes DUNCAN, our version of the recipe, and tests it against DARKO \citep{medvedovsky2026darko}. We
+chose DARKO as the bar because it is updated daily, it is point in time by design, and its full player histories can
+be downloaded, so it can be scored on exactly the games and calibration we use for our own model. The question we set
+out with was whether a small team, with two seasons of player-tracking data that DARKO does not use, could beat it.
+The short answer is no, not by itself: a carefully built box-prior plus-minus model ties DARKO on game outcomes and
+beats it on margins and on stint-level prediction, tracking adds nothing measurable as an input to the rating, and
+the clearest gain comes from averaging the two systems.
+
+The longer answer is in the negative results. We tried a state-space (Kalman) version of the ratings, a physical and
+draft prior for thin samples, a luck adjustment over all shots rather than only threes and free throws, lineup-fit
+corrections, transformer priors over each player's game log, per-statistic decay in the box prior, and about a dozen
+uses of tracking data, each scored on the same harness. We report all of them (\cref{fig:ablation,fig:tracking}).
+
+\paragraph{Contributions.}
+\begin{itemize}\setlength\itemsep{1pt}
+  \item \textbf{A documented, point-in-time box-prior plus-minus rating}, with its target, prior, shrinkage and
+        treatment of players who change teams stated exactly (\cref{sec:model}).
+  \item \textbf{A head-to-head with DARKO over six seasons}, with the ingredients ablated one by one, intervals that
+        respect time correlation, and an explicit separation between given-lineup backtests and pregame forecasts
+        (\cref{sec:headline,sec:ingredients}).
+  \item \textbf{A set of negative results}: state-space ratings, physical priors, shot-quality targets, lineup fit,
+        sequence-model priors and tracking inputs do not improve the rating out of sample at this data size
+        (\cref{sec:ablation,sec:tracking}).
+  \item \textbf{A public prospective test} against DARKO with receipted forecasts and a frozen model, and a registered
+        test of a tracking-informed mover adjustment (\cref{sec:live,sec:movers}).
+\end{itemize}
+Most of the backtest development was exploratory, on the same six seasons; \cref{tab:timeline} lists what was written
+down before its results and what was not.
+
+\input{figs/pipeline}
+
+\input{related}
+
+% =====================================================================================================================
+\section{Data and evaluation}\label{sec:data}
+
+\paragraph{Stints.} A stint is a stretch of a game with the same ten players on the floor. Stints come from NBA
+play-by-play (substitution events), with possessions, points, and three-point and free-throw attempts and makes by
+shooter for each side. Each stint contributes two rows, one per team on offense, with target $y_s$ = points per 100
+possessions and weight = possessions. The backtest data hold 470{,}894 rows from 8{,}333 games and 1{,}171 players,
+regular season and playoffs, through the 2025--26 season \tocheck{first season of the stint files; the gamelogs start
+in 2019--20}. Stint scores reconcile with final scores \tocheck{the 100\% reconciliation was checked for the 2025--26
+tracking-era RAPM baseline; confirm for all seasons}. The live system adds 2026--27.
+
+\paragraph{Box scores.} Player game logs (minutes and eleven counting statistics: points, field-goal, three-point and
+free-throw attempts, offensive and defensive rebounds, assists, steals, blocks, turnovers, fouls) feed the prior. Only
+games before each cutoff are used.
+
+\paragraph{DARKO.} Point-in-time DARKO offense and defense DPM for all 1{,}171 players were taken from the per-game
+histories on darko.app (downloaded 23 November 2026). Each test game uses each player's latest value dated before
+the block start. \Cref{sec:darkohist} examines whether these histories are what DARKO published at the time.
+
+\paragraph{The six-season harness.} Test games are split into 44 rolling 30-day blocks from 2020--21 to 2025--26,
+6{,}057 games in all. For a block starting on day $b_0$, every model is (1) fit on data before $b_0 - 30$ days,
+(2) used to predict the 30 validation days before $b_0$, where a one-feature logistic calibration of the predicted
+margin is fit (and, for DUNCAN-1, the ridge penalty is chosen), and (3) refit on data before $b_0$ and used to predict
+the block. DARKO goes through the same calibration. Metrics: win log loss (primary), AUC, and correlation of the
+predicted logit with the final margin.
+
+\paragraph{Given lineups, not pregame.} In this harness each test game is predicted from its \emph{realised} stints:
+who actually played, and for how long. This compares ratings fairly, since both models get the same playing time, but
+it is not a forecast anyone could have made before the game. We call these results \emph{given-lineup}. Two pregame
+variants are reported separately (\cref{sec:pregame}), and the live test is fully pregame (\cref{sec:live}).
+
+\paragraph{Stint prediction.} A second metric, less dominated by who played how long, is the held-out $R^2$ of
+points per 100 possessions on individual test stints, using a linear map from summed ratings to outcome fit on the
+validation stints. Stint $R^2$ is tiny for every model (a three-minute stint is mostly noise), so only differences
+matter. Because the two metrics can disagree --- heavier shrinkage predicts stints better and games worse
+(\cref{sec:movers}) --- we report both.
+
+\paragraph{Intervals.} Differences use a paired bootstrap over games (2{,}000 draws, seed 0), 95\% intervals. Games in
+the same block share ratings, so for the headline comparison we also resample whole 30-day blocks
+\citep{kunsch1989jackknife}; the two give nearly the same intervals (\cref{tab:headline}). Neither accounts for the
+selection of the model on these same games. We call a difference a \emph{tie} when its interval includes zero; this
+means inconclusive, not equivalent.
+
+\paragraph{Re-use and registration.} The six seasons were used for every development choice: luck strength, prior,
+penalty grid, shrinkage, mover pull and every ablation. All backtest results are therefore exploratory. Where a rule
+was written before an analysis, \cref{tab:timeline} says so; where it was not, the analysis is labelled. The clean
+test is the live season (\cref{sec:live}).
+
+\input{figs/timeline}
+
+% =====================================================================================================================
+\section{The model}\label{sec:model}
+
+\subsection{Stint regression}
+Each offense row $s$ has the five offensive players $O_s$, five defensive players $D_s$, a home indicator $h_s$, and
+possessions $w_s$. Player $j$ has an offense rating $o_j$ and a defense rating $d_j$ (points per 100 allowed relative
+to average, so lower is better; the public score flips its sign). With $\theta = (o, d)$ and a prior mean $m$,
+\begin{equation}
+  \hat\theta = \arg\min_{\theta,\,b}\ \sum_{s:\,t_s < c} w_s\, 2^{-(c - t_s)/365}
+  \Big(\tilde y_s - b_0 - b_h h_s - \sum_{j\in O_s} o_j - \sum_{j\in D_s} d_j\Big)^2 + \lambda\,\lVert \theta - m \rVert^2,
+  \label{eq:ridge}
+\end{equation}
+where $c$ is the cutoff day and $t_s$ the stint's day: a year-old stint counts half. The intercepts are effectively
+unpenalised. The system is solved by sparse least squares.
+
+\subsection{Half-strength, point-in-time luck removal}
+At the stint level, three-point and free-throw makes are mostly noise: in our data the standard deviation of the luck
+component is 63.4 points per 100 possessions against 104.0 for the raw target. For each offensive row we compute the
+makes expected from the shooters on the floor,
+\begin{equation}
+  \tilde y_s = y_s - \alpha\cdot 100\cdot\frac{3\,(\mathrm{3PM}_s - \sum_j \mathrm{3PA}_{js}\,\hat p_{3,j}) +
+  (\mathrm{FTM}_s - \sum_j \mathrm{FTA}_{js}\,\hat p_{\mathrm{FT},j})}{\mathrm{poss}_s},
+\end{equation}
+where $\hat p_{3,j}$ and $\hat p_{\mathrm{FT},j}$ are player $j$'s three-point and free-throw percentages from all
+attempts before the cutoff, shrunk toward the league rates (0.360 and 0.779) with 300 and 100 pseudo-attempts;
+unattributed attempts get league rates. DUNCAN uses $\alpha = \tfrac12$. Full removal ($\alpha = 1$) and full removal
+with percentages from earlier seasons only were both worse (\cref{fig:ablation}).
+
+\subsection{A box-score prior relearned at every cutoff}
+At each cutoff we fit plain RAPM (\cref{eq:ridge} with $m = 0$, $\lambda = 3000$) on the same luck-adjusted target, and
+compute for each player recency-decayed box-score rates (same 365-day half-life): the eleven counting statistics per 36
+minutes, each shrunk toward the league rate with 250 pseudo-minutes, plus true-shooting percentage, points times true
+shooting, minutes per game and log total minutes. Separately for offense and defense, a minutes-weighted ridge
+regression (penalty 10 on standardised features, weights capped at 3{,}000 minutes, players with more than 50 decayed
+minutes) maps the box features to the RAPM ratings; its prediction is the prior $m$. Players with no usable box history
+get the weighted mean prediction of low-minute players. This is a statistical plus-minus in the sense of
+\citet{myers2020bpm}, except that the weights are relearned point in time at every cutoff rather than fixed.
+
+\subsection{Shrinkage: DUNCAN-1 and DUNCAN-2}
+\textbf{DUNCAN-1} (code arm \texttt{spm\_lpit\_h}, earlier called LAPM) chooses $\lambda \in \{1000, 3000, 10000,
+30000\}$ per block on the validation window. It chose 1{,}000 in 22 of the 44 blocks, 3{,}000 in 11, 10{,}000 in 7
+and 30{,}000 in 4.
+
+Diagnostics on held-out stints showed DUNCAN-1's ratings to be too extreme: regressing stint outcomes on predictions
+for players after trade deadlines and offseasons gives a slope of 0.72 for players who stayed and 0.61 for players
+who moved, against 0.95 and 1.02 for DARKO (\cref{tab:slopes}). Game log loss hides this because the logistic
+calibration rescales the margin. \textbf{DUNCAN-2} therefore fixes $\lambda$ from a joint look at game log loss and
+stint $R^2$ (\cref{fig:grid}): $\lambda = 3000$, no global pull toward the prior ($k = 1$).
+
+\subsection{Players who change teams}
+Part of a lineup rating belongs to the system around the player. DUNCAN-2 pulls each player whose current team
+differs from his team over the last 120 days halfway back to his prior, $\theta_j \leftarrow m_j + \tfrac12(\theta_j -
+m_j)$. Live, the current team is DARKO's team field on the forecast date, which is known pregame. The pull of 0.5 was
+chosen on the 2021--2023 trade deadlines and evaluated on later events (\cref{sec:movers}).
+
+\subsection{Forecasts}
+A game's predicted margin is the possession-weighted sum of the ten players' ratings over its stints (backtest) or,
+live, a minutes-share-weighted sum using DARKO's projected minutes for both models, adjusted by the official injury
+report (out 0, doubtful 0.15, questionable 0.6, probable 0.95 of normal minutes) in the \texttt{\_inj} arms. A frozen
+logistic calibration fitted on 2025--26 maps the margin to a home-win probability (slope 0.146 for DUNCAN-2, 0.149 for
+DARKO).
+
+\subsection{The DUNCAN score and wins above replacement}\label{sec:war}
+The published per-player numbers are O-DUNCAN, D-DUNCAN (sign flipped, higher is better) and DUNCAN = O + D, centred so
+that the possession-weighted average player in the season is zero, and
+\begin{equation}
+  \mathrm{WAR}_j = \frac{(\mathrm{DUNCAN}_j - r)\cdot \mathrm{poss}_j / 100}{\mathrm{ppw}},
+\end{equation}
+with replacement level $r$ the possession-weighted mean DUNCAN of players outside the top 390 (13 per team) by
+possessions over two seasons ($r = -1.69$), and points per win ppw = 36.0, the inverse slope of win percentage on average
+margin over 210 team-seasons. A rest-of-season projection uses each player's minutes over his last ten games. These
+are definitions; they have not been validated (\cref{sec:score}).
+
+% =====================================================================================================================
+\section{Results}
+
+\subsection{DUNCAN against DARKO}\label{sec:headline}
+
+\begin{table}[t]
+\centering\small
+\caption{Six-season benchmark (6{,}057 games, given realised lineups, both models calibrated identically). Stint
+$R^2$ in units of $10^{-3}$. The DUNCAN-2 column is the deployed $\lambda$ without the mover pull, which is evaluated
+separately. The blend averages the DUNCAN-1 and DARKO logits and was evaluated post hoc.}\label{tab:headline}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+ & DUNCAN-1 & DUNCAN-2 & DARKO & Blend \\
+\midrule
+Win log loss & 0.6183 & 0.6178 & 0.6143 & \textbf{0.6114} \\
+\quad minus DARKO, game CI & $(-0.001, +0.009)$ & $(-0.0012, +0.0083)$ & & $(-0.0053, -0.0004)$ \\
+\quad minus DARKO, block CI & & $(-0.0014, +0.0081)$ & & \\
+Margin correlation & 0.437 & 0.438 & 0.417 & 0.441 \\
+\quad minus DARKO, CI & $(+0.009, +0.032)$ & block $(+0.009, +0.031)$ & & \\
+AUC & 0.710 & & 0.716 & \\
+Held-out stint $R^2$ & 6.19 & 6.40 & 5.98--5.99 & \\
+\quad minus DARKO, CI & $(-0.10, +0.52)$ & $(+0.14, +0.72)$ & & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+On win log loss DUNCAN is a little behind DARKO and the difference is not distinguishable from zero for either version
+(\cref{tab:headline}); resampling whole blocks barely changes the interval. On margins DUNCAN is ahead, and the interval
+excludes zero under both resampling schemes: its ratings rank games' final margins better, even though DARKO's
+probabilities are slightly sharper where it matters for log loss. On held-out stints DUNCAN-2 is ahead of DARKO; DUNCAN-1
+is ahead but not significantly. DARKO's AUC is higher. At the player level, after the 2026 trade deadline, the
+correlation of each rating with players' on-court net rating over the rest of the season was 0.693 for DUNCAN-1 and
+0.695 for DARKO (392 players).
+
+Taken together: on six seasons of given-lineup backtests, DUNCAN and DARKO are level on the primary metric, DUNCAN is
+better at ranking margins and stints, and none of this is confirmatory.
+
+\paragraph{What DARKO's edge is.} Scoring DARKO's published components separately on the same games, its Bayesian
+RAPM component alone scores 0.6113 (better than full DPM, interval of the difference $-0.0071$ to $+0.0015$) and its
+box component alone 0.6251. Before the box prior was added, our own pure plus-minus models (0.6212 to 0.6252) lost to
+DARKO by about 0.007--0.011, and an early diagnostic found them underrating high-minute stars and overrating
+low-minute role players, the classic pure plus-minus failure. The box prior closed most of that gap
+(\cref{fig:ablation}).
+
+\subsection{What each ingredient is worth}\label{sec:ingredients}
+
+\input{figs/ablation}
+
+\Cref{fig:ablation} builds DUNCAN up on the same games. Plain RAPM is 0.009 behind DARKO. The box prior alone, with no
+plus-minus update, is far worse (0.027 behind). Together they reach 0.0047 behind. Removing all of the three-point and
+free-throw luck \emph{hurts} (0.0093 to 0.0127 behind, depending on whether shooting percentages come from earlier
+seasons or are point in time); removing half of it with point-in-time percentages helps slightly and gives DUNCAN-1
+(0.0041 behind, interval including zero). Removing all shooting luck is too aggressive at the stint level: a
+player's three-point percentage from a few hundred attempts is itself noisy, so the expectation substituted for the
+makes carries its own error.
+
+\subsection{By season}
+
+\input{figs/seasons}
+
+DUNCAN does worst in 2020--21, the first test season, where it has the least history behind it, and is ahead of DARKO
+in 2021--22 and 2025--26 on log loss (neither significant). On stint $R^2$ it is ahead from 2022--23 on
+(\cref{fig:seasons}b). The blend is at or below DARKO in five of six seasons.
+
+\subsection{Additions that did not help}\label{sec:ablation}
+
+\paragraph{State-space ratings.} A full-covariance Kalman filter over every player's offense and defense, with the
+box prior as the mean the ratings revert to (an Ornstein--Uhlenbeck process between game days) and the same
+luck-adjusted target, scores 0.6192, no better than recency-weighted ridge, and is worse on stints ($R^2$ 5.61 against
+6.19 $\times 10^{-3}$; interval of the difference $-0.76$ to $-0.41$). DARKO's documentation describes a modified Kalman
+filter \citep{medvedovsky2026darko}; in our pipeline the simpler exponential weighting is at least as good.
+
+\paragraph{Bio and draft prior.} Adding age, height, weight, wingspan, draft position and years since the draft as a
+second-stage prior, weighted toward players with few minutes, gives 0.6189 (worse than DUNCAN-1 by 0.0006, interval
+$0.0000$ to $+0.0011$) and lower stint $R^2$.
+
+\paragraph{Shot-quality luck.} Replacing every field goal's points by its expected value (a cell model of distance,
+two or three, and shot class, plus the shooter's shrunk residual) at half strength gives 0.6231, worse than DUNCAN-1 by
+0.0047 (interval $+0.0028$ to $+0.0065$). With tracking-based expected field-goal percentage the same idea is also
+worse (\cref{sec:tracking}).
+
+\paragraph{Lineup fit.} On the Kalman filter's honest one-step-ahead residuals, a ridge or boosted model of lineup
+composition (usage concentration, number of volume shooters, weakest shooter, rebounding and rim-protection balance,
+size gap, passing $\times$ spacing) improves its base (0.6240 to 0.6215) and adds about $0.3 \times 10^{-3}$ to stint
+$R^2$, but its base is the weaker shot-quality Kalman arm, and the result is still 0.0032 behind DUNCAN-1. A later
+interaction transformer over the ten players on the floor, predicting the residual of the rating model, improved its
+base in all six seasons ($-0.0025$, interval $-0.0035$ to $-0.0015$), but that base was an over-shrunk configuration
+(next paragraph) and the result still trails DUNCAN-1 by 0.0048.
+
+\paragraph{Sequence-model and per-statistic priors (pre-registered ablation).} A frozen protocol replaced only the
+box prior. A causal transformer world model of each player's game log made the prior worse ($+0.0037$, interval
+$+0.001$ to $+0.007$), and a masked (BERT-style) transformer worse still ($+0.0057$). DARKO-style per-statistic decay
+and shrinkage helped a little ($-0.0016$, interval $-0.0031$ to $-0.0002$; better in 5 of 6 seasons) but again trails
+DUNCAN-1. A stacked logistic combination scored 0.6179. One caveat applies to this whole ablation: its reference
+``duncan2'' arm is $\lambda = 10{,}000$ with a global pull $k = 0.7$ (0.6256), an intermediate setting from the
+shrinkage study, not the deployed $\lambda = 3000$, $k = 1$. Its gains are gains over that weaker reference.
+
+\subsection{Shrinkage and players who change teams}\label{sec:movers}
+
+\input{figs/grid}
+
+\begin{table}[t]
+\centering\small
+\caption{Held-out stint calibration and accuracy for players around trade deadlines and offseasons (held-out events:
+2024--26 deadlines, 2025 and 2026 offseasons; 349 movers, 400 sampled stayers). Slope = regression of stint outcome on
+prediction for the evaluated players' stints; 1 is ideal. Stint $R^2$ in units of $10^{-3}$.}\label{tab:slopes}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+ & \multicolumn{2}{c}{Movers} & \multicolumn{2}{c}{Stayers} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+ & Slope & $R^2$ & Slope & $R^2$ \\
+\midrule
+DUNCAN-1 & 0.61 & 1.12 & 0.72 & 2.45 \\
+DUNCAN-1, movers pulled halfway to prior & 0.65 & 1.76 & 0.72 & 2.74 \\
+Held-out adjusted plus-minus (HAPM), shrink 3000 & 0.63 & 1.64 & 0.77 & 2.94 \\
+DARKO & 1.02 & 2.22 & 0.95 & 3.47 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Shrinkage.} Tuned on stints alone, the penalty would be very heavy ($\lambda$ 10{,}000 to 30{,}000, with a
+global pull toward the prior), but that costs game log loss: $\lambda$ 10{,}000 scores 0.6223 and 30{,}000 scores
+0.6291 (\cref{fig:grid}). $\lambda$ 1{,}000 is best on games (0.6173) and worst on stints. $\lambda = 3000$ gives most
+of the stint gain at a small game cost. A held-out plus-minus variant (fit without player $j$, credit $j$ with the
+gap; an idea from public discussion \tocheck{attribution: Starro / lumahoops, November 2026}) also improved stints,
+best at its heaviest shrinkage, which pointed the same way: the ratings were too spread out. Even DUNCAN-2 remains far
+from DARKO's slope near 1 (\cref{tab:slopes}).
+
+\paragraph{The mover pull.} On held-out events, with movers identified from transactions at the cutoff (not from
+later playing time; an audit found the first version used later playing time, \cref{sec:limits}), pulling movers
+halfway to the prior raises stint $R^2$ on stints with a mover from 3.09 to 3.26 $\times 10^{-3}$ (interval of the
+gain $+0.26$ to $+3.16 \times 10^{-4}$; \cref{fig:movers}); on all stints the gain is small and its interval just
+touches zero. DUNCAN-2 is ahead of DARKO on these mover stints (3.26 against 2.43) but the interval spans zero. With a
+point-in-time penalty instead of the fixed 3{,}000, DUNCAN beats DARKO on held-out mover stints (3.56, interval of the
+gain $+2.7$ to $+20.4 \times 10^{-4}$) and on all stints; the deployed $\lambda$ was not changed.
+
+\input{figs/movers}
+
+\paragraph{duncan-3 candidate.} Two tracking models --- BOWEN, a model of where the defensive scheme expects each
+defender to be, and BORIS, each player's mix of offensive roles --- suggest when a rating should not travel: a defender
+moving to a team with a different scheme depth, or a creator joining a team that already has one. The candidate gives
+each mover his own pull, $k^{\mathrm{off}} = \mathrm{clip}(0.5 - 0.15\,z_{\mathrm{role}}, 0.05, 0.95)$ and
+$k^{\mathrm{def}} = \mathrm{clip}(0.5 - 0.15\,z_{\mathrm{scheme}}, 0.05, 0.95)$, with $z$ the standardised change in
+role crowding or scheme depth among that event's movers. On the 2026 deadline and 2026 offseason (168 movers from
+transactions; BOWEN and BORIS refit on games before each cutoff) it beats the flat pull (3.43 against 3.31
+$\times 10^{-3}$; gain $+0.62$ to $+1.88 \times 10^{-4}$), and the reversed rule is worse ($-2.05$ to $-0.76$). On
+these two events DARKO is ahead of both (4.31; interval of flat minus DARKO $-22.5$ to $+2.2\times 10^{-4}$). Two events
+are not enough: the rule was registered with $b = 0.15$ fixed and will be judged on the 2027 trade deadline, promoted
+only if its gain over DUNCAN-2's flat pull has an interval above zero.
+
+\subsection{Tracking}\label{sec:tracking}
+
+The project started from the hypothesis that player tracking (two seasons, about 900 games: 666 tracked games in
+2025--26 and 247 in 2026--27) would give a rating edge. It did not.
+
+\paragraph{Tracking prior.} At each cutoff of the 2025--26 tracking era (493 test games), a ridge regression of what
+the box prior misses (multi-season RAPM minus box prior) on per-player tracking descriptions (shot making and quality,
+drives, passing, contests, rim protection, closeouts, help and others) explains 12--26\% of that residual across
+players. Added to DUNCAN-1's prior, it raises stint $R^2$ by $0.08 \times 10^{-3}$ (interval $-0.14$ to $+0.28$). On a
+plain box prior without the luck adjustment it did help, so its signal overlaps with the luck adjustment. In the
+second tracking season (209 games, 2026--27) the same prior adds $0.03 \times 10^{-3}$ ($-0.10$ to $+0.16$). The BOWEN
+positioning deviations as a defensive prior: $+0.05 \times 10^{-3}$ ($-0.07$ to $+0.17$).
+
+\paragraph{Tracking target.} Replacing each tracked shot's points with its tracking expected points (expected
+field-goal percentage from defender geometry at release) made game predictions worse (log loss 0.5615 against 0.5546
+for the box-prior base and 0.5501 for DUNCAN-1).
+
+\paragraph{Every angle.} A harness on six tracking-era cutoffs (21-day test windows, 663 games) tried nine kinds of use in about 20 arms,
+with a rule declared in the script's header: an arm becomes a candidate only if its stint-$R^2$ gain over DUNCAN-2 has
+an interval above zero and its log loss is not worse (\cref{fig:tracking}). Shot-quality targets, offensive involvement
+weights, a role-aware box prior and a similarity prior for thin samples did not qualify. Defensive involvement weights
+--- giving more of each stint's defensive credit to players who anchor the interior --- did qualify, but a box-score
+proxy (blocks and defensive rebounds) did as well, and tracking added nothing on top of the proxy. The box version was
+then tested on all six seasons with a pre-declared primary setting ($g = 0.6$): log loss improved slightly (0.61716
+against 0.61778, interval $-0.0012$ to $-0.00007$) but stint $R^2$ did not move (interval $-0.47$ to $+0.48 \times
+10^{-4}$), so it failed its rule.
+
+\input{figs/tracking}
+
+\paragraph{Reading.} With about 900 tracked games, the information tracking adds to a rating is already in the box
+score, or is too noisy to estimate. Separate work (not reported here) found tracking-derived style descriptions stable
+from season to season (correlations about 0.8--0.95) and outcome-skill descriptions much less so (0.1--0.4), which fits.
+Within this paper, tracking's only surviving role is the movers adjustment above.
+
+\subsection{Blending with DARKO}\label{sec:blend}
+The mean of the DUNCAN-1 and DARKO logits, with nothing fitted, scores 0.6114, better than DARKO by 0.0029 (interval
+$-0.0053$ to $-0.0004$) and at or below DARKO in five of six seasons (\cref{fig:seasons}a). This is the best backtest
+number in the project. It was found post hoc, after the frozen ablation, whose pre-specified blend used the
+over-shrunk reference and tied DARKO exactly (0.6143). The two systems make different errors --- DUNCAN ranks margins
+better, DARKO is sharper --- which is the usual condition for a combination to win \citep{bates1969combination}. The
+live test logs a blend of DUNCAN-2 and DARKO alongside both.
+
+\subsection{Pregame}\label{sec:pregame}
+Two backtests replace realised stints with projected minutes. (1) Availability known (players who actually played,
+each projected at his mean minutes over his previous ten games): DUNCAN-1 0.6123 against DARKO 0.6145, interval of the
+difference $-0.0061$ to $+0.0017$ (6{,}057 games). (2) Availability-blind (every player with a game for the team in the
+previous 30 days, same projection; DUNCAN-2 settings; calibration fit on 2024--25, scored on 2025--26, 1{,}079 games):
+0.6073 against 0.6115, interval $-0.011$ to $+0.002$. Both are slightly in DUNCAN's favour and both are ties. In (2),
+realised rosters improve both models by 0.013--0.017, a measure of how much the given-lineup harness flatters both. The
+frozen live calibration, fit with realised rosters, is well calibrated on availability-blind margins (reliability
+bins within $\pm 0.04$).
+
+\subsection{Is DARKO's history what DARKO published?}\label{sec:darkohist}
+Our DARKO histories were downloaded in November 2026. Archived darko.app player pages (Internet Archive, March to
+August 2026) show that the whole history was recomputed after the fact: in samples of 24--30 snapshots per month, no
+month has more than 0.1\% of rows identical to our copy, and the value DARKO displayed on a day differs from our copy's
+value for that day by a median 0.25--0.43 DPM. DARKO also re-estimates past values on ordinary runs within a season
+(24\% of rows identical between March, April and May pages for the same player). Whether a recomputed value for day $t$
+uses games after $t$ is not shown either way.
+
+A registered rescore rebuilt the as-published values where archives allow. Only one window qualifies (from 20 March
+2026, 168 games, 533 players). There, the as-published DARKO scored slightly \emph{better} than our recomputed copy
+(difference $-0.0021$, interval $-0.013$ to $+0.008$): no sign that recomputation flatters DARKO, but the interval is
+as wide as the whole six-season gap. The six-season comparison stands with this caveat. The live test records DARKO as
+published each day and is unaffected.
+
+\subsection{Live head-to-head}\label{sec:live}
+Since 27 November 2026 a scheduled job fits DUNCAN-2 each morning (11:00 ET) and evening (17:45 ET, after the injury
+report) on all games before the day and writes forecasts for that day's games for DUNCAN-2, DARKO (as published that
+day) and their blend, with and without the injury report. A forecast counts only if a GitHub workflow receipt for the
+exact committed file was created before tip-off. The protocol was committed before the first forecast; any change to
+the model is a new version scored separately, and the verdict is the pooled fixed-version series at the end of the
+2026--27 regular season.
+
+\begin{table}[t]
+\centering\small
+\caption{Live test as of 29 November 2026 (morning run, 17 games; evening run, 15 games). Lower is better. The
+intervals are as wide as anything this test will ever need to detect; nothing can be read from them yet.}\label{tab:live}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+ & \multicolumn{2}{c}{Morning} & \multicolumn{2}{c}{Evening} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+ & Log loss & Brier & Log loss & Brier \\
+\midrule
+DUNCAN-2 & 0.7926 & 0.2922 & 0.8087 & 0.2991 \\
+DARKO & 0.7788 & 0.2867 & 0.7999 & 0.2960 \\
+Blend & 0.7841 & 0.2889 & 0.8025 & 0.2969 \\
+DUNCAN-2 with injury report & 0.7501 & 0.2727 & 0.7484 & 0.2733 \\
+DARKO with injury report & 0.7490 & 0.2724 & 0.7449 & 0.2716 \\
+\midrule
+DUNCAN-2 minus DARKO (95\% CI) & \multicolumn{2}{c}{$+0.0138$ ($-0.039$, $+0.066$)} & \multicolumn{2}{c}{$+0.0088$ ($-0.050$, $+0.069$)} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+After three days (\cref{tab:live}) both models have been poor (log loss above 0.69, the value of a coin flip), the
+injury report helps both, and the DUNCAN-minus-DARKO interval is about $\pm 0.05$ wide. For scale, the whole
+six-season backtest gap is 0.0035. Scaling the backtest's game-level interval ($\pm 0.005$ on 6{,}057 games) by the
+square root of the sample size gives roughly $\pm 0.011$ for a season of about 1{,}100 games \tocheck{games remaining
+in 2026--27 from 27 November}: three times the backtest gap. The live test can show that the backtest was badly
+optimistic; it is unlikely to separate two models this close.
+
+\subsection{The DUNCAN score}\label{sec:score}
+
+\begin{table}[t]
+\centering\small
+\caption{Top three by DUNCAN, 30 November 2026 (ratings through 25 November; points per 100 possessions above
+average). WAR to date and projected for the season.}\label{tab:score}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Player & Possessions & O-DUNCAN & D-DUNCAN & DUNCAN & WAR & WAR (season) \\
+\midrule
+Victor Wembanyama & 1{,}104 & 3.15 & 6.75 & 9.90 & 3.55 & 15.65 \\
+Nikola Joki\'c & 1{,}064 & 5.48 & 1.76 & 7.25 & 2.64 & 14.97 \\
+Shai Gilgeous-Alexander & 1{,}212 & 5.03 & 1.27 & 6.29 & 2.68 & 12.17 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\Cref{tab:score} shows the published numbers. They are definitions, not validated estimates: WAR ignores rating
+uncertainty and availability, and the projected season total over all 476 rated players is 637.8 wins on 27 November
+(627.3 on 30 November) against about 570 implied by the replacement level \tocheck{derivation of the 570 in AUDIT.md},
+so the projection over-allocates wins. The ratings in these files run through 25 November 2026 on every day from
+27 to 30 November, so the live ratings had not been refit with new games for five days \tocheck{why the daily refit
+stopped advancing; the scoreboard's forecast log shows the same date}.
+
+% =====================================================================================================================
+\section{Discussion}
+
+\paragraph{The recipe is the edge, not the data.} The gap between our first stint models and DARKO was closed by
+standard ingredients done carefully: a box prior relearned at each cutoff, a modest point-in-time luck adjustment, and
+enough shrinkage. Everything more ambitious --- state-space dynamics, physical priors, learned sequence priors,
+lineup interactions, tracking --- added nothing or made things worse. DARKO's own components point the same way: its
+plus-minus engine, not its box score, carries its accuracy on these games.
+
+\paragraph{Two metrics, two answers.} Game log loss rewards light shrinkage; stint prediction rewards heavy shrinkage.
+The logistic calibration absorbs a ratings scale that is too wide, so log loss cannot see it, while stints can. A
+rating that will be used for things other than win probabilities --- lineup questions, trades, WAR --- should be
+judged on both, and DUNCAN-2's $\lambda$ is a compromise between them. Even so, DUNCAN's held-out slopes (0.6--0.8)
+say its ratings are still more spread out than the evidence supports; DARKO's are close to 1.
+
+\paragraph{Why tracking does not help yet.} About 900 tracked games give a few hundred players with enough possessions,
+and each tracking feature has to beat a box score that already encodes much of the same information (blocks and
+defensive rebounds for interior defense, shooting splits for shot quality). Tracking's measured value here is in
+describing players (BORIS, BOWEN) and possibly in deciding how much of a rating travels with a player who moves; the
+duncan-3 test will say whether the latter holds.
+
+\paragraph{Use both.} The blend's gain is the most practical result: two ratings that are level on their own are
+better together. It needs prospective confirmation, which the live test will provide.
+
+% =====================================================================================================================
+\section{Limitations}\label{sec:limits}
+\begin{itemize}\setlength\itemsep{1pt}
+  \item \textbf{Re-used seasons.} Every backtest number comes from the six seasons used to develop DUNCAN. The penalty
+        grid, luck strength and mover pull were chosen on them. The paired bootstrap does not account for this
+        selection. Only the live test is clean.
+  \item \textbf{Given lineups.} The six-season comparisons use realised stints, which flatter both models (by
+        0.013--0.017 log loss in 2025--26) and need not flatter them equally. The pregame results are ties.
+  \item \textbf{DARKO's history was recomputed.} The backtests compare against a later DARKO. The one window we could
+        check showed no advantage to the recomputed version, but the check is small.
+  \item \textbf{Post-hoc findings.} The blend and the comparison of the ablation's arms with DUNCAN-1 were not
+        pre-specified; the shrinkage choice was made after seeing the grid.
+  \item \textbf{Audit corrections.} An internal audit found that the first movers analyses selected movers using
+        their later playing time and that tracking models used in the duncan-3 evidence were trained partly on games
+        after the cutoff. The corrected reruns (transaction-time movers, models refit before each cutoff) are the
+        ones reported here; they gave the same conclusions.
+  \item \textbf{Few events for movers.} The duncan-3 evidence rests on two events; the game-level bootstrap does not
+        reflect event-level variation.
+  \item \textbf{Tracking coverage.} Tracking covers about 900 games across two seasons, the second partial and from a
+        different source. The null on tracking is a null at this sample size.
+  \item \textbf{Live test size.} The live test will be underpowered for differences of the size the backtests suggest.
+  \item \textbf{WAR.} The DUNCAN score's WAR is a definition, unvalidated, and over-allocates projected wins.
+\end{itemize}
+
+\section{Future work}
+Score the live test at season end; run the duncan-3 test at the 2027 deadline; register the DUNCAN--DARKO blend (and
+per-statistic decay plus lineup interactions on the DUNCAN-1 base) as prospective candidates; calibrate WAR against
+team wins and add rating uncertainty; rerun the tracking harness when live tracking accumulates; rebuild an
+as-published DARKO series from all parseable archives. \jaden{whether the 2015--16 SportVU conversion gives a
+third tracking season worth rerunning the tracking harness on.}
+
+\section{Conclusion}
+A box-prior plus-minus rating, refit point in time every day with a half-strength luck adjustment and moderate
+shrinkage, is level with DARKO on six seasons of game outcomes and better on margins and stint prediction; averaged
+with DARKO it beats both. Two seasons of tracking data did not improve it as an input. These are exploratory results
+on reused data; the season-long prospective test will decide whether they hold.
+
+\paragraph{Reproducibility.}\sloppy Code is in the \texttt{court-model} repository: \texttt{ms\_spm.py} (data, luck target,
+box prior, ridge; DUNCAN-1 is arm \texttt{spm\_lpit\_h}), \texttt{ms\_bench.py} (six-season harness),
+\texttt{ms\_duncan2.py} (shrinkage grid), \texttt{ms\_shrink\_d2.py} and \texttt{corrected\_movers.py} (mover pull),
+\texttt{ms\_kalman.py}, \texttt{ms\_fit.py}, \texttt{ablate\_bench.py}, \texttt{trk\_bench.py}, \texttt{ms\_defw.py},
+\texttt{ms\_movers\_trk.py} and \texttt{corrected\_movers\_trk.py} (duncan-3), \texttt{darko\_published.py},
+\texttt{live\_forecast.py}, \texttt{duncan\_score.py}; documents \texttt{ABLATE.md}, \texttt{AUDIT.md},
+\texttt{DARKO\_HISTORY.md}. The live protocol and scoreboard are \texttt{HOLDOUT.md} and \texttt{SCOREBOARD.md} in the
+\texttt{court-live} repository. Figure data are derived from saved results by \texttt{paper/duncan/scripts/make\_data.py}.
+\jaden{data availability statement (play-by-play, DARKO histories, tracking).}
+
+\bibliographystyle{plainnat}
+\bibliography{refs}
+
+\end{document}

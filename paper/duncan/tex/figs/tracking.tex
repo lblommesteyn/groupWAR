@@ -1,0 +1,22 @@
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[sci, width=0.55\linewidth, height=6.2cm, xmin=-3.5, xmax=5, xtick={-3,-2,-1,0,1,2,3,4,5},
+  ymin=-0.6, ymax=8.6, ytick={0,...,8},
+  yticklabels={{box proxy + tracking paint}, {\textbf{defense weights, box proxy}}, {defense weights, tracking}, {tracking mover pull}, {similarity prior (thin samples)}, {role-aware box prior}, {offense involvement weights}, {shot-quality target, all FG}, {shot-quality target, 2s}},
+  y tick label style={font=\scriptsize}, xlabel={stint $R^2$ gain over DUNCAN-2 ($\times 10^{-4}$)}]
+\draw[g2, line width=.4pt] (axis cs:0,-0.6) -- (axis cs:0,8.6);
+\addplot[only marks, mark=*, mark size=1.9pt, slate, error bars/.cd, x dir=both, x explicit, error bar style={line width=.7pt, slate}, error mark options={mark size=1.2pt, slate}]
+  table[x=g, y=y, x error plus expr=\thisrow{hi}-\thisrow{g}, x error minus expr=\thisrow{g}-\thisrow{lo}] {data/trk.dat};
+\addplot[only marks, mark=*, mark size=2.2pt, hl, error bars/.cd, x dir=both, x explicit, error bar style={line width=.8pt, hl}, error mark options={mark size=1.3pt, hl}]
+  table[x=g, y=y, x error plus expr=\thisrow{hi}-\thisrow{g}, x error minus expr=\thisrow{g}-\thisrow{lo}, restrict expr to domain={\thisrow{y}}{1:1}] {data/trk.dat};
+\end{axis}
+\end{tikzpicture}
+\caption{Every angle on tracking, tracking-era development blocks (six cutoffs, 21-day test windows, 663 games;
+game-resampled 95\% intervals). Shot-quality targets, offensive involvement weights, a role-aware prior and a
+similarity prior do not help. Shifting defensive credit toward interior defenders does help here, but the box-score
+proxy (blocks and defensive rebounds) is at least as good as tracking paint presence, and tracking adds nothing on top
+of it (gain over the box proxy, CI $-0.88$ to $+0.38\times 10^{-4}$). On the six-season benchmark the box version then failed
+its pre-declared rule (\cref{sec:tracking}). About 20 arms were tried on these blocks; nothing here is confirmatory.}
+\label{fig:tracking}
+\end{figure}

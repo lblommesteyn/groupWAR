@@ -1,0 +1,30 @@
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=2 by 1, horizontal sep=1.9cm}, sci, width=0.47\linewidth, height=5cm,
+  xmin=2020.5, xmax=2026.5, xtick={2021,2022,2023,2024,2025,2026},
+  xticklabels={20--21,21--22,22--23,23--24,24--25,25--26}, x tick label style={font=\scriptsize}]
+\nextgroupplot[panel={(a)}, ylabel={log loss minus DARKO ($\times 10^{-3}$)}, ymin=-20, ymax=28, ytick={-20,-10,0,10,20},
+  legend style={at={(0.58,1.02)}, anchor=south}, legend columns=2, legend style={/tikz/every even column/.append style={column sep=6pt}}]
+\draw[g2, line width=.4pt] (axis cs:2020.5,0) -- (axis cs:2026.5,0);
+\addplot[forget plot, only marks, mark=*, mark size=1.9pt, hl, error bars/.cd, y dir=both, y explicit, error bar style={line width=.6pt}, error mark options={rotate=90, mark size=1.2pt}]
+  table[x expr=\thisrow{season}-0.12, y=d2m, y error plus expr=\thisrow{d2hi}-\thisrow{d2m}, y error minus expr=\thisrow{d2m}-\thisrow{d2lo}] {data/season.dat};
+\addplot[forget plot, only marks, mark=diamond*, mark size=2.5pt, warm, error bars/.cd, y dir=both, y explicit, error bar style={line width=.6pt}, error mark options={rotate=90, mark size=1.2pt}]
+  table[x expr=\thisrow{season}+0.12, y=bm, y error plus expr=\thisrow{bhi}-\thisrow{bm}, y error minus expr=\thisrow{bm}-\thisrow{blo}] {data/season.dat};
+\addlegendimage{only marks, mark=*, mark size=1.9pt, hl}\addlegendentry{DUNCAN-2}
+\addlegendimage{only marks, mark=diamond*, mark size=2.5pt, warm}\addlegendentry{mean(DUNCAN-1, DARKO)}
+\nextgroupplot[panel={(b)}, ylabel={held-out stint $R^2$ ($\times 10^{-3}$)}, ymin=2.5, ymax=8,
+  legend style={at={(0.58,1.02)}, anchor=south}, legend columns=3, legend style={/tikz/every even column/.append style={column sep=6pt}}]
+\addplot[hl, mark=*, mark size=1.7pt] table[x=season, y=duncan] {data/stint_season.dat};
+\addplot[warm, dashed, mark=square*, mark size=1.4pt, mark options={solid}] table[x=season, y=darko] {data/stint_season.dat};
+\addplot[slate, dotted, mark=triangle*, mark size=1.6pt, mark options={solid}] table[x=season, y=rapm] {data/stint_season.dat};
+\legend{DUNCAN-1, DARKO, RAPM}
+\end{groupplot}
+\end{tikzpicture}
+\caption{By season. (a) Win log loss minus DARKO, with 95\% paired game-bootstrap intervals within each season
+(recomputed for this figure from the saved per-game predictions). Neither arm is distinguishable from DARKO in any
+single season except the blend in 2021--22; DUNCAN is worst in 2020--21, the season with the least history behind it.
+(b) Held-out stint $R^2$ of points per 100 possessions (linear map fitted on the 30 validation days before each
+block). DUNCAN-1 is ahead of DARKO from 2022--23 on and behind in the first two seasons.}
+\label{fig:seasons}
+\end{figure}

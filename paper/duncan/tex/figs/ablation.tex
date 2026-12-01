@@ -1,0 +1,25 @@
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[sci, width=0.62\linewidth, height=7.6cm, xmin=-8, xmax=35, xtick={-5,0,5,10,15,20,25,30,35},
+  ymin=-0.6, ymax=13.6, ytick={0,...,13},
+  yticklabels={{mean(DUNCAN-1, DARKO)}, {\textbf{DUNCAN-2 ($\lambda$ 3000)}}, {Kalman + shot quality + lineup fit}, {Kalman + shot quality}, {Kalman + bio}, {Kalman filter}, {+ shot-quality luck target}, {+ bio/draft prior}, {\textbf{DUNCAN-1: + half luck, point in time}}, {+ full luck, point in time}, {+ full luck, earlier seasons}, {box prior + plus-minus}, {box prior alone}, {RAPM (no prior)}},
+  y tick label style={font=\scriptsize}, xlabel={log loss minus DARKO ($\times 10^{-3}$); left = better than DARKO}]
+\draw[g2, line width=.4pt] (axis cs:0,-0.6) -- (axis cs:0,13.6);
+\addplot[forget plot, only marks, mark=*, mark size=1.9pt, slate, error bars/.cd, x dir=both, x explicit, error bar style={line width=.7pt, slate}, error mark options={mark size=1.2pt, slate}]
+  table[x=d, y=y, x error plus expr=\thisrow{hi}-\thisrow{d}, x error minus expr=\thisrow{d}-\thisrow{lo}] {data/ablation.dat};
+\addplot[forget plot, only marks, mark=*, mark size=2.2pt, hl, error bars/.cd, x dir=both, x explicit, error bar style={line width=.8pt, hl}, error mark options={mark size=1.3pt, hl}]
+  table[x=d, y=y, x error plus expr=\thisrow{hi}-\thisrow{d}, x error minus expr=\thisrow{d}-\thisrow{lo}, restrict expr to domain={\thisrow{y}}{1:1}] {data/ablation.dat};
+\addplot[forget plot, only marks, mark=*, mark size=2.2pt, hl, error bars/.cd, x dir=both, x explicit, error bar style={line width=.8pt, hl}, error mark options={mark size=1.3pt, hl}]
+  table[x=d, y=y, x error plus expr=\thisrow{hi}-\thisrow{d}, x error minus expr=\thisrow{d}-\thisrow{lo}, restrict expr to domain={\thisrow{y}}{8:8}] {data/ablation.dat};
+\addplot[forget plot, only marks, mark=diamond*, mark size=2.8pt, warm, error bars/.cd, x dir=both, x explicit, error bar style={line width=.8pt, warm}, error mark options={mark size=1.3pt, warm}]
+  table[x=d, y=y, x error plus expr=\thisrow{hi}-\thisrow{d}, x error minus expr=\thisrow{d}-\thisrow{lo}, restrict expr to domain={\thisrow{y}}{0:0}] {data/ablation.dat};
+\end{axis}
+\end{tikzpicture}
+\caption{What each ingredient is worth. Pooled win log loss of each rating arm minus calibrated DARKO on the same
+6{,}057 games (2020--21 to 2025--26, 44 rolling 30-day blocks, each game scored from its realised stints; paired
+game bootstrap, 95\% intervals). Arms above DUNCAN-1 build it up; arms below it are additions that did not help.
+DARKO's own value is 0.6143. Every arm is refit and recalibrated per block with data before the block only; the same
+blocks were used to choose among the arms, so the comparison is exploratory. The blend (orange) was evaluated post hoc.}
+\label{fig:ablation}
+\end{figure}

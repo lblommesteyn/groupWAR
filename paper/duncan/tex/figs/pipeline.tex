@@ -1,0 +1,25 @@
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm, node distance=4mm]
+  \node[blk] (pbp) at (0,0.25) {play-by-play\\[-1pt]{\footnotesize stints, 3PA/FTA by shooter}};
+  \node[blk] (box) at (0,-1.85) {box scores\\[-1pt]{\footnotesize per-game lines}};
+  \node[blk] (luck) at (3.45,0.25) {luck target\\[-1pt]{\footnotesize $\tilde y_s$: half of 3PM, FTM}\\[-2pt]{\footnotesize luck removed}};
+  \node[blk] (spm) at (3.45,-1.85) {box prior $m$\\[-1pt]{\footnotesize ridge of RAPM on}\\[-2pt]{\footnotesize decayed box rates}};
+  \node[blk, draw=hl, fill=hl!6] (ridge) at (6.75,-0.78) {ridge toward $m$\\[-1pt]{\footnotesize $\lambda = 3000$,}\\[-2pt]{\footnotesize half-life 365 d}};
+  \node[blk, draw=hl, fill=hl!6] (mv) at (9.6,-0.78) {mover pull\\[-1pt]{\footnotesize $\theta \leftarrow m + \tfrac12(\theta - m)$}};
+  \node[blk] (out) at (12.55,0.25) {win probability\\[-1pt]{\footnotesize minutes-weighted,}\\[-2pt]{\footnotesize frozen logistic}};
+  \node[blk] (score) at (12.55,-1.85) {O/D/net DUNCAN\\[-1pt]{\footnotesize WAR}};
+  \draw[arr] (pbp) -- (luck); \draw[arr] (box) -- (spm);
+  \draw[arr] (luck.south) -- (spm.north);
+  \draw[arr] (luck.east) -- (ridge); \draw[arr] (spm.east) -- (ridge);
+  \draw[arr] (ridge) -- (mv); \draw[arr] (mv) -- (out.west); \draw[arr] (mv) -- (score.west);
+  \node[lbl, text=g1, anchor=north] at (6.75,-2.75) {refit every day on all games before the day (point in time)};
+\end{tikzpicture}
+\caption{DUNCAN-2. Each day, stint outcomes (points per 100 possessions) are adjusted for half of the three-point and
+free-throw luck implied by the shooters' earlier percentages; a box-score prior is learned at the same cutoff by
+regressing plain RAPM on decayed box rates; offense and defense ratings are fit by recency-weighted ridge regression
+shrunk toward that prior; players who have just changed teams keep only half of their distance from the prior. Ratings
+feed a pregame win probability (through projected minutes and a frozen logistic calibration) and a public per-player
+score with wins above replacement.}
+\label{fig:pipeline}
+\end{figure}

@@ -1,0 +1,26 @@
+\begin{table}[t]
+\centering\footnotesize
+\caption{Order of registration and results (repository commit times, 2026; court-live for the holdout protocol). Most
+of the backtest development had no written protocol; it is listed so that the reader can see which results shaped
+which choices.}\label{tab:timeline}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Analysis & Protocol committed & Results committed & Decisive comparison \\
+\midrule
+6-season benchmark, DARKO components & --- (exploratory) & 24 Nov 02:07 & stint models vs DARKO \\
+Box prior, luck target, stint $R^2$ (DUNCAN-1) & --- (exploratory) & 24 Nov 02:38 & arm vs DARKO \\
+Kalman, bio, shot quality, lineup fit & --- (exploratory) & 24 Nov 18:05 & arm vs DUNCAN-1 \\
+DUNCAN-2 shrinkage and mover pull & --- (exploratory) & 26 Nov 21:45 & grid on games and stints \\
+Live head-to-head (holdout) & 26 Nov 21:38 & running & DUNCAN-2 vs DARKO, season end \\
+duncan-3 candidate (tracking mover pull) & 27 Nov 01:40$^{a}$ & 2027 deadline & gain over flat pull, CI $> 0$ \\
+Tracking harness; 6-season defense test & in code header$^{b}$ & 27 Nov 02:24 & stint $R^2$ CI $> 0$, LL not worse \\
+Evidence audit, corrected reruns & --- (post hoc) & 27 Nov 03:04 & \\
+Rating ablation (sequence priors, blends) & 28 Nov 19:48 & 28 Nov 20:51 & arm vs DUNCAN-2$^{c}$ \\
+DARKO as-published rescore & 30 Nov 17:11 & 30 Nov 18:34 & published vs recomputed DARKO \\
+\bottomrule
+\multicolumn{4}{@{}p{0.97\linewidth}@{}}{\scriptsize $^{a}$ Registered in the same minute as the development
+evidence that motivated it; the registered test is prospective. $^{b}$ Rules written in the scripts' headers and
+committed together with their results; commit order cannot show they came first. $^{c}$ The ablation's ``duncan2''
+reference is $\lambda$ 10{,}000, $k$ 0.7, not the deployed setting (\cref{sec:ablation}).}
+\end{tabular}
+\end{table}
