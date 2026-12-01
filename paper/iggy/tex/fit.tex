@@ -1,0 +1,203 @@
+% =====================================================================================================================
+\section{Part II: how additive is a lineup?}\label{sec:fit}
+
+Part I asks who plays. The second half of IGGY asks what a player is worth given who he plays with. Every
+plus-minus rating, including our own DUNCAN, assumes that a lineup is additive. The expected scoring of a unit is the
+sum of its five offensive and five defensive player effects, so there is no term for two players who fit together or
+two who get in each other's way. We ask whether that assumption is wrong, where, and by how much. Lineup studies
+usually find that ``synergy'' adds nothing out of sample \citep{maymin2013nba,kuehn2017accounting}, and so do our
+earlier lineup-fit tests. We find the same at the level of points and then show that the nonlinearity is there once
+points are split into the mechanisms that produce them.
+
+Everything in this part is exploratory. Penalties were chosen on 2020--21 and 2021--22 and every comparison is scored
+on 2022--23 to 2025--26, but the follow-up analyses (\cref{sec:fit-robust,sec:fit-points,sec:fit-coaches}) were
+designed after the first results had been seen (\cref{tab:timeline}).
+
+\subsection{Setup}\label{sec:fit-setup}
+
+\paragraph{Data and splits.} The unit is a stint side: one offensive five against one defensive five while neither
+lineup changes, from play-by-play for 2019--20 to 2025--26. Evaluation uses 30-day test blocks spread over the
+seasons. For each block every model is fitted on the previous three seasons, with recency weights, and predicts the
+next 30 days. Six blocks in 2020--21 and 2021--22 tune the penalties and nine blocks from 2022--23 on are the test set
+(about 62{,}000--70{,}000 stint sides per target). Intervals are 95\% game-bootstrap intervals (2{,}000 draws).
+
+\paragraph{Targets.} We model points per possession and six mechanisms separately: turnovers per possession,
+free-throw trips per possession, rim-attempt share and three-point-attempt share of field-goal attempts, offensive
+rebound rate on missed field goals, and eFG\%. Each mechanism is a rate with a known number of trials, so its
+sampling noise is known exactly, which gives a ceiling on how much of its variance any lineup model could explain.
+
+\paragraph{Additive base.} A weighted ridge with an offensive and a defensive effect for every player, a home term and
+an intercept, as in DUNCAN, with its penalty chosen on the 30 days before each block.
+
+\paragraph{Interactions.} Every interaction model is fitted on the additive model's residuals, so it can only add
+what the additive model misses. The first family is a rank-4 factorisation machine over player identities, player
+skills or both. The second writes the interaction out. With $z_i$ a player's standardised skill vector,
+\begin{equation}\label{eq:pairs}
+  f(O, D) = \sum_{\{i,j\} \subset O} z_i^{\top} B_{\text{off}}\, z_j \;+\; \sum_{\{i,j\} \subset D} z_i^{\top} B_{\text{def}}\, z_j
+  \;+\; \sum_{o \in O,\, d \in D} z_o^{\top} C\, z_d ,
+\end{equation}
+summed over the 10 offensive pairs, 10 defensive pairs and 25 matchups of a stint. $B$ is symmetric. A negative
+diagonal entry $B_{kk}$ means two players strong in skill $k$ add up to less than the sum of their separate effects
+(overlap), and a positive off-diagonal entry means two skills complement each other. The ten skills are usage, 3PA
+rate, rim-attempt rate, assist, offensive and defensive rebound, block and steal rates, and 3P\% and FT\% shrunk
+toward the league rate (150 and 60 attempts). All are computed point in time, before the block, with recency
+weights. The coefficients are fitted by weighted ridge, with the penalty relative to the mean diagonal of the Gram
+matrix and chosen on the tuning seasons. The metric is the share of out-of-sample squared error removed, weighted by
+trials.
+
+\input{figs/fitgain}
+
+\subsection{Points: no visible fit}\label{sec:fit-lineup}
+
+On points per possession, nothing beats the additive model (\cref{fig:fitgain}a, diamond). The best tuned arm
+removes $-0.004\%$ of squared error (CI $-0.011$ to $+0.003$), and results are the same on lineups that are new in the
+test block, on teammate pairs that never shared the floor in training, and in each test season. Free per-player
+interaction embeddings shrink to zero at every tuned penalty. The variance ceiling for points is unstable by season
+(between 0 and 19\% of variance, and zero in 2025--26), so we cannot say how much there is to find. This is the usual
+``synergy does not exist'' result.
+
+\subsection{Mechanisms: fit shows up in every one}\label{sec:fit-mech}
+
+\begin{table}[t]
+\centering\small
+\caption{Interaction gains by mechanism, test seasons 2022--23 to 2025--26: share of squared error removed (\%) on
+top of the additive model, with 95\% game-bootstrap intervals. Explicit-pair arms use all ten skills; ``8 skills''
+drops 3P\% and FT\%. Offense, defense and matchup arms restrict \cref{eq:pairs} to one of its three sums. Stability
+is the correlation of the fitted coefficients between the 2022--23 and 2025--26 test seasons, whose training windows
+barely overlap.}\label{tab:fitmech}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+ & League & Embed- & \multicolumn{4}{c}{Explicit skill pairs} & 8 skills & Stab- \\
+\cmidrule(lr){4-7}
+Mechanism & rate & dings & all & offense & defense & matchups & & ility \\
+\midrule
+Rim-attempt share & .315 & .078 & \textbf{.094} (.058, .128) & .063 & .043 & .025 & .058 & .53 \\
+3PA share & .394 & .046 & \textbf{.066} (.038, .093) & .050 & .002 & $-$.006 & .038 & .55 \\
+FT trips / poss. & .099 & .058 & \textbf{.080} (.053, .110) & .035 & .042 & .020 & .069 & .63 \\
+Turnovers / poss. & .142 & .025 & \textbf{.052} (.030, .076) & .004 & .020 & .024 & .029 & .61 \\
+Off.\ rebound rate & .282 & .004 & \textbf{.066} (.001, .134) & .036 & .013 & .037 & .025 & .47 \\
+eFG\% & .540 & $-$.003 & \textbf{.035} (.011, .060) & .027 & .000 & .003 & .020 & .49 \\
+\midrule
+Points (lineup) & & $-$.004 & & & & & & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Split into mechanisms, the picture changes (\cref{tab:fitmech}, \cref{fig:fitgain}a). Skill-based embeddings find
+interactions for rim attempts, three-point attempts, free-throw trips and turnovers, and identity embeddings again
+shrink to zero, so whatever fit there is runs through skills, not through particular pairs of people. The rim and
+free-throw gains hold on test rows whose teammate pairs never played together in training (rim $+0.073$, CI $+0.009$
+to $+0.135$). The additive model already reaches 72\% of the variance ceiling for rim-attempt share and 74\% for
+three-point share.
+
+Explicit skill pairs beat the embeddings on all six mechanisms and turn the two nulls, offensive rebounds and eFG\%,
+positive. The two changes that do this are the same-skill terms on the diagonal of $B$, which a rank-4 embedding
+represents poorly, and shooting accuracy. Without 3P\% and FT\% the model knows how often a player shoots threes but
+not whether he makes them, and the eFG gain falls from $.035$ to $.020$. Most of the gain is in teammate pairs on
+offense, except for turnovers, free throws and offensive rebounds, where defensive pairs or matchups carry as much. The fitted
+coefficients agree across seasons. Between the 2022--23 and 2025--26 fits, whose three-season training windows barely
+overlap, the coefficient vectors correlate .47 to .63, and adjacent seasons .64 to .83.
+
+The gains are small as shares of squared error because the rates are dominated by sampling noise. On the scale that
+matters to a team they are not negligible. Across all five-man units from each team's top ten players in 2025--26, the standard
+deviation of the composed fit term is 1.3 points per 100 possessions, against 7.3 for the additive quality of the same
+units (\cref{sec:fit-coaches}).
+
+\subsection{What the terms say}\label{sec:fit-terms}
+
+\begin{table}[t]
+\centering\small
+\caption{Real 2025--26 teammate pairs the explicit-pair model rates furthest from the sum of their separate
+effects, in percentage points of the mechanism's rate per possession they share. Below the sum means overlap, not
+harm: the pair still adds up, to less than double.}\label{tab:fitpairs}
+\begin{tabular}{@{}llr@{\hspace{1.6em}}llr@{}}
+\toprule
+\multicolumn{3}{c}{Above the sum} & \multicolumn{3}{c}{Below the sum} \\
+\cmidrule(r{1.2em}){1-3}\cmidrule(l){4-6}
+Mechanism & Pair & pp & Mechanism & Pair & pp \\
+\midrule
+Rim share & Antetokounmpo + AJ Green & $+0.41$ & Off.\ reb.\ & Towns + M.\ Robinson & $-1.50$ \\
+Rim share & Antetokounmpo + Trent Jr. & $+0.36$ & Off.\ reb.\ & Adams + \c{S}eng\"un & $-0.84$ \\
+Rim share & James + Don\v{c}i\'c & $+0.26$ & Off.\ reb.\ & Hartenstein + Holmgren & $-0.69$ \\
+eFG\% & Antetokounmpo + AJ Green & $+0.53$ & Rim share & Ball + Diabat\'e & $-0.35$ \\
+eFG\% & Antetokounmpo + Trent Jr. & $+0.40$ & Rim share & Don\v{c}i\'c + Hayes & $-0.30$ \\
+3PA share & Ball + Diabat\'e & $+0.31$ & eFG\% & Westbrook + Joki\'c & $-0.33$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The largest terms are overlap between players with the same skill (\cref{tab:fitpairs}). Two offensive rebounders
+compete for the same misses. With Towns and Mitchell Robinson together, the team's offensive rebound rate is 1.5 percentage points
+below what the sum of their separate effects predicts, and the overlap term is negative in all seven seasons we fit it on
+alone (\cref{fig:fitgain}b). Two players who live at the rim take fewer rim attempts together than separately, and
+the shots move outside rather than disappear: Ball with Diabat\'e is among the most negative pairs for rim share and
+among the most positive for three-point share. Two high-usage or high-assist players together have a lower eFG\%
+(Westbrook with Joki\'c), but this is the least robust term we report (\cref{sec:fit-robust}). The clearest
+complementarity is spacing. Antetokounmpo with a high-volume shooter (AJ Green, Gary Trent Jr.) is the best pair in
+the league for rim attempts and eFG\%.
+
+\subsection{Robustness}\label{sec:fit-robust}
+
+\paragraph{Game context.} Lineups are not used at random. Adding ten game-context terms to the additive base (score
+margin, garbage time, clutch, period, overtime, stint length, the lineup's time on court, back-to-backs for either
+team and playoffs) leaves the pair coefficients unchanged (correlation .98 to 1.00 with and without) in every
+mechanism but free throws, where it is .75 and the gain falls from .073\% to .040\% (CI $+0.019$ to $+0.060$).
+Intentional fouling in close games accounts for part of the free-throw interaction.
+
+\paragraph{Functional form.} Threshold terms (two or more players above or below one standard deviation in a skill)
+add at most .013\% on top of the pair terms. Pairwise structure captures the nonlinearity we can detect.
+
+\paragraph{eFG\%.} In the follow-up runs, which fix the additive penalty instead of tuning it per block, the eFG
+interaction gain is .008\% (CI $-0.011$ to $+0.028$). Every other mechanism keeps its gain. We therefore do not treat
+the eFG terms as established.
+
+\paragraph{Transition.} Splitting shots by time since the team gained possession (at most 8 seconds is transition),
+the standard deviation of the fit term is about twice as large in transition as in the half court, 1.0 against 0.5
+points of rim share and 1.0 against 0.6 points of three-point share. eFG\% shows no fit in either.
+
+\paragraph{Tracking.} For the two seasons with player tracking (2025--26: 117{,}000 half-court possessions in 654
+games; 2026--27 to date: 51{,}000 in 246), the pair terms do not predict measured offensive spacing or paint crowding
+(intervals include zero in both seasons). The linear skill sums do say how spacing works. Per standard deviation of a
+lineup's summed 3PA rate there are 0.026 fewer defenders in the paint (0.028 in 2026--27), against 0.007 (0.006) for
+summed 3P\%, so volume, not accuracy, pulls help defenders out. Accuracy instead draws tighter individual coverage:
+nearest defenders stand 0.031 ft (0.035 ft) closer per standard deviation of summed 3P\%.
+
+\subsection{Does fit pay off in points?}\label{sec:fit-points}
+
+\Cref{sec:fit-lineup} found nothing on points directly. To test whether the mechanism-level fit carries any points,
+we compose the six mechanism predictions into points per possession with a linear map fitted on the training rows,
+once from the additive mechanism models and once with the pair terms added. The composed additive prediction is worse
+than a direct points ridge (DUNCAN-style, without the box-score prior), so we add only the difference that fit makes to
+the composition, (composed with fit $-$ composed additive), to the direct ridge.
+
+That correction helps. On test stints it removes .031\% of squared error (CI $+0.014$ to $+0.049$), .027\%
+($+0.003$ to $+0.052$) on stints with a recently traded player and .051\% ($-0.007$ to $+0.109$) in the playoffs. On
+the margins of 4{,}202 test games, summed over the lineups that actually played, it lowers squared error by 0.71\%
+($+0.20$ to $+1.20$), from an RMSE of 14.06 to 14.01 points. Two caveats limit this. The lineups are realised, not
+forecast, and the base is a plain ridge rather than the deployed DUNCAN rating.
+
+So fit is not absent from points, it is diluted in them. Each mechanism is a rate with its own sampling noise, and a
+points model has to recover a small interaction from the sum of all of them.
+
+\subsection{Coaches and rosters}\label{sec:fit-coaches}
+
+\paragraph{Coaches already use fit.} In 2025--26 we score every five-man unit from each team's top ten players
+(7{,}560 units) and regress the possessions each unit played on its additive quality and its fit, with a Poisson
+model and an offset for how much its players play. One standard deviation of fit goes with 0.28 (SE 0.04) on the
+log scale, 33\% more possessions, against 0.41 (0.07) for one standard deviation of additive quality, whose spread is
+nearly six times as large in points.
+
+\paragraph{Replacements are chosen by fit.} When a regular starter sits (2{,}044 cases, 5.8 candidates on average),
+a conditional logit for who replaces him in the starting five gives 0.80 per standard deviation (SE 0.03) to fit with
+the other four starters, 0.80 (0.05) to the candidate's prior minutes, 0.47 (0.06) to his additive quality and 0.36
+(0.04) to his similarity to the absent player. This matches Part I from the other side. The like-for-like backup
+predicts little (\cref{sec:pick}) because coaches mostly replace a starter with whoever fits the remaining four.
+
+\paragraph{Teams and trades.} Within a team, fit separates units that additive ratings call equal. Among each
+team's 25 best units by additive quality in 2026--27, the fit term ranges over a median of 4.3 points per 100
+possessions (3.0 for Philadelphia to 8.9 for New York). The most-played unit sits at the median team's 71st percentile
+of fit, but not everywhere: Philadelphia's is at the 2nd percentile and Phoenix's at the 17th. For 60 players scored
+against every roster, the fit term against each team's current roster varies by a median of 2.0 points per 100
+between the best and worst destination. Bigs vary most (Kessler 6.1, Sabonis 5.9, Wembanyama 5.3, Gobert 5.2, Towns
+5.1), because rebounding and rim overlap depend on who else is already there.

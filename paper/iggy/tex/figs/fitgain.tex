@@ -1,0 +1,41 @@
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=2 by 1, horizontal sep=1.9cm}, sci, height=5.0cm]
+\nextgroupplot[panel={(a)}, width=0.47\linewidth, xlabel={squared error removed (\%)},
+  xmin=-0.03, xmax=0.15, xtick={0,0.05,0.10,0.15}, xticklabels={0,0.05,0.10,0.15},
+  ymin=-0.6, ymax=6.6, ytick={0,1,2,3,4,5,6}, y axis line style={draw=none}, ytick style={draw=none},
+  yticklabels={points (lineup), eFG\%, off.\ rebound rate, turnover rate, FT trip rate, 3PA share, rim-attempt share},
+  legend style={at={(1.0,0.0)}, anchor=south east, fill=white, fill opacity=.9, text opacity=1}]
+\draw[g3, line width=.4pt] (axis cs:0,-0.6) -- (axis cs:0,6.6);
+\addplot[only marks, slate, mark=square*, mark size=1.5pt, error bars/.cd, x dir=both, x explicit,
+  error bar style={line width=.5pt}, error mark options={rotate=90, mark size=1.2pt}]
+  table[x=emb, y expr=\thisrow{y}+0.16, x error plus expr=\thisrow{embhi}-\thisrow{emb}, x error minus expr=\thisrow{emb}-\thisrow{emblo}] {data/fitgain.dat};
+\addlegendentry{low-rank embeddings}
+\addplot[only marks, hl, mark=*, mark size=1.8pt, error bars/.cd, x dir=both, x explicit,
+  error bar style={line width=.5pt}, error mark options={rotate=90, mark size=1.2pt}]
+  table[x=pair, y expr=\thisrow{y}-0.16, x error plus expr=\thisrow{pairhi}-\thisrow{pair}, x error minus expr=\thisrow{pair}-\thisrow{pairlo}] {data/fitgain.dat};
+\addlegendentry{explicit skill pairs}
+\addplot[forget plot, only marks, g1, mark=diamond*, mark size=2pt, error bars/.cd, x dir=both, x explicit,
+  error bar style={line width=.5pt}, error mark options={rotate=90, mark size=1.2pt}]
+  table[x=g, y=y, x error plus expr=\thisrow{hi}-\thisrow{g}, x error minus expr=\thisrow{g}-\thisrow{lo}] {data/fitpts.dat};
+\nextgroupplot[panel={(b)}, width=0.41\linewidth, ylabel={off.\ rebound rate (pp per pair)},
+  xmin=2019.5, xmax=2026.5, xtick={2020,2021,2022,2023,2024,2025,2026},
+  xticklabels={19--20,20--21,21--22,22--23,23--24,24--25,25--26}, x tick label style={font=\scriptsize, rotate=40, anchor=north east},
+  ymin=-0.45, ymax=0.1, ytick={-0.4,-0.3,-0.2,-0.1,0}, yticklabels={$-0.4$,$-0.3$,$-0.2$,$-0.1$,0}]
+\draw[g3, line width=.4pt] (axis cs:2019.5,0) -- (axis cs:2026.5,0);
+\addplot[warm, mark=*, mark size=1.8pt, error bars/.cd, y dir=both, y explicit, error bar style={line width=.5pt},
+  error mark options={rotate=90, mark size=1.2pt}]
+  table[x=season, y=oreb, y error plus expr=\thisrow{orebhi}-\thisrow{oreb}, y error minus expr=\thisrow{oreb}-\thisrow{oreblo}] {data/fiteras.dat};
+\end{groupplot}
+\end{tikzpicture}
+\caption{How additive is a lineup? (a) Out-of-sample squared error removed by interaction terms fitted on the
+additive model's residuals, test seasons 2022--23 to 2025--26, 95\% game-bootstrap intervals. On points per
+possession at the lineup level (diamond) nothing is found. Split into six mechanisms, interactions help in each, and
+explicit skill-pair terms beat low-rank embeddings everywhere, most clearly for offensive rebounds and eFG\%, which
+need same-skill and shooting-accuracy terms. (b) The offensive-rebounder overlap term ($B_{\text{oreb,oreb}}$), fitted
+on one season at a time: the change in offensive rebound rate when two players each one standard deviation above
+average in rebounding share the floor, relative to the sum of their separate effects. It is negative in every season
+(interval below zero in six of seven), with no trend.}
+\label{fig:fitgain}
+\end{figure}

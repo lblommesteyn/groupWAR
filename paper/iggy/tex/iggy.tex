@@ -56,7 +56,7 @@
 }
 
 \title{\textbf{IGGY: Incremental Gain Given Your roster}\\[4pt]
-\large Forecasting NBA rotations under roster change, and why ``next man up'' is hard to predict}
+\large Who plays and what they are worth together: NBA rotations under roster change, and how additive a lineup is}
 \author{Luke Blommesteyn \and Jaden Majumdar \jaden{affiliations, order}}
 \date{First draft, 30 November 2026}
 
@@ -75,8 +75,15 @@ model is calibrated and beats the minutes model's implied pick, but is right abo
 like-for-like backup is barely better than chance. In a placebo with nobody out, one player still beats his usual
 minutes by 7.5 minutes and takes 45\% of the upward deviation; an absence adds only 2.2 minutes (95\% CI 2.0--2.4).
 The ``next man up'' pattern is mostly ordinary night-to-night variation, stable across seven seasons. Point forecasts
-should therefore spread freed minutes and report the main beneficiary as a separate calibrated probability. Results
-after the baseline use re-used test seasons and are exploratory.
+should therefore spread freed minutes and report the main beneficiary as a separate calibrated probability. The
+second component asks how additive a lineup is. On points per possession, interaction terms add nothing out of sample,
+the usual null for lineup synergy. Split into six mechanisms (rim attempts, threes, free-throw trips, turnovers,
+offensive rebounds, eFG\%), explicit skill-pair terms improve every one out of sample, and the coefficients agree
+across seasons. The main terms are overlap between players with the same skill, such as two offensive rebounders,
+and spacing complementarity. Fit mostly changes which shots a lineup gets, not how many points it scores, but added to a
+plain ridge it lowers game-margin squared error by 0.7\% (95\% CI 0.2--1.2). Coaches already use it: fit predicts which
+units play and who replaces an absent starter better than similarity to the absent player does. Results after the
+minutes baseline are exploratory.
 \end{abstract}
 
 % =====================================================================================================================
@@ -105,6 +112,13 @@ that can put most of the freed minutes on one player. We then trained a model wh
 beneficiary. None closes the gap. A placebo resolves it, because the same concentration exists in games where nobody
 is out.
 
+The second component (\cref{sec:fit}) asks what a player is worth given the players around him. Plus-minus ratings
+assume a lineup is the sum of its players. Tested on points, that assumption looks right, as lineup studies usually
+find. We show that this is a measurement problem. Points mix six mechanisms, each with its own sampling noise, and
+when they are modelled separately explicit skill-pair terms find interactions in all six. Most are overlap between
+players with the same skill, and the clearest complementarity is spacing. Coaches act on fit when they choose units
+and replacements, which also explains why the like-for-like backup predicts minutes so poorly.
+
 Our contributions are as follows.
 \begin{itemize}\setlength\itemsep{1pt}
   \item We build a benchmark for rotation forecasting under roster change, with separate strata for one absence,
@@ -118,9 +132,15 @@ Our contributions are as follows.
         game-to-game variation, stable across seven seasons (\cref{sec:placebo}).
   \item We recommend spread point forecasts for ratings models, plus a calibrated probability of being the main
         beneficiary (\cref{sec:calib}).
+  \item We test how additive lineups are, mechanism by mechanism against exact noise ceilings, and show that
+        explicit skill-pair interactions improve all six mechanisms out of sample while finding nothing on points
+        alone (\cref{sec:fit-lineup,sec:fit-mech}). We describe which skills overlap and which complement, check the
+        terms against game context, transition, tracking and seasons (\cref{sec:fit-terms,sec:fit-robust}), and show
+        that coaches already select units and replacements by fit (\cref{sec:fit-coaches}).
 \end{itemize}
-Every analysis after the baseline had its questions, arms and decision rules committed to the repository before its
-results were computed (\cref{tab:timeline}). Exceptions are labelled.
+Every analysis of minutes after the baseline had its questions, arms and decision rules committed to the repository
+before its results were computed (\cref{tab:timeline}). Exceptions are labelled. The fit analyses of Part II were not
+pre-registered.
 
 \input{figs/overview}
 
@@ -391,6 +411,8 @@ When a bench player is out (2{,}157), the figures are 50\% and 43\%.
 T meets the pre-registered criterion of ECE at most 0.02 with no bin of at least 100 rows off by more than 5 points
 (\cref{fig:calib}). Its probabilities can be reported as they are.
 
+\input{fit}
+
 % =====================================================================================================================
 \section{Discussion}
 
@@ -423,9 +445,27 @@ play given who else is available. For players who do play, hand-built substituti
 at season openers, where pair information about a new roster helps most. \tocheck{whether this changes for Z2; only
 v1's Z was decomposed.}
 
+\subsection{Fit changes how points are scored more than how many}
+Lineup studies, our own included, find that interaction terms add nothing to points. Part II says this is because
+points are a noisy sum, not because basketball is additive. Each mechanism is a rate with its own luck, and an
+interaction worth a point of rim share or offensive rebound rate is lost in the variance of points per possession.
+Most of what we find is overlap: two players with the same strength add up to less than double, because there is only
+one set of misses to rebound and one paint to attack. Below the sum is not the same as bad. A pair of rebounders still
+rebounds more than either alone, and when two rim players crowd the paint the shots move outside rather than
+disappear. Complementarity is rarer and mostly spacing. Fit is larger in transition, where the defence is not set, and
+coaches already act on it, so part of its value is already in the minutes a ratings model is weighted by.
+
+\subsection{The two halves of IGGY are linked}
+Part I found that the like-for-like backup barely predicts who gains when a player is out. Part II gives a reason. A
+coach replacing a starter mostly picks whoever fits with the other four, with weight comparable to the candidate's
+prior minutes and more than twice the weight on similarity to the absent player (\cref{sec:fit-coaches}). Fit with the
+remaining roster is therefore a natural feature for the minutes models of Part I, which we have not yet tested.
+
 \subsection{Implications for player-impact models}
 In v0, better minutes improved team log loss conditional on absences (0.57718 $\to$ 0.57086 with point-in-time DUNCAN
-ratings, 2025--26, 822 games). v1 and v2 have not yet been pushed through the team forecast. \jaden{link to DUNCAN and
+ratings, 2025--26, 822 games). v1 and v2 have not yet been pushed through the team forecast. For ratings, the fit term of Part II is a small
+correction to a plain ridge (0.7\% of game-margin squared error with realised lineups). DUNCAN stays additive as the
+frozen baseline in its live test, and the fit correction is a candidate to test on top of it with forecast lineups. \jaden{link to DUNCAN and
 GroupWAR.}
 
 \section{Limitations}\label{sec:limits}
@@ -442,20 +482,31 @@ GroupWAR.}
   \item The archetype test had no season openers in the tracking-era training window, so its null is weak.
   \item The top-gainer label is noisy, since the top gainer can be incidental. Top-1 accuracy has a ceiling well below
         100\%, which is part of the finding but also limits what the pick model can show.
+  \item Part II was not pre-registered, and its follow-ups were designed after the first results. Its points test
+        uses realised lineups and a plain ridge base rather than DUNCAN, and its eFG\% terms did not survive a change
+        of base penalty. Lineup choice is not random. Context controls leave the terms unchanged, but unmeasured
+        selection could remain.
+  \item Part II's interactions are pairwise in ten box-score skills. Tracking-based roles (BORIS) could be a better
+        basis, but the only clean test window, 2026--27 to date, was too small to tell.
 \end{itemize}
 
 \section{Future work}
 We plan to run the pregame availability benchmark and push v1/v2 minutes through the team forecast, to score the
 shadow test prospectively, and to re-test archetypes with openers in training. We also plan to model the minutes
 distribution directly, with quantiles or a mixture over who gets the big night, so that scenario simulations draw
-realistically concentrated rotations instead of spread means. \jaden{hockey comparison as a separate paper.}
+realistically concentrated rotations instead of spread means. For Part II, the next steps are the fit correction on
+top of DUNCAN with pregame lineups, fit with the remaining roster as a minutes feature, and a pre-registered
+replication on 2026--27 games after the reserved holdout date. \jaden{hockey comparison as a separate paper.}
 
 \section{Conclusion}
 Forecasting minutes after a roster change is a problem worth modelling directly. In IGGY, features for arrivals and
 openers and a pairwise set network cut error by 11--42\% against a strong boosted baseline. The best-known feature of
 real rotations, one player absorbing most of a missing teammate's minutes, is mostly the ordinary shape of
 game-to-game variation rather than a predictable coaching decision. Minutes forecasts should spread, and who benefits
-most is a calibrated probability, not a point forecast.
+most is a calibrated probability, not a point forecast. On the value side, lineups look additive in points and are
+not additive in how points are produced. Skill-pair interactions improve every scoring mechanism out of sample,
+mostly through overlap between players with the same strength, and coaches already choose units and replacements by
+fit.
 
 \section*{Reproducibility}
 {\sloppy Code and protocols are in the \texttt{court-model} repository: \texttt{iggy\_minutes.py}, \texttt{iggy\_v1.py},
