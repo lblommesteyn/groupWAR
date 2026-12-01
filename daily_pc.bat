@@ -5,6 +5,7 @@ rem step succeeded. Exits 1 on failure so Task Scheduler retries (3 x every 15 m
 cd /d C:\Users\LukeB\dev\court-model
 set SEASONS=2026-27:2027
 set TAG=2627
+set REFRESH_GAMES=1
 set PYTHONIOENCODING=utf-8
 set PYTHONUTF8=1
 set FAIL=0

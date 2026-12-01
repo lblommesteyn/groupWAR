@@ -177,7 +177,16 @@ def convert(recs, gid, home, away, season, playoff, season_names):
 def main():
     CACHE.mkdir(parents=True, exist_ok=True)
     gf = OUT / f'games_{TAG}.parquet'
-    G = pd.read_parquet(gf) if gf.exists() else games()
+    # REFRESH_GAMES=1 (live daily run): re-list games from the API every run. Without it the first run's list was
+    # reused forever and the live ratings froze at 2026-11-25. If the API call fails, keep the saved list.
+    if gf.exists() and os.environ.get('REFRESH_GAMES') == '1':
+        try:
+            G = games()
+        except Exception as e:
+            print('game list refresh failed, using saved list:', e, flush=True)
+            G = pd.read_parquet(gf)
+    else:
+        G = pd.read_parquet(gf) if gf.exists() else games()
     if DATE_MAX:
         G = G[G['game_date'] < DATE_MAX]
     G.to_parquet(gf)
