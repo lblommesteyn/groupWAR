@@ -1,0 +1,39 @@
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=3 by 1, horizontal sep=0.45cm, yticklabels at=edge left}, sci, y dir=reverse, height=4.8cm]
+\nextgroupplot[panel={(a) second handler}, width=0.29\linewidth, xmin=-6.5, xmax=5, xtick={-6,-3,0,3}, ymin=-0.6, ymax=5.6, ytick={0,...,5},
+  yticklabels from table={data/handler.dat}{name}, y tick label style={font=\footnotesize},
+  xlabel={shift (points)}]
+\draw[g2, line width=.4pt] (axis cs:0,-0.6) -- (axis cs:0,5.6);
+\addplot[only marks, mark=*, mark size=2pt, warm, error bars/.cd, x dir=both, x explicit, error bar style={line width=.7pt, warm}, error mark options={mark size=1.3pt, warm}]
+  table[x=mean, y=y, x error=ci] {data/handler.dat};
+\nextgroupplot[panel={(b) offense}, width=0.29\linewidth, xmin=-0.15, xmax=0.55, xtick={0,0.2,0.4}, ymin=-0.6, ymax=5.6, ytick={0,...,5},
+  xticklabel style={/pgf/number format/.cd, fixed, precision=1},
+  xlabel={replication $r$},
+  legend style={at={(0.5,-0.35)}, anchor=north, font=\scriptsize}, legend columns=2]
+\draw[g2, line width=.4pt] (axis cs:0,-0.6) -- (axis cs:0,5.6);
+\addplot[only marks, mark=square*, mark size=1.7pt, slate, error bars/.cd, x dir=both, x explicit, error bar style={line width=.7pt, slate}, error mark options={mark size=1.3pt, slate}]
+  table[x=half, y expr=\thisrow{y}-0.15, x error minus=half_lo, x error plus=half_hi] {data/shift_off.dat};
+\addplot[only marks, mark=*, mark size=2pt, hl, error bars/.cd, x dir=both, x explicit, error bar style={line width=.7pt, hl}, error mark options={mark size=1.3pt, hl}]
+  table[x=season, y expr=\thisrow{y}+0.15, x error minus=season_lo, x error plus=season_hi] {data/shift_off.dat};
+\legend{halves, seasons}
+\nextgroupplot[panel={(c) defense}, width=0.29\linewidth, xmin=-0.15, xmax=0.55, xtick={0,0.2,0.4}, ymin=-0.6, ymax=4.6, ytick={0,...,4},
+  yticklabels from table={data/shift_def.dat}{name}, y tick label style={font=\footnotesize, align=left}, ytick pos=right,
+  xticklabel style={/pgf/number format/.cd, fixed, precision=1},
+  xlabel={replication $r$}]
+\draw[g2, line width=.4pt] (axis cs:0,-0.6) -- (axis cs:0,4.6);
+\addplot[only marks, mark=square*, mark size=1.7pt, slate, error bars/.cd, x dir=both, x explicit, error bar style={line width=.7pt, slate}, error mark options={mark size=1.3pt, slate}]
+  table[x=half, y expr=\thisrow{y}-0.15, x error minus=half_lo, x error plus=half_hi] {data/shift_def.dat};
+\addplot[only marks, mark=*, mark size=2pt, hl, error bars/.cd, x dir=both, x explicit, error bar style={line width=.7pt, hl}, error mark options={mark size=1.3pt, hl}]
+  table[x=season, y expr=\thisrow{y}+0.15, x error minus=season_lo, x error plus=season_hi] {data/shift_def.dat};
+\end{groupplot}
+\end{tikzpicture}
+\caption{Context. (a) Mean change in a player's offensive shares when another ball-dominant teammate (own mix at
+least 35\% lead handler) is on the floor, 120 players, 95\% intervals across players (in-sample; possessions within a
+game are not independent, so intervals are optimistic). (b, c) Do teammate-specific shifts replicate? Correlation of a
+player's with-minus-without shift for each of his three most frequent teammates between odd and even games
+(squares; 1{,}283 offensive and 1{,}281 defensive contexts) and between 2025--26 and 2026--27 (circles; 619 and 616).
+Fisher-$z$ intervals treat contexts as independent, which they are not (one player supplies up to three).}
+\label{fig:shift}
+\end{figure}

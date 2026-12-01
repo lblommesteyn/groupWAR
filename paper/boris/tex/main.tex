@@ -1,0 +1,476 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{newtxtext,newtxmath}
+\usepackage[margin=1in]{geometry}
+\usepackage{microtype}
+\usepackage{booktabs,array,multirow}
+\usepackage{amsmath}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage[font=small,labelfont=bf,labelsep=period]{caption}
+\usepackage{subcaption}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc,fit,backgrounds,shapes.geometric,decorations.pathreplacing,shadows}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepgfplotslibrary{groupplots,fillbetween}
+\usepackage{pgfplotstable}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=hl,citecolor=hl,urlcolor=hl]{hyperref}
+\usepackage[capitalise,noabbrev]{cleveref}
+
+% ---------------------------------------------------------------- figure style (journal conventions, as in the IGGY paper)
+\definecolor{hl}{HTML}{2B6CB0}        % accent: the model of interest
+\definecolor{hllight}{HTML}{9CC3EA}
+\definecolor{slate}{HTML}{8A95A5}
+\definecolor{slatelight}{HTML}{D5DAE1}
+\definecolor{warm}{HTML}{C05621}      % reference / what happened / placebo
+\definecolor{g1}{HTML}{4A5568}
+\definecolor{g2}{HTML}{8A95A5}
+\definecolor{g3}{HTML}{C3CAD4}
+\definecolor{g4}{HTML}{EEF1F5}
+
+\newcommand{\jaden}[1]{\textcolor{warm}{\textsf{\small[JADEN: #1]}}}
+\newcommand{\tocheck}[1]{\textcolor{warm}{\textsf{\small[CHECK: #1]}}}
+
+\pgfplotsset{
+  sci/.style={
+    axis lines*=left, axis line style={line width=.5pt},
+    tick style={line width=.5pt, black}, tick align=outside, major tick length=2.5pt,
+    xtick pos=bottom, ytick pos=left,
+    tick label style={font=\footnotesize}, label style={font=\small},
+    legend style={draw=none, fill=none, font=\footnotesize, row sep=-1pt}, legend cell align=left,
+    every axis plot/.append style={line width=.7pt},
+    scaled ticks=false, clip=false,
+  },
+  panel/.style={after end axis/.append code={
+    \node[anchor=south west, font=\small\bfseries, inner sep=0pt] at (rel axis cs:-0.12,1.05) {#1};}},
+  barlegend/.style={area legend, legend image code/.code={\draw[##1, line width=.4pt] (0cm,-0.08cm) rectangle (0.28cm,0.1cm);}},
+}
+
+\tikzset{
+  blk/.style={draw, line width=.5pt, inner sep=4pt, align=center, font=\small, minimum height=7mm},
+  arr/.style={-{Latex[length=5pt,width=3.5pt]}, line width=.5pt},
+  lbl/.style={font=\footnotesize, align=center},
+}
+
+\title{\textbf{BORIS: Blended Occupation of Roles, In Sequence}\\[4pt]
+\large Possession-level role mixes for NBA players from tracking data: reliable to describe, hard to use}
+\author{Luke Blommesteyn \and Jaden Majumdar \jaden{order, affiliations}}
+\date{First draft --- 30 November 2026}
+
+\begin{document}
+\maketitle
+\begin{center}\jaden{author order, and whether you want to co-author this one at all, given the plan to move the
+tracking work to your 2015 SportVU conversion (\cref{sec:future})}\end{center}
+
+\begin{abstract}
+\noindent Positions describe NBA players badly, and data-driven roles are usually clusters of player-season
+statistics, so they describe a player's average. BORIS (Blended Occupation of Roles, In Sequence) describes a player instead as a mix over archetypes
+assigned possession by possession. From 5\,Hz player tracking of 900 games over two seasons (2025--26 and 2026--27
+to date) we cut 167{,}649 half-court possessions, describe each player on each possession by a few positional features,
+and fit Gaussian mixtures with six offensive and five defensive archetypes. The player mixes are reliable: archetype
+shares correlate 0.74--0.97 between odd and even games, and 0.64--0.93 between seasons. They are also broad (median
+largest share 35\% on offense, 32\% on defense), and the sequence adds almost nothing: a player repeats his archetype
+on the next possession 25.6\% of the time against 24.2\% expected from his mix alone. The idea that motivated soft
+roles --- that a player's mix moves with his teammates --- mostly fails to replicate. When another ball-dominant
+teammate is on the floor, a player's lead-handler share falls by 4.5 points, but teammate-specific shifts correlate
+only 0.13--0.47 across halves of a season and $-0.04$ to $0.29$ across seasons on offense, and 0.00--0.10 across
+seasons on defense. As inputs, BORIS mixes did not improve a plus-minus rating prior or a minutes model. The one use
+with a positive result is as a role-crowding signal for players who change teams, combined with a defensive-scheme
+signal: on two transaction events the combined rule improves held-out stint prediction slightly (95\% CI
+$+0.6$ to $+1.9 \times 10^{-4}$ stint $R^2$), neither signal alone clears zero, and a prospective test is
+pre-registered for the 2027 trade deadline. We read BORIS as a reliable descriptive vocabulary, not yet a predictive
+feature, and report the negative results in full.
+\end{abstract}
+
+% =====================================================================================================================
+\section{Introduction}
+
+Traditional positions --- point guard to centre --- describe modern NBA players badly, and the data-driven
+alternatives cluster players on season statistics and call each cluster a role
+\citep{alagappan2012from,lutz2012cluster,kalman2020lineup}, sometimes with soft weights over clusters
+\citep{kalman2020lineup}. Either way the unit is the player-season, a coarse summary of what a player does. Draymond
+Green screens, handles, cuts and spaces in the same game; a centre who sets a screen on one possession may sit in the
+dunker spot on the next. Player tracking records this directly, so roles can be measured where they happen: on
+each possession.
+
+BORIS (\emph{Blended Occupation of Roles, In Sequence}; formerly ``Flux'') does this. Every (player, half-court
+possession) is described by a few positional features and softly assigned to archetypes by a Gaussian mixture; a
+player is the average of his possession-level memberships (\cref{fig:pipeline}). This is a mixed-membership view of
+roles, closer to topic models \citep{blei2003latent,erosheva2004mixed} than to clustering players; the model family
+(a Gaussian mixture) is the same as in earlier player clustering \citep{lutz2012cluster,kalman2020lineup}, applied
+to a different unit. It promises three
+things a player-season cluster cannot give: a measure of \emph{how much} of each role a player occupies, a way to see that mix
+\emph{change with context} (``he becomes more of a spacer next to a second ball-handler''), and a vocabulary in which
+a player's fit on a new roster can be expressed.
+
+We built BORIS as part of a larger player-evaluation stack: a plus-minus rating (DUNCAN), a defensive-positioning
+model (BOWEN), and a roster-fit framework (IGGY) whose first component forecasts minutes. This paper is about the
+roles alone, and about what they turned out to be good for. The answer is narrower than we expected. The mixes are
+reliable and look right. But the ``in sequence'' part reduces to independence, the context shifts mostly do not
+replicate, and as inputs to ratings and minutes models the mixes add nothing. One use survives, as part of a rule for
+how much to trust a traded player's rating on his new team, and it awaits a pre-registered prospective test.
+
+\paragraph{Contributions.}
+\begin{itemize}\setlength\itemsep{1pt}
+  \item \textbf{A possession-level, soft role model from tracking data} with six offensive and five defensive
+        archetypes and per-player mixes by season, month and teammate context (\cref{sec:method,sec:arch}).
+  \item \textbf{Reliability evidence}: split-half and season-to-season correlations of every archetype share, and a
+        direct test of whether roles persist from one possession to the next (\cref{sec:rel,sec:seq}).
+  \item \textbf{A replication test of context effects}: teammate-specific shifts, pair effects and role-combination
+        effects, most of which do not replicate (\cref{sec:ctx}).
+  \item \textbf{An accounting of downstream uses}, including five tests with no gain and one that passed on two events
+        (\cref{sec:down,sec:movers}).
+\end{itemize}
+Most BORIS analyses are descriptive and were run without a written protocol; the downstream tests and their order
+are listed in \cref{tab:timeline}, with the cases where a rule was written down marked.
+
+\input{figs/pipeline}
+
+\input{related}
+
+% =====================================================================================================================
+\section{Data}\label{sec:data}
+
+\paragraph{Tracking.} Two seasons of optical tracking at 5\,Hz in one common format (player and ball positions in
+feet, origin at centre court, the ten players on court in every frame): 2025--26 from 19 January 2026 to
+13 June 2026 (654 games yield possessions) and 2026--27 from 20 October to 22 November 2026 (246 games).
+\tocheck{whether the 2025--26 range includes playoff games, and whether to drop them} The two seasons come from
+different public feeds. The 2025--26 feed sends positions in fragments, so a player missing from a frame keeps his
+last position for up to one second; in the 2026--27 feed all ten players are observed in far more frames.
+\tocheck{source attribution and terms of use for both feeds before submission} Player identifiers are NBA person
+ids, so tracking joins to box scores and play-by-play.
+
+\paragraph{Possessions.} Frames are thinned to 2.5\,Hz. The ball holder is the on-court player nearest the ball if
+he is within 4\,ft and the ball is below 8\,ft. A possession is a run of frames in which every holder is on one team,
+bridging holder-less gaps of up to 3\,s and ending at a lineup change; it is cropped to its half-court part (from the
+ball crossing into the half where the possession ends) and kept if that part lasts at least 4\,s. This yields
+167{,}649 half-court possessions: 117{,}040 in 2025--26 and 50{,}609 in 2026--27 (median half-court duration 8.0\,s
+and 6.8\,s).
+
+\paragraph{Features.} For each of the five attackers on a possession: share of frames on the ball, number of
+touches (clipped at 3), mean distance to the ball and to the attacked rim, share of frames in the paint, in the
+corners and above the break, share of frames within 6\,ft of the ball handler while off the ball (screens and
+handoffs), and mean speed. For each defender: mean distance to his own rim, paint share, share of frames as the
+handler's nearest defender, mean distance to the nearest attacker, share of frames closer to the rim than that
+attacker (``between man and basket''), and mean speed. Distances are log-transformed and all features standardised.
+
+% =====================================================================================================================
+\section{Method}\label{sec:method}
+
+\paragraph{Archetypes.} For each side of the ball, a Gaussian mixture with diagonal covariances \citep{mclachlan2000finite}
+is fitted to a random sample of 200{,}000 player-possessions (four initialisations; scikit-learn
+\citep{pedregosa2011scikit}), with $K=6$ components on offense and $K=5$ on defense. Every player-possession $p$ of
+player $i$ then receives soft memberships $r_{ip} \in \Delta^{K-1}$ (the posterior component probabilities). The values
+of $K$ were set by hand for interpretability, not selected by a criterion. \tocheck{whether any BIC or held-out
+likelihood comparison of $K$ was run; none is saved}
+
+\paragraph{Player mixes.} A player's mix is his mean membership over his half-court possessions on that side,
+$\bar r_i = |P_i|^{-1} \sum_{p \in P_i} r_{ip}$, reported for players with at least 400 possessions (445 on offense,
+448 on defense; median about 1{,}680). The same average is computed by season (at least 150 possessions) and by
+calendar month (at least 60). We also report the normalised entropy of the mix, $-\sum_k \bar r_{ik}\log \bar r_{ik}/\log K$.
+
+\paragraph{Context.} For each player and each of his three most frequent teammates, the mix on possessions with that
+teammate on the floor minus the mix without him (each side at least 120 possessions); and, on offense, the same for
+possessions with \emph{any} other ball-dominant teammate on the floor, defined as a player whose own mix is at least
+35\% lead handler.
+
+\paragraph{Sequence.} For each player, the share of consecutive possessions in the same game on which his most likely
+archetype is the same, against the rate implied by independent draws from his own hard-assignment shares
+($\sum_k h_{ik}^2$). If roles carried over from one possession to the next, the first would exceed the second.
+
+\paragraph{Validation.} Reliability of mixes: correlation of each archetype share between odd- and even-numbered games
+(by game id), and between seasons. Replication of context: for every (player, teammate) context with at least 60
+possessions in each of the four cells (with/without $\times$ two halves), the correlation of the with-minus-without
+shift between odd and even games, and between 2025--26 and 2026--27 (\texttt{boris\_validate.py}). The mixture is
+refitted identically for validation (same seed and sample).
+
+% =====================================================================================================================
+\section{Results}
+
+\subsection{The archetypes}\label{sec:arch}
+
+\Cref{tab:arch} lists the archetypes with their mean feature profiles. The names are ours. Offense separates mainly
+by touches and distance to the rim: two off-ball archetypes without touches (interior off-ball, spacer), two
+perimeter archetypes with about one touch (one-touch swing) or two (second-side creator), and two ball-dominant
+archetypes (interior hub near the rim and handler, lead handler above the break). Defense separates by depth and by
+whether the defender is guarding the ball.
+
+\begin{table}[t]
+\centering\small
+\caption{BORIS archetypes: share of all player-possessions and membership-weighted mean features
+(\texttt{mix.json}). Distances in feet, speed in ft/s; ``on ball'', ``paint'', ``corner'', ``above break'', ``near
+handler'', ``on handler'' and ``between'' are shares of frames.}\label{tab:arch}
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+Offense & Share & On ball & Touches & To rim & Paint & Corner & Above break & Speed \\
+\midrule
+One-touch swing      & 18.9\% & 0.29 & 1.0 & 22.7 & 0.20 & 0.21 & 0.30 & 6.7 \\
+Second-side creator  & 4.9\%  & 0.30 & 1.9 & 24.1 & 0.10 & 0.29 & 0.39 & 6.3 \\
+Interior off-ball    & 21.5\% & 0.00 & 0.0 & 19.5 & 0.33 & 0.11 & 0.20 & 5.9 \\
+Spacer               & 29.2\% & 0.00 & 0.0 & 29.7 & 0.00 & 0.36 & 0.37 & 4.5 \\
+Interior hub         & 11.3\% & 0.34 & 1.4 & 17.2 & 0.48 & 0.00 & 0.28 & 5.0 \\
+Lead handler         & 14.2\% & 0.46 & 1.3 & 30.7 & 0.04 & 0.00 & 0.84 & 6.0 \\
+\midrule
+Defense & Share & To rim & Paint & On handler & To man & Between & & Speed \\
+\midrule
+Low man / interior help   & 26.4\% & 14.5 & 0.48 & 0.00 & 8.5  & 0.76 & & 4.2 \\
+Ball pressure (chasing)   & 10.9\% & 29.3 & 0.14 & 0.38 & 8.6  & 0.42 & & 6.7 \\
+Rim protector             & 16.0\% & 12.1 & 0.68 & 0.24 & 6.8  & 0.71 & & 4.5 \\
+Perimeter stay-home       & 17.8\% & 29.3 & 0.00 & 0.00 & 10.4 & 0.63 & & 3.9 \\
+Point-of-attack contain   & 28.8\% & 20.2 & 0.18 & 0.32 & 7.1  & 0.83 & & 5.0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\input{figs/examples}
+
+\subsection{Player mixes are broad and reliable}\label{sec:rel}
+
+The orderings match basketball intuition (\cref{fig:examples}): Gobert and Allen are about half interior off-ball,
+Jokić is the most interior-hub player in the set (37\%), Robinson the most spacer (39\%), and Brunson the most lead
+handler (36\%). The mixes are broad, though. The median player's largest offensive share is 35\% (10th--90th
+percentile 27--45\%), and the median normalised entropy is 0.89 on offense and 0.95 on defense, where a uniform mix
+would be 1. Even the league's highest-usage guards are in the lead-handler archetype on only about a third of their
+half-court possessions, and the one-touch-swing share lies between 15\% and 23\% for 80\% of players. Defensive mixes are closer still
+to uniform (median largest share 32\% against 20\% for a uniform five-way mix).
+
+Broad does not mean noisy (\cref{fig:rel}). Every archetype share correlates at least 0.74 between a player's odd and
+even games on offense, and 0.81 on defense, with the interior, spacer and lead-handler shares above 0.95. Between
+seasons the correlations are 0.64--0.93 on offense and 0.74--0.93 on defense (311 players). The least reliable
+shares are the ones with least spread between players: one-touch swing and second-side creator on offense
+(standard deviation across players 2--3 points, against 7--11 for the others) and ball pressure on defense. The between-season figure is not fully out of sample, because the mixture was fitted on
+both seasons together.
+
+\input{figs/rel}
+
+\subsection{``In sequence'': roles barely persist between possessions}\label{sec:seq}
+
+If a player's possession-level role carried information beyond his mix --- a stretch of possessions as a screener,
+then a stretch spacing --- his archetype on consecutive possessions would agree more often than his mix implies. It
+barely does (\cref{fig:stick}). On offense, a player's most likely archetype repeats on 25.6\% of consecutive
+possessions against 24.2\% expected from his own mix; on defense, 26.2\% against 24.5\%. The excess is positive for
+most players but small (offense: median 1.4 points, 10th--90th percentile $-0.1$ to $3.1$). Given the mix,
+possession-level roles are close to independent draws. This is an in-sample summary with hard assignments; it does
+not rule out sequence structure in the soft memberships or at the level of plays, but it means the name's ``in
+sequence'' currently describes the unit of measurement, not a finding. \jaden{keep the name, or rename the last
+word?}
+
+\input{figs/stick}
+
+\subsection{Context: teammate shifts mostly do not replicate}\label{sec:ctx}
+
+\paragraph{One shift that looks real.} When another ball-dominant teammate is on the floor, a player's offensive mix
+moves in the expected direction (\cref{fig:shift}a; 120 players): lead handler $-4.5$ points (95\% interval across
+players $\pm 1.1$), interior hub $-1.2$, spacer $+3.5$ and interior off-ball $+2.9$. Two ball-handlers share the
+ball, and the one without it spaces or cuts. This is an in-sample average with intervals that ignore the dependence
+of possessions within a game.
+
+\paragraph{Teammate-specific shifts.} The more specific claim --- ``player A becomes more of a spacer next to
+teammate B'' --- is what a soft-role model would be most useful for, and it is what fails. Within a season, shifts
+for a given teammate correlate 0.13--0.47 between odd and even games on offense and 0.14--0.19 on defense
+(\cref{fig:shift}b,c). Across seasons, the offensive correlations fall to $-0.04$ to $0.29$; lead handler (0.29) and
+spacer (0.17) carry over best, with interior off-ball and interior hub at 0.13. Defensive shifts are essentially zero
+across seasons (0.00--0.10). The naive intervals in \cref{fig:shift} treat the 619 cross-season contexts as
+independent; they are not, because each player contributes up to three, and eleven archetype shares were tested. A
+fair reading is that the size of the lead-handler and spacer shifts partly persists, the interior shifts may, and
+defensive shifts do not. \tocheck{cluster-robust (by player) intervals for the replication correlations; not
+computed}
+
+\input{figs/shift}
+
+\paragraph{Pair effects and the role-combination grid.} Two further context ideas were tried on the player page that
+displays BORIS and removed. Teammate-pair effects on scoring margin --- a ridge regression of the rating model's stint
+residuals on pair indicators, fitted separately in each season --- did not replicate: the cross-season correlation
+was first reported as $-0.06$; a rerun a day later, with more 2026--27 data, gave $0.007$ over 282 pairs with at least
+300 shared possessions in both seasons ($-0.15$ over 19 pairs with 800 or more). The 95\% interval at $n=282$ is about
+$\pm 0.12$, so small real effects are not excluded, but per-pair effects are not usable. A grid of role-combination
+effects (which pairs of roles beat their parts) used a separate, player-level clustering of season style features
+rather than BORIS; fitted on 2025--26 and scored on 2026--27, it changed held-out stint $R^2$ by $-0.0007$ (15{,}757
+test rows). Both were removed.
+
+\subsection{Downstream uses}\label{sec:down}
+
+\Cref{tab:down} lists every place BORIS has been used as an input. Five tests found no gain; the mover pull is treated in \cref{sec:movers}.
+
+\paragraph{Rating prior.} In a development harness for tracking-based inputs to the DUNCAN rating (six 21-day test
+blocks, 663 games, every fit point in time), two arms used BORIS mixes: a role-aware box-score prior (box statistics
+interacted with the player's mix) and a similarity prior for thin-sample players (a ridge from mix to rating
+residual). Neither met the pre-stated candidate rule; the similarity prior was worse on both stint $R^2$ and game log
+loss. An involvement weighting from BORIS possession features (on-ball share) also failed.
+
+\paragraph{Minutes model.} In IGGY's minutes model, six offensive and five defensive shares plus mix-similarity pair
+features did not help arrivals or season openers (arrivals and openers: $+0.015$ minutes MAE, 95\% CI $-0.014$ to
+$+0.044$; against shuffled mixes $+0.010$). The test is weak: the tracking-era training window had no season openers,
+and the 1{,}522 arrival rows give a wide interval ($+0.060$, CI $-0.054$ to $+0.180$).
+
+\paragraph{Uses that are not BORIS.} IGGY's skill-synergy terms, which improve held-out stint error slightly
+(0.015\%, CI 0.009--0.021\%), are built from eight \emph{box-score} skills (usage, three-point attempts, rim attempts,
+assists, offensive and defensive rebounds, blocks, steals), not from BORIS. IGGY's rotation model, which is meant to
+describe coaches' staggering and composition rules in terms of BORIS roles, is specified but not built. Neither is
+evidence for BORIS. \jaden{the rotation model is where BORIS was supposed to matter most; worth deciding whether it
+gets built on box-score roles instead}
+
+\paragraph{Trade composition.} Descriptively, real moves change the role composition of a team's on-court time:
+across 72 receiving teams (44 in-season, 28 offseason), the total-variation distance between the possession-weighted
+offensive mix in the 10 games before and after an arrival is 0.028, against 0.021 between two consecutive 10-game
+windows before it (difference CI $+0.004$ to $+0.011$). Because the mixes are measured before the move, this is a
+statement about who plays, not about players changing roles; letting arrivals take exactly the departed players'
+seconds predicts the post-move composition better than no change (TV 0.020; CI of the difference $-0.011$ to
+$-0.005$).
+
+\begin{table}[t]
+\centering\small
+\caption{Every downstream use of BORIS. Stint $R^2$ and log loss are given realised lineups. CIs are 95\% from
+resampling games (team-games for IGGY).}\label{tab:down}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.3cm}>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{5.6cm}>{\raggedright\arraybackslash}p{2.2cm}@{}}
+\toprule
+Use & Test & Result & Verdict \\
+\midrule
+Role-aware box prior (C) & 6 dev blocks, 663 games & stint $R^2$ .005923 vs .006022 (diff.\ CI $-.000289$, $+.000078$); log loss .55426 vs .55269 & no gain \\
+Similarity prior (D) & same & .005864 (CI $-.000289$, $-.000030$); log loss worse (CI $+.00115$, $+.00505$) & worse \\
+Involvement weights ($B_{\text{off}}$, $g{=}0.3$) & same & .005986 (CI $-.000152$, $+.000076$) & no gain \\
+IGGY minutes, arrivals + openers & 2026--27, 6{,}233 rows & $+0.015$ min MAE (CI $-0.014$, $+0.044$) & no gain (weak) \\
+Mover pull (H) & same 6 dev blocks, all stints & .006048 (CI $-.000006$, $+.000058$) & not a candidate \\
+Mover pull, two events & movers' stints & see \cref{tab:movers} & positive, combined only \\
+IGGY skill synergy & --- & uses box-score skills & not BORIS \\
+IGGY rotation model & --- & specified, not built & untested \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Role crowding for players who change teams}\label{sec:movers}
+
+The one positive result is for movers. DUNCAN-2 pulls every player who changes teams halfway back to his box-score
+prior, $\theta \leftarrow m + k(\theta - m)$ with $k=0.5$, because plus-minus ratings travel imperfectly. A
+\emph{role-crowding change} asks how much more or less of a mover's roles his new team already covers:
+\begin{equation}
+  \Delta_i = \big|\, \bar r_i \cdot \mathrm{occ}(T_{\text{new}}) - \bar r_i \cdot \mathrm{occ}(T_{\text{old}}) \,\big|,
+\end{equation}
+where $\bar r_i$ is his offensive mix from months before the cutoff and $\mathrm{occ}(T)$ the possession-weighted mean
+mix of $T$'s other players. Within each event, $\Delta_i$ is $z$-scored across movers and sets the offensive pull,
+$k^{\text{off}}_i = \mathrm{clip}(0.5 - b_{\text{off}}\, z_i, 0.05, 0.95)$; BOWEN's change in team scheme depth sets
+$k^{\text{def}}_i$ the same way. The average pull stays 0.5; only its allocation changes. The pre-declared arm is
+$b_{\text{off}}=b_{\text{def}}=0.15$; negative $b$ is the placebo direction.
+
+On the 2026 trade deadline and 2026 offseason (151 movers in the original run), the combined arm improved stint
+$R^2$ on stints with a mover from 0.003343 to 0.003430 (CI of the gain $+0.25$ to $+1.46 \times 10^{-4}$), stronger
+arms did better, and the placebo did worse (\cref{fig:movers}). Taken alone, though, the BORIS component does not
+clear zero: $(0.15, 0)$ gains $+0.47 \times 10^{-4}$ (CI $-0.04$ to $+0.95$) and $(0.30, 0)$ $+0.86$ (CI $-0.01$ to
+$+1.66$). The BOWEN component alone does not either. What supports BORIS here is the monotone pattern across the
+grid, including a significantly worse reversed arm ($-0.58$, CI $-1.05$ to $-0.08$), not a significant gain of its own.
+Only 25 of 58 deadline movers had a pre-cutoff mix, because tracking starts in January.
+
+An audit found two problems with the original run: movers were selected using their later playing time, and the
+BORIS mixture (and BOWEN's network) had been fitted on data that included post-cutoff games. The corrected rerun
+selects movers from transactions at the cutoff and refits the mixture on pre-cutoff possessions only
+(\cref{tab:movers}). The combined arm survives, slightly stronger: $+1.26 \times 10^{-4}$ (CI $+0.62$ to $+1.88$),
+placebo worse. Most of the gain comes from the offseason event. The corrected run did not report the BORIS-only arm.
+DARKO \citep{medvedovsky2026darko} remains ahead on these stints. Because the rule was written into the script and the
+holdout protocol only after the retrospective numbers existed (\cref{tab:timeline}), the retrospective result is
+exploratory; the prospective test, with the rule frozen, is the 2027 trade deadline.
+
+\input{figs/movers}
+
+\begin{table}[t]
+\centering\small
+\caption{Mover pull, original and corrected runs. Stint $R^2$ on post-cutoff stints with a mover (given realised
+lineups); gains with 95\% CIs from resampling games.}\label{tab:movers}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+ & Original & Corrected \\
+\midrule
+Movers (deadline / offseason) & 58 / 93 & 61 / 107 \\
+\quad with a pre-cutoff BORIS mix & 25 / 86 & 35 / 104 \\
+Flat pull 0.5 (DUNCAN-2) & 0.003343 & 0.003306 \\
+Combined rule $(0.15, 0.15)$ & 0.003430 & 0.003432 \\
+\quad gain ($\times 10^{-4}$, CI) & $+0.87$ ($+0.25$, $+1.46$) & $+1.26$ ($+0.62$, $+1.88$) \\
+Placebo $(-0.15, -0.15)$ & 0.003240 & 0.003166 \\
+\quad gain ($\times 10^{-4}$, CI) & $-1.03$ ($-1.62$, $-0.43$) & $-1.40$ ($-2.05$, $-0.76$) \\
+BORIS only $(0.15, 0)$ & 0.003390 & not run \\
+\quad gain ($\times 10^{-4}$, CI) & $+0.47$ ($-0.04$, $+0.95$) & \\
+DARKO & 0.004267 & 0.004311 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\input{figs/timeline}
+
+% =====================================================================================================================
+\section{Discussion}
+
+\paragraph{A good vocabulary.} BORIS does what a role description should: shares are stable within and across
+seasons, the orderings are recognisable, and the soft mix says something a label cannot --- that a ``lead handler''
+spends two thirds of his half-court possessions doing something else, and that most players spend a fifth of theirs
+as a one-touch swing. Defensive archetypes separate players less than offensive ones. \jaden{does the broadness
+match your SportVU-era intuition, or is it a symptom of the possession-level features being coarse?}
+
+\paragraph{Not (yet) a sequence model.} Given a player's mix, his possession-level archetype is close to an
+independent draw. Two readings are possible: possession-level roles really are assigned afresh each trip, or our
+features (averages over a whole possession) are too coarse to see persistence that exists at the level of actions
+within possessions. The second is testable with finer units --- actions, screens, or a hidden-state model over
+possessions --- and we have not tested it.
+
+\paragraph{Context is the weak link.} The appeal of soft roles was that a player's mix would move with his teammates,
+and that this would let a model say how a player fits a new roster. The average response to a second ball-handler is
+real and intuitive, but teammate-specific shifts mostly do not reproduce from one season to the next, and on defense
+not at all. The same pattern recurs across the project at every grain: per-pair effects on scoring margin, role-pair
+synergy, and teammate shifts in role all fail to replicate with two seasons of data, while low-dimensional, pooled
+structure (one ball-handler response; a few dozen box-score skill interactions) survives.
+
+\paragraph{Predictive use.} As a feature for ratings and minutes, BORIS added nothing; this matches the broader
+finding in this project that tracking data gave no rating-input edge at about 900 games. The movers result is the
+exception, and it is a modest one: a monotone dose--response across two events, a significant gain only together
+with the defensive signal, and a prospective test still to come.
+
+% =====================================================================================================================
+\section{Limitations}\label{sec:limits}
+\begin{itemize}\setlength\itemsep{1pt}
+  \item \textbf{Two seasons, partial and from two feeds.} 2025--26 tracking begins in mid-January, 2026--27 covers its
+        first month, and the feeds differ in completeness. Cross-season comparisons mix true change with feed
+        differences.
+  \item \textbf{Mixture fitted on both seasons.} The archetype definitions used for reliability and descriptive
+        results saw both seasons; only the corrected movers run refits on pre-cutoff data.
+  \item \textbf{$K$ chosen by hand.} No model-selection criterion was saved; results could depend on $K$ and on the
+        diagonal covariance.
+  \item \textbf{Possession averages.} Features are means over the half-court part of a possession, which blurs
+        actions within it and is the likely limit on the sequence analysis.
+  \item \textbf{Optimistic intervals.} Context intervals ignore within-game dependence, contexts sharing a player,
+        and the number of archetypes tested. No analysis in \cref{sec:arch,sec:rel,sec:seq,sec:ctx} had a protocol.
+  \item \textbf{Movers: two events.} Game-resampled intervals ignore event-level variance; the BORIS component is not
+        significant on its own; the rule was recorded after the retrospective result.
+  \item \textbf{Downstream tests were development tests.} The rating-input harness tried about twenty arms on six
+        blocks; the IGGY archetype test lacked season openers in training.
+\end{itemize}
+
+\section{Future work}\label{sec:future}
+The plan is to move the tracking and archetype work to the public 2015--16 SportVU release (25\,Hz)
+\tocheck{number of games in the release}, whose conversion to our tracking format Jaden owns; more games and a full set of teammate contexts would give enough teammate contexts and movers to
+replace the two-event and two-season tests here with real ones. \jaden{timeline for the SportVU conversion; whether
+this paper waits for it} Beyond that: refit the mixture point in time throughout; compare $K$ by held-out likelihood;
+test sequence structure at the action level (screens, cuts, handoffs) or with a hidden Markov model; score the
+pre-registered mover rule at the 2027 trade deadline; and, if IGGY's rotation model is built, test BORIS roles against
+box-score roles there.
+
+\section{Conclusion}
+Measuring roles possession by possession, and describing a player as a mix, gives a reliable and readable picture of
+how NBA players are used. Most of what we hoped the mix would add on top of that --- persistence across possessions,
+teammate-specific adaptation, value as a predictive input --- did not hold up in two seasons of tracking data. BORIS
+is best used as a description; its one predictive role, flagging movers whose roles are crowded or freed on a new
+team, is small and awaits a prospective test.
+
+\paragraph{Reproducibility.} Code and results are in the \nolinkurl{court-model} repository: \nolinkurl{archetypes.py},
+\nolinkurl{archetype_mix.py}, \nolinkurl{boris_validate.py}, \nolinkurl{pair_validate.py}, \nolinkurl{trade_skill.py},
+\nolinkurl{ms_movers_trk.py}, \nolinkurl{chrono_reps.py}, \nolinkurl{corrected_movers_trk.py}, \nolinkurl{trk_bench.py},
+\nolinkurl{iggy_v2.py}; results \nolinkurl{results/archetypes/mix.json}, \nolinkurl{results/archetypes/validate.json}, \nolinkurl{results/corrected/movers_trk.json},
+\nolinkurl{results/iggy_v2/eval.json}, \nolinkurl{results/trade_skill/trade_skill.json}; the evidence audit
+\nolinkurl{AUDIT.md}. Figure data are produced by \nolinkurl{paper/boris/scripts/make_data.py}. \jaden{data availability
+statement; the tracking feeds cannot be redistributed as-is \tocheck{confirm}}
+
+\bibliographystyle{plainnat}
+\bibliography{refs}
+
+\end{document}

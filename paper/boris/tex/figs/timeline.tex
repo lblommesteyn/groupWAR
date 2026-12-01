@@ -1,0 +1,21 @@
+\begin{table}[t]
+\centering\small
+\caption{Registration and reporting order (repository commit times and result-file times, 2026, US Eastern). Most
+BORIS analyses are descriptive and had no protocol; where a rule was written into a script header, the script was
+committed after its results file was written, so the order cannot be shown from the repository.}\label{tab:timeline}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{4.3cm}>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{4.2cm}@{}}
+\toprule
+Analysis & Rule recorded & Results & Decisive comparison \\
+\midrule
+Archetypes and mixes & none (descriptive) & 26 Nov 18:30 & --- \\
+Reliability, teammate shifts & none & 26 Nov 21:35 & split-half and cross-season $r$ \\
+Pair-effect replication & none & 26 Nov (printed); rerun 27 Nov & cross-season $r$ \\
+Mover pull, retrospective & script header, committed 27 Nov 01:40 & 27 Nov 01:39 & $(0.15, 0.15)$ $-$ DUNCAN-2 \\
+Mover pull, prospective & \texttt{HOLDOUT.md}, 27 Nov 01:40 & pending (2027 deadline) & same arm, no retuning \\
+Rating-input arms (C, D, $B_{\text{off}}$, H) & script header, committed 27 Nov 02:24 & 27 Nov 02:13 & candidate rule \\
+Chronological correction & audit plan, 27 Nov 02:57 & 27 Nov 12:49 & same arm, pre-cutoff models \\
+Trade composition & none (descriptive) & 30 Nov 00:11 & move vs placebo drift \\
+IGGY minutes, archetype arms & \texttt{IGGY\_V2.md}, 30 Nov 00:44 & 30 Nov 01:06 & A1 $-$ A0 and A1 $-$ A1s \\
+\bottomrule
+\end{tabular}
+\end{table}

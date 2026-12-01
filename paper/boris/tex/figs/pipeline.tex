@@ -1,0 +1,28 @@
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm, node distance=4mm]
+  \node[blk, minimum width=2.3cm] (trk) {tracking frames\\[-2pt]{\footnotesize 5\,Hz, thinned to 2.5\,Hz}};
+  \node[blk, minimum width=2.3cm, right=of trk] (poss) {half-court\\possessions\\[-2pt]{\footnotesize holder rule, $\ge$4\,s}};
+  \node[blk, minimum width=2.3cm, right=of poss] (feat) {player-possession\\features\\[-2pt]{\footnotesize 9 offense / 6 defense}};
+  \node[blk, draw=hl, fill=hl!6, minimum width=2.3cm, right=of feat] (gmm) {diagonal GMM\\[-2pt]{\footnotesize 6 offense / 5 defense}\\[-2pt]{\footnotesize soft memberships}};
+  \draw[arr] (trk) -- (poss); \draw[arr] (poss) -- (feat); \draw[arr] (feat) -- (gmm);
+  % aggregations
+  \node[blk, minimum width=3.0cm, below=9mm of gmm.south east, anchor=north east] (mix) {player mix $\bar r_i$\\[-2pt]{\footnotesize season, month}};
+  \node[blk, minimum width=3.0cm, left=of mix] (ctx) {context shifts\\[-2pt]{\footnotesize with / without a teammate}};
+  \node[blk, minimum width=3.0cm, left=of ctx] (seq) {sequence\\[-2pt]{\footnotesize same role next possession?}};
+  \draw[arr] (gmm.south) |- ++(0,-0.35) -| (mix.north);
+  \draw[arr] (gmm.south) |- ++(0,-0.35) -| (ctx.north);
+  \draw[arr] (gmm.south) |- ++(0,-0.35) -| (seq.north);
+  % uses
+  \node[lbl, below=6mm of mix, text width=3.0cm, draw=hl, line width=.5pt, inner sep=3pt] (u1) {mover pull: role crowding\\{\scriptsize (with BOWEN; \cref{sec:movers})}};
+  \node[lbl, below=6mm of ctx, text width=3.0cm, draw=g2, dashed, line width=.5pt, inner sep=3pt] (u2) {rating prior, minutes model\\{\scriptsize (no gain; \cref{sec:down})}};
+  \node[lbl, below=6mm of seq, text width=3.0cm, draw=g2, dashed, line width=.5pt, inner sep=3pt] (u3) {nearly independent\\given the mix {\scriptsize (\cref{sec:seq})}};
+  \draw[arr] (mix) -- (u1); \draw[arr, g2] (mix.south west) -- (u2.north east);
+  \draw[arr, g2] (ctx) -- (u2); \draw[arr, g2] (seq) -- (u3);
+\end{tikzpicture}
+\caption{The BORIS pipeline. Every (player, half-court possession) is described by a few positional features and
+softly assigned to archetypes by a Gaussian mixture; a player is the average of his soft memberships, which can be
+split by season, month or teammate context. Solid outline: the one downstream use with a positive (two-event) result;
+dashed: tested with no gain, or reduced to the player mix.}
+\label{fig:pipeline}
+\end{figure}

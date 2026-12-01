@@ -1,0 +1,20 @@
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=2 by 1, horizontal sep=1.6cm}, sci, width=0.44\linewidth, height=0.44\linewidth,
+  xmin=0.15, xmax=0.5, ymin=0.15, ymax=0.5, xtick={0.2,0.3,0.4,0.5}, ytick={0.2,0.3,0.4,0.5},
+  ticklabel style={/pgf/number format/.cd, fixed, precision=1}, xlabel={chance (from the player's own mix)}]
+\nextgroupplot[panel={(a) offense}, ylabel={same archetype next possession}]
+\addplot[g2, dashed, line width=.6pt, domain=0.15:0.5, samples=2] {x};
+\addplot[only marks, mark=*, mark size=0.9pt, hl, fill opacity=0.35, draw opacity=0.5] table[x=chance, y=obs] {data/stick_off.dat};
+\nextgroupplot[panel={(b) defense}]
+\addplot[g2, dashed, line width=.6pt, domain=0.15:0.5, samples=2] {x};
+\addplot[only marks, mark=*, mark size=0.9pt, hl, fill opacity=0.35, draw opacity=0.5] table[x=chance, y=obs] {data/stick_def.dat};
+\end{groupplot}
+\end{tikzpicture}
+\caption{``In sequence'': how often a player's most likely archetype on one half-court possession is the same on his
+next possession in the same game, against the rate expected if possessions were independent draws from his own mix
+(sum of squared hard-assignment shares). Offense: 25.6\% observed against 24.2\% expected on average (445 players);
+defense 26.2\% against 24.5\% (448). Dashed line: no persistence.}
+\label{fig:stick}
+\end{figure}

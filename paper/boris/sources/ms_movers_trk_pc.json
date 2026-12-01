@@ -1,0 +1,226 @@
+{
+ "events": {
+  "2026 deadline": {
+   "movers": 58,
+   "with_scheme": 46,
+   "with_role": 25,
+   "scheme_change_ft": {
+    "mean": 0.13346969804881356
+   },
+   "role_change": {
+    "mean": 0.007578346303506
+   }
+  },
+  "2026 offseason": {
+   "movers": 93,
+   "with_scheme": 93,
+   "with_role": 86,
+   "scheme_change_ft": {
+    "mean": 0.12166833142026666
+   },
+   "role_change": {
+    "mean": 0.005905445443667665
+   }
+  }
+ },
+ "base": "DUNCAN-2 (uniform pull 0.5)",
+ "primary": "off+0.15_def+0.15",
+ "arms": {
+  "off-0.15_def-0.15": {
+   "all": 0.004178,
+   "all_vs_duncan2_ci": [
+    -0.000115,
+    -2.8e-05
+   ],
+   "movers": 0.00324,
+   "movers_vs_duncan2_ci": [
+    -0.000162,
+    -4.3e-05
+   ]
+  },
+  "off-0.15_def+0.00": {
+   "all": 0.00421,
+   "all_vs_duncan2_ci": [
+    -7.3e-05,
+    -3e-06
+   ],
+   "movers": 0.003285,
+   "movers_vs_duncan2_ci": [
+    -0.000105,
+    -8e-06
+   ]
+  },
+  "off-0.15_def+0.15": {
+   "all": 0.00424,
+   "all_vs_duncan2_ci": [
+    -5.8e-05,
+    4.3e-05
+   ],
+   "movers": 0.003326,
+   "movers_vs_duncan2_ci": [
+    -8.4e-05,
+    5.5e-05
+   ]
+  },
+  "off-0.15_def+0.30": {
+   "all": 0.00425,
+   "all_vs_duncan2_ci": [
+    -6.7e-05,
+    7.1e-05
+   ],
+   "movers": 0.003339,
+   "movers_vs_duncan2_ci": [
+    -9.7e-05,
+    9.5e-05
+   ]
+  },
+  "off+0.00_def-0.15": {
+   "all": 0.004217,
+   "all_vs_duncan2_ci": [
+    -6.4e-05,
+    -1e-06
+   ],
+   "movers": 0.003298,
+   "movers_vs_duncan2_ci": [
+    -8.9e-05,
+    -1e-06
+   ]
+  },
+  "off+0.00_def+0.00": {
+   "all": 0.00425,
+   "movers": 0.003343
+  },
+  "off+0.00_def+0.15": {
+   "all": 0.00428,
+   "all_vs_duncan2_ci": [
+    -1e-06,
+    6.1e-05
+   ],
+   "movers": 0.003383,
+   "movers_vs_duncan2_ci": [
+    -3e-06,
+    8.4e-05
+   ]
+  },
+  "off+0.00_def+0.30": {
+   "all": 0.004289,
+   "all_vs_duncan2_ci": [
+    -1.6e-05,
+    9.4e-05
+   ],
+   "movers": 0.003396,
+   "movers_vs_duncan2_ci": [
+    -2.3e-05,
+    0.000131
+   ]
+  },
+  "off+0.15_def-0.15": {
+   "all": 0.00425,
+   "all_vs_duncan2_ci": [
+    -5.3e-05,
+    4.9e-05
+   ],
+   "movers": 0.003345,
+   "movers_vs_duncan2_ci": [
+    -7.1e-05,
+    6.9e-05
+   ]
+  },
+  "off+0.15_def+0.00": {
+   "all": 0.004283,
+   "all_vs_duncan2_ci": [
+    -4e-06,
+    6.6e-05
+   ],
+   "movers": 0.00339,
+   "movers_vs_duncan2_ci": [
+    -4e-06,
+    9.5e-05
+   ]
+  },
+  "off+0.15_def+0.15": {
+   "all": 0.004312,
+   "all_vs_duncan2_ci": [
+    1.8e-05,
+    0.000105
+   ],
+   "movers": 0.00343,
+   "movers_vs_duncan2_ci": [
+    2.5e-05,
+    0.000146
+   ]
+  },
+  "off+0.15_def+0.30": {
+   "all": 0.004321,
+   "all_vs_duncan2_ci": [
+    9e-06,
+    0.000129
+   ],
+   "movers": 0.003442,
+   "movers_vs_duncan2_ci": [
+    1.2e-05,
+    0.00018
+   ]
+  },
+  "off+0.30_def-0.15": {
+   "all": 0.004279,
+   "all_vs_duncan2_ci": [
+    -4.4e-05,
+    9.9e-05
+   ],
+   "movers": 0.003384,
+   "movers_vs_duncan2_ci": [
+    -6e-05,
+    0.000138
+   ]
+  },
+  "off+0.30_def+0.00": {
+   "all": 0.004312,
+   "all_vs_duncan2_ci": [
+    -1e-06,
+    0.00012
+   ],
+   "movers": 0.003429,
+   "movers_vs_duncan2_ci": [
+    -1e-06,
+    0.000166
+   ]
+  },
+  "off+0.30_def+0.15": {
+   "all": 0.004341,
+   "all_vs_duncan2_ci": [
+    2.7e-05,
+    0.00015
+   ],
+   "movers": 0.003468,
+   "movers_vs_duncan2_ci": [
+    3.5e-05,
+    0.000208
+   ]
+  },
+  "off+0.30_def+0.30": {
+   "all": 0.004349,
+   "all_vs_duncan2_ci": [
+    2.5e-05,
+    0.000171
+   ],
+   "movers": 0.00348,
+   "movers_vs_duncan2_ci": [
+    3.4e-05,
+    0.000238
+   ]
+  },
+  "darko": {
+   "all": 0.004778,
+   "all_vs_duncan2_ci": [
+    -0.000581,
+    0.001634
+   ],
+   "movers": 0.004267,
+   "movers_vs_duncan2_ci": [
+    -0.000284,
+    0.002191
+   ]
+  }
+ }
+}

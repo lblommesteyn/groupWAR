@@ -1,0 +1,6 @@
+y name half half_lo half_hi season season_lo season_hi
+0 {Low man} 0.144 0.054 0.053 0.034 0.079 0.079
+1 {Ball pressure} 0.187 0.053 0.052 0.006 0.079 0.079
+2 {Rim protector} 0.188 0.053 0.052 0.102 0.079 0.078
+3 {Perimeter stay-home} 0.167 0.054 0.053 0.030 0.079 0.079
+4 {Point-of-attack contain} 0.170 0.054 0.053 0.002 0.079 0.079

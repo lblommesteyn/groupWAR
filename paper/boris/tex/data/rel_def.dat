@@ -1,0 +1,6 @@
+y name sh sh_lo sh_hi cs cs_lo cs_hi
+0 {Low man} 0.863 0.026 0.022 0.744 0.054 0.046
+1 {Ball pressure} 0.811 0.034 0.029 0.759 0.051 0.043
+2 {Rim protector} 0.958 0.008 0.007 0.926 0.018 0.014
+3 {Perimeter stay-home} 0.888 0.021 0.018 0.829 0.038 0.032
+4 {Point-of-attack contain} 0.907 0.018 0.015 0.844 0.035 0.029

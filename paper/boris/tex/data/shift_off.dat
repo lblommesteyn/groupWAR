@@ -1,0 +1,7 @@
+y name half half_lo half_hi season season_lo season_hi
+0 {One-touch swing} 0.179 0.053 0.052 0.057 0.079 0.078
+1 {Second-side creator} 0.125 0.054 0.054 -0.041 0.078 0.079
+2 {Interior off-ball} 0.205 0.053 0.052 0.132 0.078 0.077
+3 {Spacer} 0.370 0.048 0.046 0.169 0.078 0.076
+4 {Interior hub} 0.209 0.053 0.052 0.131 0.078 0.077
+5 {Lead handler} 0.472 0.044 0.041 0.294 0.074 0.070

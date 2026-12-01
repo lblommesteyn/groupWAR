@@ -1,0 +1,26 @@
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[sci, y dir=reverse, width=0.6\linewidth, height=5.6cm, xmin=-2, xmax=3, xtick={-2,-1,0,1,2,3},
+  ymin=-0.6, ymax=7.6, ytick={0,...,7}, yticklabels from table={data/movers.dat}{name}, y tick label style={font=\footnotesize},
+  xlabel={mover stint $R^2$ gain over DUNCAN-2 ($\times 10^{-4}$)}]
+\draw[g2, line width=.4pt] (axis cs:0,-0.6) -- (axis cs:0,7.6);
+\addplot[only marks, mark=*, mark size=2pt, hl, error bars/.cd, x dir=both, x explicit, error bar style={line width=.7pt, hl}, error mark options={mark size=1.3pt, hl}]
+  table[x=gain, y=y, x error minus=lo, x error plus=hi, restrict expr to domain={\thisrow{y}}{0:1}] {data/movers.dat};
+\addplot[only marks, mark=*, mark size=2pt, hllight!80!hl, error bars/.cd, x dir=both, x explicit, error bar style={line width=.7pt, hllight!80!hl}, error mark options={mark size=1.3pt, hllight!80!hl}]
+  table[x=gain, y=y, x error minus=lo, x error plus=hi, restrict expr to domain={\thisrow{y}}{2:3}] {data/movers.dat};
+\addplot[only marks, mark=square*, mark size=1.7pt, slate, error bars/.cd, x dir=both, x explicit, error bar style={line width=.7pt, slate}, error mark options={mark size=1.3pt, slate}]
+  table[x=gain, y=y, x error minus=lo, x error plus=hi, restrict expr to domain={\thisrow{y}}{4:5}] {data/movers.dat};
+\addplot[only marks, mark=o, mark size=2pt, warm, error bars/.cd, x dir=both, x explicit, error bar style={line width=.7pt, warm}, error mark options={mark size=1.3pt, warm}]
+  table[x=gain, y=y, x error minus=lo, x error plus=hi, restrict expr to domain={\thisrow{y}}{6:7}] {data/movers.dat};
+\end{axis}
+\end{tikzpicture}
+\caption{Role crowding as a mover pull (original run, \texttt{ms\_movers\_trk.py}; 151 movers at the 2026 trade
+deadline and 2026 offseason; stints with a mover after each cutoff). Each arm reallocates DUNCAN-2's flat pull toward
+the box-score prior across movers by $b_{\text{off}}$ times the $z$-scored BORIS role-crowding change and
+$b_{\text{def}}$ times the $z$-scored BOWEN scheme change (labels give $(b_{\text{off}}, b_{\text{def}})$). Bars: 95\%
+intervals from resampling games. Only the combined arms clear zero; each component alone does not, though both move
+monotonically with $b$ and the reversed (placebo) direction is worse. The corrected rerun
+(\cref{tab:movers}) reports only the combined arm.}
+\label{fig:movers}
+\end{figure}

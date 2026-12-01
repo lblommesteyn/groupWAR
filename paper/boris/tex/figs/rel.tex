@@ -1,0 +1,28 @@
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=2 by 1, horizontal sep=3.6cm}, sci, y dir=reverse, height=4.6cm, width=0.36\linewidth,
+  xmin=0.5, xmax=1.0, xtick={0.5,0.6,0.7,0.8,0.9,1.0}, xticklabel style={/pgf/number format/.cd, fixed, precision=1},
+  xlabel={correlation of player shares}, y tick label style={font=\footnotesize}]
+\nextgroupplot[panel={(a) offense}, ymin=-0.6, ymax=5.6, ytick={0,...,5}, yticklabels from table={data/rel_off.dat}{name},
+  legend style={at={(0.5,-0.32)}, anchor=north}, legend columns=2, legend style={/tikz/every even column/.append style={column sep=6pt}}]
+\addplot[only marks, mark=*, mark size=2pt, hl, error bars/.cd, x dir=both, x explicit, error bar style={line width=.7pt, hl}, error mark options={mark size=1.3pt, hl}]
+  table[x=sh, y expr=\thisrow{y}-0.15, x error minus=sh_lo, x error plus=sh_hi] {data/rel_off.dat};
+\addplot[only marks, mark=square*, mark size=1.7pt, slate, error bars/.cd, x dir=both, x explicit, error bar style={line width=.7pt, slate}, error mark options={mark size=1.3pt, slate}]
+  table[x=cs, y expr=\thisrow{y}+0.15, x error minus=cs_lo, x error plus=cs_hi] {data/rel_off.dat};
+\legend{odd vs even games, season vs season}
+\nextgroupplot[panel={(b) defense}, ymin=-0.6, ymax=4.6, ytick={0,...,4}, yticklabels from table={data/rel_def.dat}{name}]
+\addplot[only marks, mark=*, mark size=2pt, hl, error bars/.cd, x dir=both, x explicit, error bar style={line width=.7pt, hl}, error mark options={mark size=1.3pt, hl}]
+  table[x=sh, y expr=\thisrow{y}-0.15, x error minus=sh_lo, x error plus=sh_hi] {data/rel_def.dat};
+\addplot[only marks, mark=square*, mark size=1.7pt, slate, error bars/.cd, x dir=both, x explicit, error bar style={line width=.7pt, slate}, error mark options={mark size=1.3pt, slate}]
+  table[x=cs, y expr=\thisrow{y}+0.15, x error minus=cs_lo, x error plus=cs_hi] {data/rel_def.dat};
+\end{groupplot}
+\end{tikzpicture}
+\caption{Reliability of player mixes. Circles: correlation of each archetype share between a player's odd- and
+even-numbered games (445 offensive and 448 defensive players with at least 400 half-court possessions;
+\texttt{boris\_validate.py}). Squares: correlation between his 2025--26 and 2026--27 shares (311 players with at least
+150 possessions in both seasons; derived for this paper from the per-season mixes in \texttt{mix.json}). Bars: 95\%
+Fisher-$z$ intervals. The mixture was fitted on both seasons pooled, which flatters the season-to-season figure
+slightly.}
+\label{fig:rel}
+\end{figure}

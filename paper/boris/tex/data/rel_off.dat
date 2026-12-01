@@ -1,0 +1,7 @@
+y name sh sh_lo sh_hi cs cs_lo cs_hi
+0 {One-touch swing} 0.736 0.046 0.040 0.641 0.070 0.061
+1 {Second-side creator} 0.827 0.032 0.027 0.740 0.055 0.047
+2 {Interior off-ball} 0.967 0.007 0.006 0.931 0.017 0.014
+3 {Spacer} 0.953 0.009 0.008 0.863 0.031 0.026
+4 {Interior hub} 0.961 0.008 0.007 0.885 0.027 0.022
+5 {Lead handler} 0.973 0.005 0.005 0.920 0.019 0.016
