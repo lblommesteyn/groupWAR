@@ -5,18 +5,18 @@
   ymin=0, yticklabel style={/pgf/number format/.cd, fixed, precision=2}, legend style={at={(0.98,0.98)}, anchor=north east}]
 \nextgroupplot[panel={(a)}, xlabel={top gainer's minutes above usual}, ylabel={fraction of team-games},
   xmin=0, xmax=25, ymax=0.15]
-\addplot[const plot, g2, line width=.9pt, dashed] table[x=x, y=none] {data/hist_topgain.dat};
-\addplot[const plot, black, line width=.9pt] table[x=x, y=absence] {data/hist_topgain.dat};
-\draw[g2, line width=.5pt] (axis cs:7.52,0) -- (axis cs:7.52,0.15);
-\draw[black, line width=.5pt] (axis cs:9.68,0) -- (axis cs:9.68,0.15);
+\addplot[const plot, fill=slate, fill opacity=.35, draw=slate, line width=.8pt] table[x=x, y=none] {data/hist_topgain.dat} \closedcycle;
+\addplot[const plot, warm, line width=1.2pt] table[x=x, y=absence] {data/hist_topgain.dat};
+\draw[slate, dashed, line width=.6pt] (axis cs:7.52,0) -- (axis cs:7.52,0.15);
+\draw[warm, dashed, line width=.6pt] (axis cs:9.68,0) -- (axis cs:9.68,0.15);
 \legend{nobody out, one player out}
 \nextgroupplot[panel={(b)}, xlabel={top gainer's share of upward deviation}, xmin=0.1, xmax=1.0, ymax=0.16]
-\addplot[const plot, g2, line width=.9pt, dashed] table[x=x, y=none] {data/hist_topshare.dat};
-\addplot[const plot, black, line width=.9pt] table[x=x, y=absence] {data/hist_topshare.dat};
+\addplot[const plot, fill=slate, fill opacity=.35, draw=slate, line width=.8pt] table[x=x, y=none] {data/hist_topshare.dat} \closedcycle;
+\addplot[const plot, warm, line width=1.2pt] table[x=x, y=absence] {data/hist_topshare.dat};
 \end{groupplot}
 \end{tikzpicture}
-\caption{Concentration without an absence. Team-games with one rotation player out ($n=4{,}856$, solid) and with
-nobody out ($n=2{,}929$, dashed), both with at least 5 available candidates and 5 minutes of upward deviation.
+\caption{Concentration without an absence. Team-games with one rotation player out ($n=4{,}856$, orange line) and with
+nobody out ($n=2{,}929$, gray), both with at least 5 available candidates and 5 minutes of upward deviation.
 (a) The top gainer's minutes above his recent average; vertical lines are group means (7.5 and 9.7). (b) His share of
 all upward deviation (means 44.6\% and 41.5\%). An absence shifts the top gainer up by 2.2 minutes (95\% CI 2.0 to
 2.4); most of the concentration is present without one.}

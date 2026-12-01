@@ -6,9 +6,9 @@
   yticklabels={Random, Like-for-like backup, Past response, Conditional logit, Minutes model (Z2), Boosted classifier, \textbf{Pick network (T)}},
   xlabel={test games where the actual top gainer is named (\%)},
   legend style={at={(1.02,0.5)}, anchor=west}]
-\addplot[only marks, mark=*, mark size=2pt, black, error bars/.cd, x dir=both, x explicit, error bar style={line width=.6pt}, error mark options={mark size=1.4pt}]
+\addplot[only marks, mark=*, mark size=2.2pt, hl, error bars/.cd, x dir=both, x explicit, error bar style={line width=.8pt, hl}, error mark options={mark size=1.4pt, hl}]
   table[x=t1, y=y, x error plus=t1p, x error minus=t1m] {data/pick.dat};
-\addplot[only marks, mark=o, mark size=2pt, black, error bars/.cd, x dir=both, x explicit, error bar style={line width=.6pt}, error mark options={mark size=1.4pt}]
+\addplot[only marks, mark=*, mark size=2.2pt, hllight, error bars/.cd, x dir=both, x explicit, error bar style={line width=.8pt, hllight}, error mark options={mark size=1.4pt, hllight}]
   table[x=t3, y=y, x error plus=t3p, x error minus=t3m] {data/pick.dat};
 \legend{first pick, in top 3}
 \end{axis}

@@ -7,25 +7,25 @@
 \nextgroupplot[panel={(a)}, height=4.6cm, ybar=0.6pt, bar width=7pt, ymin=0, ymax=7, ytick={0,2,4,6},
   ylabel={MAE (minutes)}, barlegend, legend columns=4,
   legend style={at={(0.5,1.03)}, anchor=south, /tikz/every even column/.append style={column sep=8pt}}]
-\addplot[draw=black, fill=white] coordinates {(0,4.60) (1,5.83) (2,5.05) (3,5.17) (4,6.43)};
-\addplot[draw=black, fill=g3] coordinates {(0,4.49) (1,5.52) (2,4.85) (3,4.76) (4,4.73)};
-\addplot[draw=black, fill=g2] coordinates {(0,4.43) (1,5.33) (2,4.73) (3,4.63) (4,4.45)};
-\addplot[draw=black, fill=hl] coordinates {(0,4.09) (1,4.86) (2,4.34) (3,3.89) (4,3.75)};
+\addplot[draw=none, fill=slatelight] coordinates {(0,4.60) (1,5.83) (2,5.05) (3,5.17) (4,6.43)};
+\addplot[draw=none, fill=slate] coordinates {(0,4.49) (1,5.52) (2,4.85) (3,4.76) (4,4.73)};
+\addplot[draw=none, fill=hllight] coordinates {(0,4.43) (1,5.33) (2,4.73) (3,4.63) (4,4.45)};
+\addplot[draw=none, fill=hl] coordinates {(0,4.09) (1,4.86) (2,4.34) (3,3.89) (4,3.75)};
 \legend{V0, P1, P2, Z}
 \nextgroupplot[panel={(b)}, height=4.0cm, ymin=-1.9, ymax=0.1, ytick={-1.5,-1,-0.5,0},
   ylabel={$\Delta$MAE (minutes)}, legend columns=3,
   legend style={at={(0.5,1.03)}, anchor=south, /tikz/every even column/.append style={column sep=8pt}},
   yticklabel style={/pgf/number format/.cd, fixed, precision=1}]
 \draw[g2, line width=.4pt] (axis cs:-0.5,0) -- (axis cs:4.5,0);
-\addplot[forget plot, only marks, mark=o, mark size=2pt, black, error bars/.cd, y dir=both, y explicit, error bar style={line width=.6pt}, error mark options={rotate=90, mark size=1.5pt}]
+\addplot[forget plot, only marks, mark=*, mark size=2pt, slate, error bars/.cd, y dir=both, y explicit, error bar style={line width=.6pt}, error mark options={rotate=90, mark size=1.5pt}]
   table[x=x, y=mean, y error plus=ep, y error minus=em] {data/diff0.dat};
-\addplot[forget plot, only marks, mark=square*, mark size=1.7pt, g2, error bars/.cd, y dir=both, y explicit, error bar style={line width=.6pt}, error mark options={rotate=90, mark size=1.5pt}]
+\addplot[forget plot, only marks, mark=square*, mark size=1.8pt, hllight!85!hl, error bars/.cd, y dir=both, y explicit, error bar style={line width=.6pt}, error mark options={rotate=90, mark size=1.5pt}]
   table[x=x, y=mean, y error plus=ep, y error minus=em] {data/diff1.dat};
-\addplot[forget plot, only marks, mark=*, mark size=2pt, hl, error bars/.cd, y dir=both, y explicit, error bar style={line width=.6pt}, error mark options={rotate=90, mark size=1.5pt}]
+\addplot[forget plot, only marks, mark=diamond*, mark size=2.8pt, hl, error bars/.cd, y dir=both, y explicit, error bar style={line width=.6pt}, error mark options={rotate=90, mark size=1.5pt}]
   table[x=x, y=mean, y error plus=ep, y error minus=em] {data/diff2.dat};
-\addlegendimage{only marks, mark=o, mark size=2pt, black}\addlegendentry{P1 $-$ V0}
-\addlegendimage{only marks, mark=square*, mark size=1.7pt, g2}\addlegendentry{P2 $-$ P1}
-\addlegendimage{only marks, mark=*, mark size=2pt, hl}\addlegendentry{Z $-$ P2}
+\addlegendimage{only marks, mark=*, mark size=2pt, slate}\addlegendentry{P1 $-$ V0}
+\addlegendimage{only marks, mark=square*, mark size=1.8pt, hllight!85!hl}\addlegendentry{P2 $-$ P1}
+\addlegendimage{only marks, mark=diamond*, mark size=2.8pt, hl}\addlegendentry{Z $-$ P2}
 \end{groupplot}
 \end{tikzpicture}
 \caption{Minutes error on the test seasons (v1). (a) Mean absolute error per player by stratum for the four arms:

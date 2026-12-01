@@ -6,11 +6,11 @@
   xticklabel style={/pgf/number format/.cd, fixed, precision=2}]
 \nextgroupplot[height=5.4cm, ymin=0, ymax=0.3, ytick={0,0.1,0.2,0.3}, ylabel={observed frequency},
   yticklabel style={/pgf/number format/.cd, fixed, precision=1}, axis lines*=left]
-\addplot[g2, dashed, line width=.5pt, domain=0:0.3, samples=2] {x};
-\addplot[only marks, mark=*, mark size=1.7pt, black, error bars/.cd, y dir=both, y explicit, error bar style={line width=.6pt}, error mark options={rotate=90, mark size=1.3pt}]
+\addplot[slate, dashed, line width=.6pt, domain=0:0.3, samples=2] {x};
+\addplot[only marks, mark=*, mark size=1.9pt, hl, error bars/.cd, y dir=both, y explicit, error bar style={line width=.7pt, hl}, error mark options={rotate=90, mark size=1.3pt, hl}]
   table[x=pred, y=obs, y error plus expr=\thisrow{hi}-\thisrow{obs}, y error minus expr=\thisrow{obs}-\thisrow{lo}] {data/reliability.dat};
 \nextgroupplot[height=2.3cm, ymin=0, ylabel={count}, ytick=\empty, xlabel={predicted probability of being the top gainer}]
-\addplot[ybar, bar width=0.02, fill=g3, draw=none, restrict x to domain=0:0.3] table[x=x, y=n] {data/phist.dat};
+\addplot[ybar, bar width=0.02, fill=hllight, draw=none, restrict x to domain=0:0.3] table[x=x, y=n] {data/phist.dat};
 \end{groupplot}
 \end{tikzpicture}
 \caption{Calibration of the pick network on the test seasons. Top: observed frequency of being the top gainer
