@@ -32,7 +32,7 @@ who sets a screen on one possession may sit in the dunker spot on the next. Play
 so roles can be measured on each possession, where they happen.
 
 We propose BORIS (*Blended Occupation of Roles, In Sequence*; formerly "Flux"), a possession-level model of player
-roles. Every (player, half-court possession) is described by a few positional features and softly assigned to
+roles. The name honours Boris Diaw, who played every position and fit no single role. Every (player, half-court possession) is described by a few positional features and softly assigned to
 archetypes by a Gaussian mixture, and a player is the average of his possession-level memberships (Figure 1). This
 is a mixed-membership view of roles, closer to topic models (Blei et al. 2003; Erosheva et al. 2004) than to
 clustering players. The model family (a Gaussian mixture) is the same as in earlier player clustering (Lutz 2012;
