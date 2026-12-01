@@ -1,0 +1,39 @@
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=1 by 2, vertical sep=1.05cm, xticklabels at=edge bottom}, iggy,
+  width=\linewidth, xmin=-0.55, xmax=4.55, xtick={0,1,2,3,4},
+  xticklabels={{(a) one\\absence},{(b) two or\\more out},{(c) games with\\an arrival},{(d) arrival /\\returner rows},{(e) season\\openers}},
+  x tick label style={align=center, font=\footnotesize, text=ink}]
+\nextgroupplot[height=5.0cm, ybar=1.2pt, bar width=8.5pt, ymin=0, ymax=7.6, ytick={0,2,4,6},
+  ylabel={minutes MAE}, title={(a) Error by scenario},
+  barlegend, legend columns=4, legend style={at={(0.99,1.02)}, anchor=south east, /tikz/every even column/.append style={column sep=6pt}},
+  nodes near coords, every node near coord/.append style={font=\tiny, text=muted, rotate=90, anchor=west},
+  nodes near coords style={/pgf/number format/.cd, fixed, precision=2, zerofill}]
+\addplot[fill=slatelight, draw=none] coordinates {(0,4.60) (1,5.83) (2,5.05) (3,5.17) (4,6.43)};
+\addplot[fill=slate, draw=none] coordinates {(0,4.49) (1,5.52) (2,4.85) (3,4.76) (4,4.73)};
+\addplot[fill=accentlight, draw=none] coordinates {(0,4.43) (1,5.33) (2,4.73) (3,4.63) (4,4.45)};
+\addplot[fill=accent, draw=none] coordinates {(0,4.09) (1,4.86) (2,4.34) (3,3.89) (4,3.75)};
+\legend{V0, P1 + arrival/opener, P2 + pair features, Z pairwise net}
+\nextgroupplot[height=4.4cm, ymin=-1.95, ymax=0.15, ytick={-1.5,-1,-0.5,0},
+  ylabel={change in MAE}, title={(b) Each step's gain, paired 95\% CI (all below zero)},
+  legend columns=3, legend style={at={(0.99,1.02)}, anchor=south east, /tikz/every even column/.append style={column sep=6pt}},
+  yticklabel style={/pgf/number format/.cd, fixed, precision=1}]
+\addplot[draw=ink!40, line width=.6pt, domain=-0.55:4.55, samples=2, forget plot] {0};
+\addplot[forget plot, only marks, mark=*, mark size=2.3pt, slate!80!black, error bars/.cd, y dir=both, y explicit, error bar style={line width=1.3pt}]
+  table[x=x, y=mean, y error plus=ep, y error minus=em] {data/diff0.dat};
+\addplot[forget plot, only marks, mark=square*, mark size=2.1pt, accentlight!80!accent, error bars/.cd, y dir=both, y explicit, error bar style={line width=1.3pt}]
+  table[x=x, y=mean, y error plus=ep, y error minus=em] {data/diff1.dat};
+\addplot[forget plot, only marks, mark=diamond*, mark size=3pt, accent, error bars/.cd, y dir=both, y explicit, error bar style={line width=1.3pt}]
+  table[x=x, y=mean, y error plus=ep, y error minus=em] {data/diff2.dat};
+\addlegendimage{only marks, mark=*, mark size=2.3pt, slate!80!black}\addlegendentry{P1 $-$ V0}
+\addlegendimage{only marks, mark=square*, mark size=2.1pt, accentlight!80!accent}\addlegendentry{P2 $-$ P1}
+\addlegendimage{only marks, mark=diamond*, mark size=3pt, accent}\addlegendentry{Z $-$ P2}
+\end{groupplot}
+\end{tikzpicture}
+\caption{Minutes error on the test seasons (v1). (a) Mean absolute error per player by scenario. (b) Paired
+team-game bootstrap differences between successive arms (2{,}000 draws): every pre-registered comparison has its whole
+interval below zero. The largest single gain is the arrival and opener features at season openers ($-1.70$ minutes),
+v0's blind spot; the pairwise network adds a further $-0.34$ to $-0.74$ everywhere.}
+\label{fig:mae}
+\end{figure}

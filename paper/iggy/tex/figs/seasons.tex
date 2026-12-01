@@ -1,0 +1,27 @@
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=2 by 1, horizontal sep=1.6cm}, iggy, width=0.5\linewidth, height=4.8cm,
+  xmin=2019.5, xmax=2026.5, xtick={2020,2021,2022,2023,2024,2025,2026},
+  xticklabels={19--20,20--21,21--22,22--23,23--24,24--25,25--26},
+  x tick label style={font=\scriptsize, text=muted}, legend style={at={(0.5,0.5)}, anchor=center}, legend columns=2]
+\nextgroupplot[title={(a) Top gainer's extra minutes}, ylabel={minutes above usual}, ymin=6, ymax=11]
+\addplot[forget plot, warm, line width=1.3pt, mark=*, mark size=2pt, error bars/.cd, y dir=both, y explicit, error bar style={line width=1pt, warm!60}]
+  table[x=season, y=a_gain, y error plus=a_ghi, y error minus=a_glo] {data/by_season.dat};
+\addplot[forget plot, slate!90!black, line width=1.3pt, mark=square*, mark size=1.8pt, error bars/.cd, y dir=both, y explicit, error bar style={line width=1pt, slate}]
+  table[x=season, y=n_gain, y error plus=n_ghi, y error minus=n_glo] {data/by_season.dat};
+\addlegendimage{warm, line width=1.3pt, mark=*, mark size=2pt}\addlegendentry{one player out}
+\addlegendimage{slate!90!black, line width=1.3pt, mark=square*, mark size=1.8pt}\addlegendentry{nobody out}
+\nextgroupplot[title={(b) His share of upward deviation}, ylabel={\%}, ymin=36, ymax=50]
+\addplot[forget plot, warm, line width=1.3pt, mark=*, mark size=2pt, error bars/.cd, y dir=both, y explicit, error bar style={line width=1pt, warm!60}]
+  table[x=season, y=a_share, y error plus=a_shi, y error minus=a_slo] {data/by_season.dat};
+\addplot[forget plot, slate!90!black, line width=1.3pt, mark=square*, mark size=1.8pt, error bars/.cd, y dir=both, y explicit, error bar style={line width=1pt, slate}]
+  table[x=season, y=n_share, y error plus=n_shi, y error minus=n_slo] {data/by_season.dat};
+\end{groupplot}
+\end{tikzpicture}
+\caption{The pattern is stable across seven seasons (matched filters; 95\% bootstrap intervals). In every season the
+top gainer gets about 2--2.5 more minutes when a rotation player is out than the top gainer of a no-absence game, and
+takes a slightly \emph{smaller} share of the upward deviation, because an absence spreads extra minutes over more
+players.}
+\label{fig:seasons}
+\end{figure}
