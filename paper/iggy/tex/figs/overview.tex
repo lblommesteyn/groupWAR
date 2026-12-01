@@ -1,0 +1,37 @@
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \def\bw{0.30}\def\sp{0.40}
+  % old rotation
+  \foreach \i/\m/\n in {0/34/A,1/32/B,2/30/C,3/28/D,4/26/E,5/22/F,6/18/G,7/14/H,8/8/I}{
+    \node[font=\scriptsize] at (\i*\sp+\bw/2, -0.2) {\n};
+  }
+  \foreach \i/\m in {0/34,1/32,3/28,4/26,5/22,6/18,7/14,8/8}{\fill[g3] (\i*\sp, 0) rectangle ++(\bw, \m/12);}
+  \draw[dashed, line width=.5pt] (2*\sp,0) rectangle ++(\bw, 30/12);
+  \node[font=\scriptsize, rotate=90, anchor=west] at (2*\sp+\bw/2, 0.1) {out};
+  \draw[line width=.5pt] (-0.1,0) -- (3.55,0);
+  \node[font=\small, anchor=west] at (-0.1,3.85) {(a) recent rotation};
+  % model
+  \node[blk, minimum width=2.4cm] (iggy) at (5.45,1.25) {IGGY\\[-1pt]{\footnotesize node + pair features}\\[-2pt]{\footnotesize $\Pi_{240}$ projection}};
+  \node[blk, minimum width=2.4cm, dashed] (ev) at (5.45,3.0) {roster change\\[-2pt]{\footnotesize absence, arrival}\\[-3pt]{\footnotesize or new season}};
+  \draw[arr] (ev) -- (iggy);
+  \draw[arr] (3.7,1.25) -- (iggy.west);
+  \draw[arr] (iggy.east) -- (7.25,1.25);
+  % new rotation
+  \begin{scope}[xshift=7.4cm]
+  \foreach \i/\p/\a/\n in {0/35/34/A,1/34/33/B,2/0/0/C,3/32/30/D,4/31/37/E,5/27/26/F,6/24/33/G,7/19/16/H,8/12/9/I}{
+    \fill[hl!55] (\i*\sp, 0) rectangle ++(\bw, \p/12);
+    \draw[line width=1.1pt] (\i*\sp-0.05, \a/12) -- ++(\bw+0.1, 0);
+    \node[font=\scriptsize] at (\i*\sp+\bw/2, -0.2) {\n};
+  }
+  \draw[line width=.5pt] (-0.1,0) -- (3.55,0);
+  \node[font=\small, anchor=west] at (-0.1,3.85) {(b) next game};
+  \fill[hl!55] (0,-0.62) rectangle ++(0.22,0.14); \node[font=\scriptsize, anchor=west] at (0.25,-0.55) {predicted};
+  \draw[line width=1.1pt] (1.55,-0.55) -- ++(0.25,0); \node[font=\scriptsize, anchor=west] at (1.85,-0.55) {actual};
+  \end{scope}
+\end{tikzpicture}
+\caption{The task (schematic). (a) A team's minutes over its last 10 games; player C is out for the next game.
+(b) The model predicts every available player's minutes (bars) under the constraint that they sum to 240; the realised
+minutes (black ticks) typically give most of C's minutes to one or two players, here E and G.}
+\label{fig:overview}
+\end{figure}

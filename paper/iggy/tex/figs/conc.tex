@@ -1,0 +1,29 @@
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=2 by 1, horizontal sep=2.4cm}, sci, height=4.8cm]
+\nextgroupplot[panel={(a)}, width=0.45\linewidth, xmin=0, xmax=45, xtick={0,10,20,30,40},
+  ymin=-0.6, ymax=5.6, ytick={0,1,2,3,4,5},
+  yticklabels={Z3 share head, Z2 sees absent, Z1 pairwise, P2, P1, V0},
+  xlabel={predicted share to actual top gainer (\%)}]
+\draw[dashed, line width=.6pt] (axis cs:40.4,-0.6) -- (axis cs:40.4,5.6) node[pos=1, anchor=south, font=\footnotesize] {observed 40.4};
+\draw[g3, line width=.4pt] (axis cs:0,0) -- (axis cs:14.1,0); \draw[g3, line width=.4pt] (axis cs:0,1) -- (axis cs:14.5,1);
+\draw[g3, line width=.4pt] (axis cs:0,2) -- (axis cs:14.0,2); \draw[g3, line width=.4pt] (axis cs:0,3) -- (axis cs:12.0,3);
+\draw[g3, line width=.4pt] (axis cs:0,4) -- (axis cs:10.0,4); \draw[g3, line width=.4pt] (axis cs:0,5) -- (axis cs:8.5,5);
+\addplot[only marks, mark=*, mark size=2pt, black] coordinates {(14.1,0) (14.5,1) (8.5,5) (10.0,4) (12.0,3)};
+\addplot[only marks, mark=*, mark size=2.2pt, hl] coordinates {(14.0,2)};
+\nextgroupplot[panel={(b)}, width=0.4\linewidth, ybar=0.6pt, bar width=8pt, ymin=0, ymax=12, ytick={0,4,8,12},
+  symbolic x coords={Z1,Z2,Z3,P2}, xtick=data, enlarge x limits=0.2, ylabel={MAE (minutes)},
+  barlegend, legend style={at={(0.5,1.03)}, anchor=south}, legend columns=2,
+  legend style={/tikz/every even column/.append style={column sep=8pt}}]
+\addplot[draw=black, fill=g1] coordinates {(Z1,9.66) (Z2,9.54) (Z3,9.71) (P2,10.16)};
+\addplot[draw=black, fill=white] coordinates {(Z1,3.71) (Z2,3.69) (Z3,3.69) (P2,4.04)};
+\legend{top gainer, other players}
+\end{groupplot}
+\end{tikzpicture}
+\caption{The concentration gap, 765 one-absence test games. (a) Share of each model's predicted minutes gain given
+to the player who actually gained most; the dashed line is that player's realised share. Neither v2 change (Z2,
+Z3) moves it: differences from Z1 are $+0.5$ (95\% CI $-0.3$ to $+1.2$) and $+0.1$ ($-0.7$ to $+0.8$) points.
+(b) Error on the top gainer against all other available players.}
+\label{fig:conc}
+\end{figure}

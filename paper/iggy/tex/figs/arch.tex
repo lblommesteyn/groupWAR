@@ -1,0 +1,49 @@
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,
+  pl/.style={circle, draw, line width=.5pt, fill=white, minimum size=6mm, inner sep=0pt, font=\footnotesize},
+  ab/.style={circle, draw, dashed, line width=.5pt, fill=g4, minimum size=6mm, inner sep=0pt, font=\footnotesize},
+  vec/.style={draw, line width=.5pt, minimum width=0.85cm, minimum height=5mm, inner sep=1pt, font=\footnotesize},
+  op/.style={circle, draw, line width=.5pt, minimum size=6mm, inner sep=0pt, font=\footnotesize}]
+  % team graph
+  \node[pl] (i) at (0,0) {$i$};
+  \node[pl] (a) at (-1.0,0.9) {}; \node[pl] (b) at (0.15,1.3) {}; \node[ab] (j) at (1.15,0.75) {$j$};
+  \node[pl] (c) at (1.05,-0.75) {}; \node[pl] (d) at (-0.85,-0.95) {};
+  \foreach \u in {a,b,c,d} \draw[line width=.6pt] (i) -- (\u);
+  \draw[line width=.6pt, dashed] (i) -- (j);
+  \foreach \u/\v in {a/b,b/j,c/d,a/d,j/c} \draw[g2, line width=.3pt] (\u) -- (\v);
+  \node[lbl, anchor=north] at (0.05,-1.4) {(a) one team-game;\\absent $j$ dashed};
+  % pair computation
+  \node[vec] (xi) at (3.2,0.65) {$x_i$};
+  \node[vec] (xj) at (3.2,0) {$x_j$};
+  \node[vec] (eij) at (3.2,-0.65) {$e_{ij}$};
+  \node[blk] (fn) at (4.55,0.65) {$\phi_{\text{node}}$};
+  \node[blk] (fp) at (6.0,0) {$\phi_{\text{pair}}$};
+  \node[vec] (mu) at (7.3,0) {$\mu_{ij}$};
+  \draw[arr] (xi) -- (fn);
+  \draw[arr] (fn.east) -| (fp.north);
+  \draw[arr] (xj) -- (fp);
+  \draw[arr] (eij.east) -| (fp.south);
+  \draw[arr] (fp) -- (mu);
+  \draw[dashed, line width=.4pt, g1] (2.6,-1.05) rectangle (7.85,1.1);
+  \node[lbl, anchor=north] at (5.2,-1.4) {(b) applied to every ordered\\pair $(i,j)$, shared weights};
+  % pooling and output
+  \node[op] (sum) at (8.55,0.45) {$\Sigma$};
+  \node[op] (mx) at (8.55,-0.45) {\scriptsize max};
+  \draw[arr] (mu.east) -- (sum.west); \draw[arr] (mu.east) -- (mx.west);
+  \node[blk] (fo) at (9.75,0) {$\phi_{\text{out}}$};
+  \draw[arr] (sum) -- (fo); \draw[arr] (mx) -- (fo);
+  \draw[arr] (fn.north) -- ++(0,0.85) -| node[pos=0.25, above, font=\footnotesize] {$h_i$} (fo.north);
+  \node[blk] (proj) at (11.05,0) {$\Pi_{240}$};
+  \draw[arr] (fo) -- (proj);
+  \node (out) at (12.15,0) {$\hat m_i$};
+  \draw[arr] (proj) -- (out);
+  \node[lbl, anchor=north] at (10.6,-1.4) {(c) pool over teammates,\\predict, project};
+\end{tikzpicture}
+\caption{The pairwise set network. (a) Each team-game is a set of candidates; absent teammates (dashed) are masked
+from message passing in v1 and visible in v2. (b) A shared pair network maps
+$[\phi_{\text{node}}(x_i), \phi_{\text{node}}(x_j), e_{ij}]$ to a message $\mu_{ij}$. (c) Messages are sum- and
+max-pooled over $j \neq i$, combined with $h_i$, and the raw outputs are projected onto the feasible rotation
+($\Pi_{240}$: caps, absent players at zero, total 240 minutes). The prediction is invariant to player order.}
+\label{fig:arch}
+\end{figure}

@@ -17,44 +17,39 @@
 \usepgfplotslibrary{groupplots,fillbetween}
 \usepackage[numbers,sort&compress]{natbib}
 \usepackage{xurl}
-\usepackage[colorlinks=true,linkcolor=accent,citecolor=accent,urlcolor=accent]{hyperref}
+\usepackage[colorlinks=true,linkcolor=hl,citecolor=hl,urlcolor=hl]{hyperref}
 \usepackage[capitalise,noabbrev]{cleveref}
 
-% ---------------------------------------------------------------- palette
-\definecolor{ink}{HTML}{1F2933}
-\definecolor{muted}{HTML}{6B7785}
-\definecolor{grid}{HTML}{E6E9EE}
-\definecolor{accent}{HTML}{2B6CB0}
-\definecolor{accentlight}{HTML}{9CC3EA}
-\definecolor{slate}{HTML}{9AA4B2}
-\definecolor{slatelight}{HTML}{D5DAE1}
-\definecolor{warm}{HTML}{C05621}
-\definecolor{warmlight}{HTML}{F6C9A8}
-\definecolor{green}{HTML}{2F855A}
-\definecolor{greenlight}{HTML}{B7DDC7}
-\definecolor{panel}{HTML}{F5F7FA}
+% ---------------------------------------------------------------- figure style (journal conventions)
+\definecolor{hl}{HTML}{1F4E79}      % single accent: the model of interest
+\definecolor{g1}{gray}{0.30}
+\definecolor{g2}{gray}{0.55}
+\definecolor{g3}{gray}{0.78}
+\definecolor{g4}{gray}{0.92}
+\definecolor{warm}{HTML}{B5491B}    % only for draft notes
 
 \newcommand{\jaden}[1]{\textcolor{warm}{\textsf{\small[JADEN: #1]}}}
 \newcommand{\tocheck}[1]{\textcolor{warm}{\textsf{\small[CHECK: #1]}}}
 
 \pgfplotsset{
-  iggy/.style={
-    axis line style={draw=none}, tick style={draw=none},
-    ymajorgrids, grid style={grid, line width=.6pt},
-    tick label style={font=\footnotesize, text=muted},
-    label style={font=\footnotesize, text=muted},
-    title style={font=\small\bfseries, text=ink, anchor=west, at={(0,1.02)}, align=left},
-    legend style={draw=none, fill=none, font=\footnotesize, text=ink},
-    legend cell align=left,
+  sci/.style={
+    axis lines*=left, axis line style={line width=.5pt},
+    tick style={line width=.5pt, black}, tick align=outside, major tick length=2.5pt,
+    xtick pos=bottom, ytick pos=left,
+    tick label style={font=\footnotesize}, label style={font=\small},
+    legend style={draw=none, fill=none, font=\footnotesize, row sep=-1pt}, legend cell align=left,
+    every axis plot/.append style={line width=.7pt},
+    scaled ticks=false, clip=false,
   },
-  barlegend/.style={area legend, legend image code/.code={\fill[##1] (0cm,-0.09cm) rectangle (0.32cm,0.12cm);}},
+  panel/.style={after end axis/.append code={
+    \node[anchor=south west, font=\small\bfseries, inner sep=0pt] at (rel axis cs:-0.12,1.05) {#1};}},
+  barlegend/.style={area legend, legend image code/.code={\draw[##1, line width=.4pt] (0cm,-0.08cm) rectangle (0.28cm,0.1cm);}},
 }
 
 \tikzset{
-  box/.style={draw=#1, fill=#1!8, rounded corners=4pt, line width=.8pt, inner sep=6pt, align=center, font=\small},
-  box/.default=accent,
-  arr/.style={-{Stealth[length=7pt,width=5pt]}, line width=1pt, draw=ink!70},
-  lbl/.style={font=\footnotesize, text=muted, align=center},
+  blk/.style={draw, line width=.5pt, inner sep=4pt, align=center, font=\small, minimum height=7mm},
+  arr/.style={-{Latex[length=5pt,width=3.5pt]}, line width=.5pt},
+  lbl/.style={font=\footnotesize, align=center},
 }
 
 \title{\textbf{IGGY: Incremental Gain Given Your roster}\\[4pt]
@@ -123,47 +118,9 @@ closes the gap. The resolution is a placebo: the same concentration exists in ga
         of being the main beneficiary (\cref{sec:calib}).
 \end{itemize}
 Every analysis after the baseline had its questions, arms and decision rules committed to the repository before its
-results were computed (\cref{fig:timeline}); exceptions are labelled.
+results were computed (\cref{tab:timeline}); exceptions are labelled.
 
-\begin{figure}[t]
-\centering
-\begin{tikzpicture}[x=1cm,y=1cm]
-  % ---- old rotation
-  \def\bw{0.34}
-  \node[font=\small\bfseries, text=ink, anchor=west] at (-0.15,3.85) {Old rotation};
-  \foreach \i/\m/\n in {0/34/A,1/32/B,2/30/C,3/28/D,4/26/E,5/22/F,6/18/G,7/14/H,8/8/I}{
-    \fill[slate, rounded corners=1pt] (\i*0.42, 0) rectangle ++(\bw, \m/12);
-    \node[font=\scriptsize, text=muted] at (\i*0.42+\bw/2, -0.22) {\n};
-  }
-  \draw[warm, line width=1.2pt] (0.84-0.06,-0.05) -- ++(\bw+0.12,2.6);
-  \draw[warm, line width=1.2pt] (0.84-0.06,2.55) -- ++(\bw+0.12,-2.6);
-  \node[font=\scriptsize, text=muted, anchor=west] at (-0.15,-0.62) {minutes over last 10 games};
-
-  % ---- event
-  \node[box=warm, minimum width=2.6cm, anchor=west] (ev) at (4.45,2.75) {\textbf{Roster change}\\[1pt]{\footnotesize absence $\cdot$ arrival}\\[-1pt]{\footnotesize new season}};
-  % ---- model
-  \node[box=accent, minimum width=2.6cm, below=0.45cm of ev] (iggy) {\textbf{IGGY}\\[1pt]{\footnotesize node + pair features}\\[-1pt]{\footnotesize set network $\to$ 240 min}};
-  \draw[arr] (ev) -- (iggy);
-  \draw[arr] (3.9,1.25) -- (iggy.west);
-
-  % ---- new rotation
-  \begin{scope}[xshift=8.15cm]
-  \node[font=\small\bfseries, text=ink, anchor=west] at (-0.15,3.85) {New rotation};
-  \foreach \i/\p/\a/\n in {0/35/34/A,1/34/33/B,2/0/0/C,3/32/30/D,4/31/37/E,5/27/26/F,6/24/33/G,7/19/16/H,8/12/9/I}{
-    \fill[accentlight, rounded corners=1pt] (\i*0.42, 0) rectangle ++(\bw, \p/12);
-    \draw[warm, line width=1pt] (\i*0.42-0.04, \a/12) -- ++(\bw+0.08, 0);
-    \node[font=\scriptsize, text=muted] at (\i*0.42+\bw/2, -0.22) {\n};
-  }
-  \node[font=\scriptsize, text=muted, anchor=west] at (-0.15,-0.62) {\textcolor{accent}{\rule{7pt}{5pt}} predicted\quad \textcolor{warm}{\rule[2pt]{9pt}{1.2pt}} actual};
-  \draw[decorate, decoration={brace, amplitude=3pt}, warm] (1.64,3.2) -- (2.9,3.2) node[midway, above=3pt, font=\scriptsize, text=warm] {who absorbs C's minutes?};
-  \end{scope}
-  \draw[arr] (iggy.east) -- (8.0,1.2);
-\end{tikzpicture}
-\caption{The task. From the team's recent rotation and a roster change (here, player C is out), predict every
-available player's minutes in the next game. The actual rotation (orange ticks) typically gives most of the freed
-minutes to one or two players (here E and G); the hard part is knowing which. Schematic.}
-\label{fig:overview}
-\end{figure}
+\input{figs/overview}
 
 \input{related}
 
@@ -202,7 +159,7 @@ difference is below zero.
 rules were committed to the repository before the run that produced the results; v0 was written up together with its
 results. The follow-ups in \cref{sec:pick,sec:placebo,sec:calib} were registered after earlier results had been seen,
 but before their own. The test seasons served every version, so results after v0 are on re-used test data and should
-be read as exploratory. \Cref{fig:timeline} shows the order of registration and results.
+be read as exploratory. \Cref{tab:timeline} lists the order of registration and results.
 
 \input{figs/timeline}
 
@@ -251,67 +208,7 @@ has-data flag, role similarity, $i$'s past response to $j$'s absence, and $j$'s 
 recent minutes. Width 64, AdamW, L1 loss on available candidates, early stopping on the validation season. In v1,
 absent teammates are masked out of message passing.
 
-\begin{figure}[t]
-\centering
-\begin{tikzpicture}[
-  pl/.style={circle, draw=accent, fill=accent!10, line width=.9pt, minimum size=7mm, inner sep=0pt, font=\footnotesize},
-  ab/.style={circle, draw=warm, dashed, fill=warm!8, line width=.9pt, minimum size=7mm, inner sep=0pt, font=\footnotesize},
-  mlp/.style={trapezium, trapezium angle=70, shape border rotate=270, draw=ink!70, fill=panel, line width=.8pt,
-              minimum height=9mm, minimum width=6mm, font=\footnotesize, inner sep=2pt},
-  vec/.style={draw=ink!50, fill=white, rounded corners=1.5pt, minimum width=1.05cm, minimum height=4.5mm, font=\scriptsize, inner sep=1pt},
-  op/.style={circle, draw=ink!70, fill=white, line width=.8pt, minimum size=6mm, inner sep=0pt, font=\small},
-]
-% ---- team graph
-\begin{scope}[local bounding box=graph]
-  \node[pl] (i) at (0,0) {$i$};
-  \node[pl] (a) at (-1.1,1.0) {};
-  \node[pl] (b) at (0.1,1.45) {};
-  \node[ab] (j) at (1.25,0.9) {$j$};
-  \node[pl] (c) at (1.2,-0.75) {};
-  \node[pl] (d) at (-0.9,-1.05) {};
-  \foreach \u in {a,b,c,d} \draw[accent!60, line width=.8pt] (i) -- (\u);
-  \draw[warm, line width=1pt, dashed] (i) -- (j);
-  \foreach \u/\v in {a/b,b/j,c/d,a/d,j/c} \draw[slate!60, line width=.5pt] (\u) -- (\v);
-\end{scope}
-\node[lbl, below=0.25cm of graph] (glbl) {team-game: every pair $(i,j)$\\[-1pt]{\color{warm} absent $j$: masked in v1, visible in v2}};
-
-% ---- per pair computation
-\node[vec, right=2.5cm of i, yshift=0.75cm] (xi) {$x_i$};
-\node[vec, below=0.12cm of xi] (xj) {$x_j$};
-\node[vec, below=0.12cm of xj, fill=warm!8] (eij) {$e_{ij}$};
-\node[mlp, right=0.45cm of xi] (fn) {$\phi_{\text{node}}$};
-\node[mlp, right=1.45cm of xj] (fp) {$\phi_{\text{pair}}$};
-\draw[arr] (xi) -- (fn);
-\draw[arr] (fn.east) -| ($(fp.north)+(-0.0,0)$);
-\draw[arr] (xj) -- (fp);
-\draw[arr] (eij.east) -| ($(fp.south)$);
-\node[vec, right=0.4cm of fp] (mu) {$\mu_{ij}$};
-\draw[arr] (fp) -- (mu);
-\begin{scope}[on background layer]
-  \node[draw=slate, dashed, rounded corners=6pt, fill=panel!60, fit=(xi)(eij)(fn)(fp)(mu), inner sep=7pt, label={[lbl, anchor=south west]north west:shared across all ordered pairs}] (pairbox) {};
-\end{scope}
-
-% ---- pooling and output
-\node[op, right=0.75cm of mu, yshift=0.45cm] (sum) {$\Sigma$};
-\node[op, right=0.75cm of mu, yshift=-0.45cm] (mx) {\scriptsize max};
-\draw[arr] (mu.east) -- (sum.west);
-\draw[arr] (mu.east) -- (mx.west);
-\node[mlp, right=0.65cm of mu, xshift=1.05cm] (fo) {$\phi_{\text{out}}$};
-\draw[arr] (sum) -- (fo);
-\draw[arr] (mx) -- (fo);
-\draw[arr] (fn.north) to[out=50, in=125] node[lbl, above, pos=0.5] {skip: $h_i$} (fo.north);
-\node[box=accent, right=0.45cm of fo, minimum width=1.2cm] (proj) {$\Pi_{240}$};
-\draw[arr] (fo) -- (proj);
-\node[right=0.35cm of proj, font=\small, text=ink, align=center] (out) {$\hat m_i$\\[-1pt]{\scriptsize minutes}};
-\draw[arr] (proj) -- (out);
-\node[lbl, below=0.3cm of proj, align=center] {caps, absent $=0$,\\[-1pt]sum to 240};
-\end{tikzpicture}
-\caption{The pairwise set network. The same pair network runs on every ordered teammate pair; messages are pooled by
-sum and max, so the prediction does not depend on player order or roster size. A projection enforces the rotation's
-constraints. v2 lets absent teammates (dashed) send messages; the share-head variant replaces $\phi_{\text{out}}$'s
-second output with a softmax over available players.}
-\label{fig:arch}
-\end{figure}
+\input{figs/arch}
 
 \subsection{v2: two attempts at concentration, and archetypes}
 Z1 refits v1's Z (and reproduces it exactly). \textbf{Z2} lets absent teammates send messages (they still receive no
@@ -386,47 +283,7 @@ The error is concentrated on one player per game (\cref{fig:conc}b): MAE about 9
 about 3.7 on everyone else. \jaden{credit for suggesting this diagnostic.} The rest of the rotation is predicted well;
 the models do not pick out the player who gets the big increase.
 
-\begin{figure}[t]
-\centering
-\begin{tikzpicture}
-\begin{groupplot}[group style={group size=2 by 1, horizontal sep=1.5cm}, iggy, height=5.2cm]
-\nextgroupplot[
-  width=0.47\linewidth,
-  title={(a) Share of freed minutes to the top gainer},
-  xbar, bar width=7pt, bar shift=0pt, xmin=0, xmax=48, xtick={0,10,20,30,40},
-  xmajorgrids, ymajorgrids=false,
-  xlabel={\% of predicted gain},
-  symbolic y coords={Z3,Z2,Z1,P2,P1,V0,Actual}, ytick={Z3,Z2,Z1,P2,P1,V0,Actual},
-  y tick label style={font=\footnotesize, text=ink},
-  yticklabels={{Z3 share head},{Z2 sees absent},{Z1 pairwise},{P2 pair feats},{P1},{V0},{\textbf{Actual}}},
-  enlarge y limits=0.09,
-  nodes near coords, every node near coord/.append style={font=\scriptsize, text=ink, anchor=west},
-  nodes near coords style={/pgf/number format/.cd, fixed, precision=1},
-]
-\addplot[fill=accentlight, draw=none] coordinates {(14.1,Z3) (14.5,Z2) (14.0,Z1) (12.0,P2) (10.0,P1) (8.5,V0)};
-\addplot[fill=warm, draw=none, bar shift=0pt] coordinates {(40.4,Actual)};
-\nextgroupplot[
-  width=0.4\linewidth,
-  title={(b) Error: top gainer vs the rest},
-  ybar=1.5pt, bar width=9pt, ymin=0, ymax=15.5, ytick={0,3,6,9,12}, barlegend, legend columns=2,
-  ylabel={minutes MAE},
-  symbolic x coords={Z1,Z2,Z3,P2}, xtick=data,
-  x tick label style={font=\footnotesize, text=ink},
-  enlarge x limits=0.18,
-  legend style={at={(0.5,0.99)}, anchor=north},
-  nodes near coords, every node near coord/.append style={font=\tiny, text=muted},
-  nodes near coords style={/pgf/number format/.cd, fixed, precision=1},
-]
-\addplot[fill=warm, draw=none] coordinates {(Z1,9.66) (Z2,9.54) (Z3,9.71) (P2,10.16)};
-\addplot[fill=slate, draw=none] coordinates {(Z1,3.71) (Z2,3.69) (Z3,3.69) (P2,4.04)};
-\legend{top gainer, everyone else}
-\end{groupplot}
-\end{tikzpicture}
-\caption{The concentration gap (765 one-absence test games). (a) Coaches give about 40\% of the freed minutes to one
-player; every model gives him 8--15\%, and neither v2 architecture change (Z2, Z3) moves it. (b) Almost all of the
-error sits on that one player.}
-\label{fig:conc}
-\end{figure}
+\input{figs/conc}
 
 \begin{table}[t]
 \centering\small
@@ -454,32 +311,7 @@ evidence is the 1{,}522 arrival rows (4.20 vs 4.14, CI $-0.05$ to $+0.18$): no s
 
 \subsection{Can the main beneficiary be predicted?}\label{sec:pick}
 
-\begin{figure}[t]
-\centering
-\begin{tikzpicture}
-\begin{axis}[iggy,
-  width=\linewidth, height=5.0cm,
-  ybar=1.5pt, bar width=10pt,
-  ymin=0, ymax=55, ytick={0,10,20,30,40,50},
-  ylabel={\% of test games},
-  symbolic x coords={U,Hsub,Hresp,CL,Z2,G,T}, xtick=data,
-  xticklabels={{Random},{Like-for-like\\backup},{Past\\response},{Conditional\\logit},{Minutes model\\(Z2 argmax)},{Boosted\\classifier},{\textbf{Pick network}\\\textbf{(T)}}},
-  x tick label style={align=center, font=\footnotesize, text=ink},
-  enlarge x limits=0.08,
-  barlegend, legend style={at={(0.01,0.98)}, anchor=north west},
-  nodes near coords, every node near coord/.append style={font=\tiny, text=ink},
-  nodes near coords style={/pgf/number format/.cd, fixed, precision=0},
-]
-\addplot[fill=accent, draw=none] coordinates {(U,5.9) (Hsub,9.9) (Hresp,10.2) (CL,17.0) (Z2,19.4) (G,19.6) (T,23.8)};
-\addplot[fill=accentlight, draw=none] coordinates {(U,17.6) (Hsub,27.6) (Hresp,29.9) (CL,36.2) (Z2,38.2) (G,41.7) (T,47.5)};
-\legend{top pick is right, right player in top 3}
-\end{axis}
-\end{tikzpicture}
-\caption{Naming the player who gets the biggest minutes increase (765 one-absence test games). The pick network beats
-the minutes model's implied pick by 4.4 points (98.3\% CI $+0.9$ to $+8.0$), but is right only one time in four. The
-intuitive like-for-like backup is barely better than chance.}
-\label{fig:pick}
-\end{figure}
+\input{figs/pick}
 
 Under the pre-registered rule the beneficiary is predictable beyond the point model: top-1 minus Z2 is $+4.4$ points
 for T ($+0.9$, $+8.0$), against $-2.4$ ($-5.8$, $+1.3$) for CL and $+0.3$ ($-3.3$, $+4.3$) for G (\cref{fig:pick}). The
@@ -491,31 +323,7 @@ further.
 
 \subsection{Placebo: concentration without an absence}\label{sec:placebo}
 
-\begin{figure}[t]
-\centering
-\begin{tikzpicture}
-\begin{groupplot}[group style={group size=2 by 1, horizontal sep=1.6cm}, iggy, width=0.5\linewidth, height=5.0cm,
-  ymin=0, legend style={at={(0.98,0.98)}, anchor=north east}]
-\nextgroupplot[title={(a) Top gainer's minutes above his usual}, xlabel={minutes}, ylabel={share of games},
-  xmin=0, xmax=25, ymax=0.15, yticklabel style={/pgf/number format/.cd, fixed, precision=2}]
-\addplot[const plot, fill=slate, fill opacity=0.45, draw=slate, line width=.8pt] table[x=x, y=none] {data/hist_topgain.dat} \closedcycle;
-\addplot[const plot, draw=warm, line width=1.4pt] table[x=x, y=absence] {data/hist_topgain.dat};
-\draw[slate!80!black, dashed, line width=.8pt] (axis cs:7.52,0) -- (axis cs:7.52,0.15) node[pos=0.97, anchor=east, font=\scriptsize, text=muted] {7.5};
-\draw[warm, dashed, line width=.8pt] (axis cs:9.68,0) -- (axis cs:9.68,0.15) node[pos=0.97, anchor=west, font=\scriptsize, text=warm] {9.7};
-\legend{nobody out, one player out}
-\nextgroupplot[title={(b) His share of all upward deviation}, xlabel={share}, xmin=0.1, xmax=1.0, ymax=0.16,
-  yticklabel style={/pgf/number format/.cd, fixed, precision=2}]
-\addplot[const plot, fill=slate, fill opacity=0.45, draw=slate, line width=.8pt] table[x=x, y=none] {data/hist_topshare.dat} \closedcycle;
-\addplot[const plot, draw=warm, line width=1.4pt] table[x=x, y=absence] {data/hist_topshare.dat};
-\legend{nobody out, one player out}
-\end{groupplot}
-\end{tikzpicture}
-\caption{Concentration is the normal shape of minutes variation. Team-games with one rotation player out (4{,}856) vs
-games with nobody out (2{,}929), both requiring at least 5 minutes of upward deviation. Even with nobody out, one player
-beats his usual minutes by 7.5 minutes on average and takes 45\% of the upward deviation; an absence adds about
-2 minutes (CI $+2.0$ to $+2.4$) to the top gainer.}
-\label{fig:placebo}
-\end{figure}
+\input{figs/placebo}
 
 \Cref{fig:placebo} and \cref{tab:placebo} compare one-absence games with games where nobody is out, applying the same
 filters to both. Even when nobody is out, one player exceeds his usual minutes by 7.5 minutes and takes 45\% of all
@@ -548,31 +356,7 @@ Top gainer is a starter & 32\% & 41\% \\
 
 \subsection{Calibration of the beneficiary model}\label{sec:calib}
 
-\begin{figure}[t]
-\centering
-\begin{tikzpicture}
-\begin{groupplot}[group style={group size=1 by 2, vertical sep=0.25cm, xticklabels at=edge bottom}, iggy,
-  width=0.62\linewidth, xmin=0, xmax=0.32, xtick={0,0.05,0.1,0.15,0.2,0.25,0.3},
-  xticklabel style={/pgf/number format/.cd, fixed, precision=2}]
-\nextgroupplot[height=6.2cm, ymin=0, ymax=0.32, ylabel={observed rate},
-  yticklabel style={/pgf/number format/.cd, fixed, precision=2},
-  title={Reliability of the pick network (test)}, legend style={at={(0.02,0.98)}, anchor=north west}]
-\addplot[slate, dashed, line width=.8pt, domain=0:0.32, samples=2] {x};
-\addplot[only marks, mark=*, mark size=2.4pt, accent, mark options={draw=white, line width=.6pt},
-  error bars/.cd, y dir=both, y explicit, error bar style={accent!60, line width=1.2pt}]
-  table[x=pred, y=obs, y error plus expr=\thisrow{hi}-\thisrow{obs}, y error minus expr=\thisrow{obs}-\thisrow{lo}] {data/reliability.dat};
-\legend{perfect calibration, equal-count bins (95\% CI)}
-\nextgroupplot[height=2.6cm, ymin=0, ylabel={rows}, xlabel={predicted probability of being the top gainer},
-  ytick=\empty, ymajorgrids=false]
-\addplot[ybar, bar width=0.022, fill=accentlight, draw=none] table[x=x, y=n] {data/phist.dat};
-\end{groupplot}
-\end{tikzpicture}
-\caption{The pick network's probabilities are calibrated: expected calibration error 0.0075 on test (0.0043 on
-validation); mean top probability 25.2\% vs top-1 accuracy 23.8\%. Twelve equal-count bins of 943--944 candidate rows;
-the few predictions above 0.3 (133 rows, not shown) are slightly overconfident (81\% predicted vs 73\% observed above
-0.5). Bottom: most candidates get low probabilities.}
-\label{fig:calib}
-\end{figure}
+\input{figs/calib}
 
 The pre-registered criterion (ECE at most 0.02; no bin with at least 100 rows off by more than 5 points) is met
 (\cref{fig:calib}). The probabilities can be reported as they are.

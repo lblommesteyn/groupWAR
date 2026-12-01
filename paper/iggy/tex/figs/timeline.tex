@@ -1,37 +1,18 @@
-\begin{figure}[t]
-\centering
-\begin{tikzpicture}[
-  proto/.style={diamond, fill=accent, draw=white, line width=.6pt, inner sep=2.4pt},
-  res/.style={circle, fill=warm, draw=white, line width=.6pt, inner sep=2.4pt},
-  post/.style={circle, draw=warm, fill=white, line width=1pt, inner sep=2.2pt},
-  study/.style={font=\footnotesize, text=ink, anchor=west},
-  ts/.style={font=\scriptsize, text=muted},
-  q/.style={font=\scriptsize, text=muted, anchor=west, text width=6.2cm}]
-  \def\row#1#2#3#4#5#6{%
-    \node[study] at (0,-#1) {#2};
-    \ifx&#3&\else \node[proto] at (4.0,-#1) {}; \node[ts, anchor=south] at (4.0,-#1+0.12) {#3}; \fi
-    \ifx&#3&\else \draw[ink!35, line width=1pt] (4.15,-#1) -- (5.45,-#1); \fi
-    \node[#6] at (5.6,-#1) {}; \node[ts, anchor=south] at (5.6,-#1+0.12) {#4};
-    \node[q] at (6.15,-#1) {#5};}
-  \fill[panel] (-0.15,0.55) rectangle (12.5,-6.45);
-  \node[ts, anchor=south] at (4.0,0.1) {\textbf{protocol}};
-  \node[ts, anchor=south] at (5.6,0.1) {\textbf{results}};
-  \node[ts, anchor=south west] at (6.15,0.1) {\textbf{decisive question}};
-  \row{0.55}{v0 absence baseline}{}{27 Nov 03:27}{better than renormalised recent minutes?}{res}
-  \row{1.55}{v1 gains, substitutes, pairs}{29 Nov 21:56}{22:36}{features for arrivals and openers; pair features; learned pairs}{res}
-  \row{2.55}{v2 concentration, archetypes}{30 Nov 00:44}{01:06}{does seeing the absent player or a share head concentrate minutes?}{res}
-  \row{3.55}{beneficiary model}{30 Nov 17:11}{17:15}{can the top gainer be named beyond the minutes model?}{res}
-  \row{4.55}{placebo, calibration}{30 Nov 20:01}{20:04}{concentration without an absence; calibrated?}{res}
-  \row{5.55}{matched placebo}{}{30 Nov 20:44}{same filter on both groups (flagged in drafting)}{post}
-  \begin{scope}[shift={(0.1,-7.0)}]
-    \node[proto] at (0,0) {}; \node[ts, anchor=west] at (0.15,0) {protocol committed};
-    \node[res] at (2.9,0) {}; \node[ts, anchor=west] at (3.05,0) {results committed};
-    \node[post] at (5.8,0) {}; \node[ts, anchor=west] at (5.95,0) {post-hoc check, no protocol};
-  \end{scope}
-\end{tikzpicture}
-\caption{When each analysis was registered and reported (repository commit times, 2026). v1, v2 and the follow-ups
-had their questions, arms and decision rules committed before the run that produced their results. v0 was written up
-together with its results, and the matched placebo was added after drafting flagged a mismatch; both are labelled as
-such. All analyses share the 2025--26 and 2026--27 test seasons.}
-\label{fig:timeline}
-\end{figure}
+\begin{table}[t]
+\centering\small
+\caption{Registration and reporting order (repository commit times, 2026). Each protocol fixed the questions, arms,
+metrics and decision rules before the run that produced its results. All analyses share the 2025--26 and 2026--27
+test seasons.}\label{tab:timeline}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Analysis & Protocol committed & Results committed & Decisive comparison \\
+\midrule
+v0 absence baseline & --- (written up with results) & 27 Nov 03:27 & B2 vs renormalised recent minutes \\
+v1 gains, substitutes, pairs & 29 Nov 21:56 & 29 Nov 22:36 & P1$-$V0, P2$-$P1, Z$-$P2 by stratum \\
+v2 concentration, archetypes & 30 Nov 00:44 & 30 Nov 01:06 & concentration Z2/Z3$-$Z1; A1$-$A0 \\
+Beneficiary model & 30 Nov 17:11 & 30 Nov 17:15 & top-1, learned arm $-$ Z2 \\
+Placebo, calibration & 30 Nov 20:01 & 30 Nov 20:04 & descriptive; ECE $\le 0.02$ \\
+Matched placebo & --- (post hoc) & 30 Nov 20:44 & same filters in both groups \\
+\bottomrule
+\end{tabular}
+\end{table}

@@ -1,0 +1,21 @@
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=1 by 2, vertical sep=0.3cm, xticklabels at=edge bottom}, sci,
+  width=0.55\linewidth, xmin=0, xmax=0.3, xtick={0,0.05,0.1,0.15,0.2,0.25,0.3},
+  xticklabel style={/pgf/number format/.cd, fixed, precision=2}]
+\nextgroupplot[height=5.4cm, ymin=0, ymax=0.3, ytick={0,0.1,0.2,0.3}, ylabel={observed frequency},
+  yticklabel style={/pgf/number format/.cd, fixed, precision=1}, axis lines*=left]
+\addplot[g2, dashed, line width=.5pt, domain=0:0.3, samples=2] {x};
+\addplot[only marks, mark=*, mark size=1.7pt, black, error bars/.cd, y dir=both, y explicit, error bar style={line width=.6pt}, error mark options={rotate=90, mark size=1.3pt}]
+  table[x=pred, y=obs, y error plus expr=\thisrow{hi}-\thisrow{obs}, y error minus expr=\thisrow{obs}-\thisrow{lo}] {data/reliability.dat};
+\nextgroupplot[height=2.3cm, ymin=0, ylabel={count}, ytick=\empty, xlabel={predicted probability of being the top gainer}]
+\addplot[ybar, bar width=0.02, fill=g3, draw=none, restrict x to domain=0:0.3] table[x=x, y=n] {data/phist.dat};
+\end{groupplot}
+\end{tikzpicture}
+\caption{Calibration of the pick network on the test seasons. Top: observed frequency of being the top gainer
+against predicted probability in twelve equal-count bins (943--944 candidate rows each; 95\% Wilson intervals);
+the dashed line is perfect calibration. Bottom: distribution of predictions (133 rows above 0.3 not shown). Expected
+calibration error 0.0075 (validation 0.0043); mean top probability 25.2\% against top-1 accuracy 23.8\%.}
+\label{fig:calib}
+\end{figure}

@@ -1,0 +1,21 @@
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[sci, width=0.72\linewidth, height=5.4cm, xmin=0, xmax=55, xtick={0,10,20,30,40,50},
+  ymin=-0.6, ymax=6.6, ytick={0,1,2,3,4,5,6},
+  yticklabels={Random, Like-for-like backup, Past response, Conditional logit, Minutes model (Z2), Boosted classifier, \textbf{Pick network (T)}},
+  xlabel={test games where the actual top gainer is named (\%)},
+  legend style={at={(1.02,0.5)}, anchor=west}]
+\addplot[only marks, mark=*, mark size=2pt, black, error bars/.cd, x dir=both, x explicit, error bar style={line width=.6pt}, error mark options={mark size=1.4pt}]
+  table[x=t1, y=y, x error plus=t1p, x error minus=t1m] {data/pick.dat};
+\addplot[only marks, mark=o, mark size=2pt, black, error bars/.cd, x dir=both, x explicit, error bar style={line width=.6pt}, error mark options={mark size=1.4pt}]
+  table[x=t3, y=y, x error plus=t3p, x error minus=t3m] {data/pick.dat};
+\legend{first pick, in top 3}
+\end{axis}
+\end{tikzpicture}
+\caption{Naming the player who gains most minutes, 765 one-absence test games (95\% Wilson intervals). The pick
+network beats the minutes model's implied pick by 4.4 points (Bonferroni 98.3\% paired CI $+0.9$ to $+8.0$) but names
+the right player about one time in four. The like-for-like backup, the teammate who least often shares the floor with
+the absent player, is barely better than chance.}
+\label{fig:pick}
+\end{figure}
