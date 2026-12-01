@@ -106,3 +106,36 @@ No decision rule (descriptive); the questions and the placebo are fixed here.
 separately: reliability table in bins of p_T (0–5, 5–10, 10–20, 20–30, 30–50, 50–100%): mean p vs observed rate,
 counts; expected calibration error (count-weighted |mean p − rate|); mean of each game's max p vs top-1 accuracy.
 "Calibrated enough to report" if test ECE ≤ 0.02 and no bin with ≥ 100 rows is off by more than 5 points.
+
+### F1/F2 results (`iggy_reshuffle.py` on the PC, 2026-11-30; results/iggy_pick/reshuffle.json; run once)
+
+**F1.** 4,856 one-absence games (2020–2027), 3,129 no-absence placebo games.
+
+| | One player out | Nobody out (placebo) |
+|---|---|---|
+| Total positive gain vs base (min, mean) | 24.2 | 16.7 |
+| Top gainer's gain (min, mean / median) | 9.7 / 8.7 | 7.2 / 6.4 |
+| Top gainer's share of positive gain | 41.5% | 46.3% |
+| Top-2 share | 66% | 72% |
+| Players gaining ≥ 3 min | 3.1 | 2.2 |
+| Share of positive gain to starters | 41% | 46% |
+| Top gainer is a starter | 32% | 41% |
+
+By absent player's role: starter out (2,699 games; absent base 30 min): top gainer is a starter 24%, starters get 34%
+of the gain, top gain 10.4 min; bench player out (2,157; base 19 min): 43%, 50%, 8.8 min. Stable by season (top
+share 41–43% every full season; placebo top gain 6.7–7.5 min). The top gainer is Hsub's pick in 10% of test games.
+
+**Reading.** Even when nobody is out, one player beats his usual minutes by ~7 minutes and takes ~46% of all the
+upward deviation (foul trouble, blowouts, matchups, hot hand). An absence adds only ~7.5 minutes of positive gain
+in total and ~2.5 minutes to the top gainer on top of that ordinary night-to-night noise. So **most of the "40%
+to one player" pattern is not a coaching decision about the absence; it is the normal shape of game-to-game minutes
+variation**, which no pregame model can or should match. When a starter is out the extra minutes lean to the bench
+(starters' share falls from 46% to 34%), so coaches do replace by role, but not with a predictable individual.
+This reframes v2's "backup problem": the 40% vs 14% gap is mostly irreducible noise, consistent with the pick
+model's 24% top-1.
+
+**F2.** T is calibrated: test ECE 0.0075 (validation 0.0043); bins 0–5% 2.1 vs 2.8% observed, 5–10% 7.2 vs 7.4%,
+10–20% 13.6 vs 12.0%, 20–30% 23.7 vs 23.1%, 30–50% 36.7 vs 32.0% (n 100); 50%+ 81 vs 73% (n 33, slightly
+overconfident). Mean top probability 25.2% vs top-1 accuracy 23.8%. Pre-registered rule: **calibrated enough to
+report** (ECE ≤ 0.02, worst bin with ≥ 100 rows off by 4.7 pts). The probabilities can be shown as "chance this
+player is the main beneficiary" as they are.
