@@ -1,18 +1,19 @@
 \section{Related work}\label{sec:related}
 
-\paragraph{Player-impact models and the minutes step.} Adjusted plus-minus regresses stint-level scoring margins on
-indicators for the ten players on the floor \citep{rosenbaum2004measuring}; ridge regularisation and out-of-sample
+\subsection{Player-impact models and the minutes step}
+Adjusted plus-minus regresses stint-level scoring margins on indicators for the ten players on the floor \citep{rosenbaum2004measuring}; ridge regularisation and out-of-sample
 evaluation made it a usable forecasting tool \citep{sill2010improved}, and possession-based variants are reviewed by
 \citet{engelmann2017possession}. Box Plus/Minus estimates the same per-100-possession quantity from the box score and
 is explicitly a rate that ignores playing time \citep{myers2020bpm}. RAPTOR blends box-score, tracking and on/off data
 \citep{silver2019raptor}, and DARKO publishes daily-updated player projections \citep{medvedovsky2026darko}; see
 \citet{terner2021modeling} for a broader review. All of these are rates. To become a team forecast they have to be
-weighted by minutes. FiveThirtyEight's published method is one of the few that documents this step: an algorithmic
-depth chart, adjusted by staff, blended with a recent-minutes average whose weight falls as the game gets further away
+weighted by minutes. FiveThirtyEight's published method is one of the few that documents this step. It blends an algorithmic
+depth chart, adjusted by staff, with a recent-minutes average whose weight falls as the game gets further away
 \citep{paine2018nba}. We are not aware of a published evaluation of that step on its own, and in particular of how
 well it handles the games right after a roster change.
 
-\paragraph{Rotations, substitutions and absences.} Academic work on playing time mostly models substitutions within
+\subsection{Rotations, substitutions and absences}
+Academic work on playing time mostly models substitutions within
 games. \citet{bhat2015learning} fit a continuous-time Markov chain over five-man lineups from play-by-play data, and
 \citet{chu2020foul} model foul accumulation to inform when players should sit. \citet{kalman2020lineup} cluster
 players into roles and predict lineup net rating to support rotation choices. Absences have been used mainly as
@@ -22,32 +23,37 @@ captains and All-Stars \citep{kocsoy2024captains}; and \citet{krishna2026injury}
 instrument for workload and find that coaches rest players after injury-risk shocks. These studies estimate effects
 on performance or workload; none forecasts the next game's full rotation, which is the target here.
 
-\paragraph{Chemistry and complementarity.} A player's value depends on who he plays with. \citet{maymin2013nba} measure
+\subsection{Chemistry and complementarity}
+A player's value depends on who he plays with. \citet{maymin2013nba} measure
 lineup synergies from skill-level plus-minus, \citet{kuehn2017accounting} estimate lineup-specific marginal value from
 complementary skills, and \citet{arcidiacono2017productivity} separate own productivity from spillovers onto
-teammates. Our pairwise network asks a related but narrower question: not whether two players play well together, but
-whether one replaces the other in the rotation.
+teammates. Our pairwise network asks a related but narrower question, whether one player replaces the other in the rotation,
+rather than whether two players play well together.
 
-\paragraph{Set and graph networks.} A function of a roster should not depend on player order. Deep Sets
+\subsection{Set and graph networks}
+A function of a roster should not depend on player order. Deep Sets
 \citep{zaheer2017deep} give the sum-pooled form we use, and graph networks \citep{battaglia2018relational} generalise
-it to explicit pairwise messages. In sports, relational models are mostly applied to tracking data: neural relational
+it to explicit pairwise messages. In sports, relational models are mostly applied to tracking data. Neural relational
 inference recovers interaction graphs from trajectories \citep{kipf2018neural}, and \citet{yeh2019diverse} combine
 graph networks with variational recurrent models to generate basketball and soccer trajectories. The winning NFL Big
 Data Bowl 2020 solution built its features from the relative locations and speeds of player pairs
 \citep{singer2020zoo}; our set network follows the same pair-then-pool pattern, applied to rosters and minutes rather
 than positions.
 
-\paragraph{Calibration and scoring.} We score minutes with absolute error and the beneficiary model with proper scoring
+\subsection{Calibration and scoring}
+We score minutes with absolute error and the beneficiary model with proper scoring
 rules \citep{gneiting2007strictly}, and report reliability and expected calibration error \citep{guo2017calibration}.
-The distinction between a sharp point forecast and a calibrated probability matters for our main result: a forecast
+The distinction between a sharp point forecast and a calibrated probability matters for our main result. A forecast
 that spreads minutes can be the right point forecast while still understating how concentrated any single realised
 rotation is.
 
-\paragraph{Pre-registration.} Each model version after the baseline was evaluated against a protocol written before its results were
+\subsection{Pre-registration}
+Each model version after the baseline was evaluated against a protocol written before its results were
 computed, following the argument that separating prediction from postdiction is what makes a test informative
 \citep{nosek2018preregistration}. Sports data reward many analysis choices, and \citet{gelman2014statistical} show how
 such choices inflate apparent effects even without deliberate searching. We mark which analyses were post hoc.
 
-\paragraph{Our contribution.} Relative to this work, we offer a benchmark for rotation forecasting under roster change
+\subsection{Our contribution}
+Relative to this work, we offer a benchmark for rotation forecasting under roster change
 (absences, arrivals and season openers), a placebo showing that most of the apparent concentration of an absent
 player's minutes is ordinary game-to-game variance, and a calibrated probability for which player gains most.

@@ -1,44 +1,44 @@
 \section{Related work}\label{sec:related}
 
-\paragraph{Data-driven positions.} Several studies replace the five traditional positions with clusters of players
-built from season statistics. \citet{alagappan2012from} proposed 13 positions from per-player box-score statistics;
-\citet{lutz2012cluster} fitted a Gaussian mixture by EM to box-score and shot-selection statistics, chose ten clusters
-by BIC, and related cluster combinations to team winning; \citet{bianchi2017role} used self-organising maps and fuzzy
-clustering to derive five new roles; and \citet{muniz2022weighted} found eight archetypes by community detection on
-a player-similarity network. \citet{kalman2020lineup} came closest to a soft description: a Gaussian mixture on
-playing-tendency metrics gives each player probabilistic weights over nine style clusters, which they use to model
-lineup efficiency. In all of these the unit is the player-season, so a soft weight expresses uncertainty about, or a
-blend of, a player's \emph{average} profile. BORIS uses the same model family (a Gaussian mixture) at a different
-unit, the player-possession, so the mix is a measured frequency of roles occupied on the floor, and it can be split
-by teammate context or followed from one possession to the next.
+Several studies replace the five traditional positions with clusters of players built from season statistics.
+\citet{alagappan2012from} proposed 13 positions from per-player box-score statistics; \citet{lutz2012cluster} fitted
+a Gaussian mixture by EM to box-score and shot-selection statistics, chose ten clusters by BIC, and related cluster
+combinations to team winning; \citet{bianchi2017role} used self-organising maps and fuzzy clustering to derive five
+new roles; and \citet{muniz2022weighted} found eight archetypes by community detection on a player-similarity
+network. \citet{kalman2020lineup} came closest to a soft description. Their Gaussian mixture on playing-tendency
+metrics gives each player probabilistic weights over nine style clusters, which they use to model lineup efficiency.
+In all of these the unit is the player-season, so a soft weight expresses uncertainty about, or a blend of, a
+player's \emph{average} profile. BORIS uses the same model family (a Gaussian mixture) at a different unit, the
+player-possession, so the mix is a measured frequency of roles occupied on the floor, and it can be split by teammate
+context or followed from one possession to the next.
 
-\paragraph{Roles and structure from tracking.} With tracking data, roles have mostly been used to align players
-across frames: \citet{lucey2013representing} showed that representing a team by dynamically assigned roles rather than
-identities makes formations comparable, \citet{bialkowski2014large} scaled role assignment to a full soccer season,
-and \citet{le2017coordinated} infer latent role assignments jointly with per-role movement policies. In basketball,
-tracking has been used to factorise shooting into spatial bases \citep{miller2014factorized}, infer defensive
-matchups and the spatial structure of defensive skill \citep{franks2015characterizing}, value possessions
-\citep{cervone2016multiresolution}, detect screens, drives and post-ups with defensive assignments
-\citep{keshri2019automatic}, classify play calls \citep{wang2016classifying}, retrieve plays by sketch
-\citep{sha2016chalkboarding}, and group possessions by their sequence of actions with a topic-model-style
-hierarchy \citep{miller2017possession}. The last is the closest in spirit: it is a mixed-membership description of
-\emph{possessions}; BORIS is a mixed-membership description of \emph{players}, built from possession-level units.
+With tracking data, roles have mostly been used to align players across frames. \citet{lucey2013representing} showed
+that representing a team by dynamically assigned roles rather than identities makes formations comparable,
+\citet{bialkowski2014large} scaled role assignment to a full soccer season, and \citet{le2017coordinated} infer
+latent role assignments jointly with per-role movement policies. In basketball, tracking has been used to factorise
+shooting into spatial bases \citep{miller2014factorized}, infer defensive matchups and the spatial structure of
+defensive skill \citep{franks2015characterizing}, value possessions \citep{cervone2016multiresolution}, detect
+screens, drives and post-ups with defensive assignments \citep{keshri2019automatic}, classify play calls
+\citep{wang2016classifying}, retrieve plays by sketch \citep{sha2016chalkboarding}, and group possessions by their
+sequence of actions with a topic-model-style hierarchy \citep{miller2017possession}. The last is the closest in
+spirit. It is a mixed-membership description of \emph{possessions}, whereas BORIS is a mixed-membership description
+of \emph{players}, built from possession-level units.
 
-\paragraph{Mixed membership.} Grade-of-membership models gave each individual partial membership in several pure
-types \citep{woodbury1978mathematical}; topic models \citep{blei2003latent} and mixed-membership models of documents
-and networks \citep{erosheva2004mixed,airoldi2008mixed} made the idea standard. BORIS is a simple, two-stage version:
-an ordinary finite mixture \citep{mclachlan2000finite} over player-possessions, with a player's membership vector
+Grade-of-membership models gave each individual partial membership in several pure types
+\citep{woodbury1978mathematical}, and topic models \citep{blei2003latent} and mixed-membership models of documents
+and networks \citep{erosheva2004mixed,airoldi2008mixed} made the idea standard. BORIS is a simple, two-stage version,
+an ordinary finite mixture \citep{mclachlan2000finite} over player-possessions with a player's membership vector
 estimated afterwards as the average posterior. It has no player-level prior and no sequence model; \cref{sec:seq}
 asks whether the latter is needed.
 
-\paragraph{Context, chemistry and ratings.} Whether a player's value depends on his teammates has been studied with
-skill-level lineup synergies \citep{maymin2013nba}, complementary skill sets \citep{kuehn2017accounting} and
-productivity spillovers \citep{arcidiacono2017productivity}; \citet{lutz2012cluster} and \citet{kalman2020lineup}
-relate role combinations to winning and lineup net rating. Player ratings that BORIS might inform are adjusted
-plus-minus models \citep{rosenbaum2004measuring,sill2010improved}, DARKO \citep{medvedovsky2026darko} and our own
-DUNCAN; \citet{terner2021modeling} review the area. Our replication tests of teammate shifts and role pairs bear on
-how much of this context structure two seasons of data can identify.
+Whether a player's value depends on his teammates has been studied with skill-level lineup synergies
+\citep{maymin2013nba}, complementary skill sets \citep{kuehn2017accounting} and productivity spillovers
+\citep{arcidiacono2017productivity}, and \citet{lutz2012cluster} and \citet{kalman2020lineup} relate role
+combinations to winning and lineup net rating. Player ratings that BORIS might inform include adjusted plus-minus
+models \citep{rosenbaum2004measuring,sill2010improved}, DARKO \citep{medvedovsky2026darko} and our own DUNCAN;
+\citet{terner2021modeling} review the area. Our replication tests of teammate shifts and role pairs bear on how much
+of this context structure two seasons of data can identify.
 
-\paragraph{Pre-registration.} Where a decision rule existed we report when it was recorded relative to the results
-\citep{nosek2018preregistration}; most of this paper is exploratory, and \citet{gelman2014statistical} explain why
+Where a decision rule existed, we report when it was recorded relative to the results
+\citep{nosek2018preregistration}. Most of this paper is exploratory, and \citet{gelman2014statistical} explain why
 analyses chosen after seeing data overstate effects.

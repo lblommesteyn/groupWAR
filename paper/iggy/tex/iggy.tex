@@ -1,0 +1,469 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{newtxtext,newtxmath}
+\usepackage[margin=1in]{geometry}
+\usepackage{microtype}
+\usepackage{booktabs,array,multirow}
+\usepackage{amsmath}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage[font=small,labelfont=bf,labelsep=period]{caption}
+\usepackage{subcaption}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc,fit,backgrounds,shapes.geometric,decorations.pathreplacing,shadows}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepgfplotslibrary{groupplots,fillbetween}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=hl,citecolor=hl,urlcolor=hl]{hyperref}
+\usepackage[capitalise,noabbrev]{cleveref}
+
+% ---------------------------------------------------------------- figure style (journal conventions)
+\definecolor{hl}{HTML}{2B6CB0}        % accent: the model of interest
+\definecolor{hllight}{HTML}{9CC3EA}
+\definecolor{slate}{HTML}{8A95A5}
+\definecolor{slatelight}{HTML}{D5DAE1}
+\definecolor{warm}{HTML}{C05621}      % what actually happened
+\definecolor{g1}{HTML}{4A5568}
+\definecolor{g2}{HTML}{8A95A5}
+\definecolor{g3}{HTML}{C3CAD4}
+\definecolor{g4}{HTML}{EEF1F5}
+
+\newcommand{\jaden}[1]{\textcolor{warm}{\textsf{\small[JADEN: #1]}}}
+\newcommand{\tocheck}[1]{\textcolor{warm}{\textsf{\small[CHECK: #1]}}}
+
+\pgfplotsset{
+  sci/.style={
+    axis lines*=left, axis line style={line width=.5pt},
+    tick style={line width=.5pt, black}, tick align=outside, major tick length=2.5pt,
+    xtick pos=bottom, ytick pos=left,
+    tick label style={font=\footnotesize}, label style={font=\small},
+    legend style={draw=none, fill=none, font=\footnotesize, row sep=-1pt}, legend cell align=left,
+    every axis plot/.append style={line width=.7pt},
+    scaled ticks=false, clip=false,
+  },
+  panel/.style={after end axis/.append code={
+    \node[anchor=south west, font=\small\bfseries, inner sep=0pt] at (rel axis cs:-0.12,1.05) {#1};}},
+  barlegend/.style={area legend, legend image code/.code={\draw[##1, line width=.4pt] (0cm,-0.08cm) rectangle (0.28cm,0.1cm);}},
+}
+
+\tikzset{
+  blk/.style={draw, line width=.5pt, inner sep=4pt, align=center, font=\small, minimum height=7mm},
+  arr/.style={-{Latex[length=5pt,width=3.5pt]}, line width=.5pt},
+  lbl/.style={font=\footnotesize, align=center},
+}
+
+\title{\textbf{IGGY: Incremental Gain Given Your roster}\\[4pt]
+\large Forecasting NBA rotations under roster change, and why ``next man up'' is hard to predict}
+\author{Luke Blommesteyn \and Jaden Majumdar \jaden{affiliations, order}}
+\date{First draft, 30 November 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent Rating-based team forecasts need minutes, which simple rules forecast poorly after roster changes. We
+propose IGGY (Incremental Gain Given Your roster), which values players relative to the roster they join. Its first
+component forecasts NBA rotations under absences, arrivals and season openers on eight regular seasons (2019--20 to
+2026--27 to date), conditional on who is available. Arrival and opener features and a learned pairwise set network
+cut minutes error substantially (season openers: 6.43 $\to$ 3.75 minutes per player). When a rotation player is out,
+the teammate who gains the most takes about 40\% of the freed minutes. Every model we built gives him 8--14\%, and
+neither exposing the absent player to the network nor a softmax share head moves the 14\%. A dedicated beneficiary
+model is calibrated and beats the minutes model's implied pick, but is right about one time in four, and the
+like-for-like backup is barely better than chance. In a placebo with nobody out, one player still beats his usual
+minutes by 7.5 minutes and takes 45\% of the upward deviation; an absence adds only 2.2 minutes (95\% CI 2.0--2.4).
+The ``next man up'' pattern is mostly ordinary night-to-night variation, stable across seven seasons. Point forecasts
+should therefore spread freed minutes and report the main beneficiary as a separate calibrated probability. Results
+after the baseline use re-used test seasons and are exploratory.
+\end{abstract}
+
+% =====================================================================================================================
+\section{Introduction}
+
+Plus-minus ratings such as RAPM, DARKO or our own DUNCAN estimate how good each player is per possession. A team
+forecast, whether for a game, a season, a trade or a fantasy lineup, weights those ratings by the minutes each player
+is expected to play. The ratings receive most of the attention. The minutes are usually a rule: recent average,
+renormalised after removing the injured. That rule is fine while the roster is stable and wrong exactly when the
+forecast matters most, after an injury, a trade or an offseason of moves (\cref{fig:overview}). When Joel Embiid sits,
+somebody plays his minutes, and the forecast has to say who.
+
+We propose IGGY (\emph{Incremental Gain Given Your roster}), a framework for asking what a player is worth to a
+particular team rather than in a vacuum. The name honours Andre Iguodala, a Finals MVP off the bench whose value
+depended on fit. Before a player's value can depend on his teammates, a model has to know whose minutes he takes, so
+the first component of IGGY treats the minutes step as a forecasting problem of its own: \emph{old roster + roster
+change $\to$ new rotation}. We build a benchmark that covers the three ways rosters change (absences, arrivals and
+returners, and season openers) and a sequence of models, from gradient boosting on recent minutes to a pairwise set
+network that reasons over every teammate pair. The models improve error everywhere, most of all at season openers.
+
+One pattern resisted every model. When a rotation player is out, the teammate who gains the most minutes takes about
+40\% of everything that was freed, and our models give him 8--14\%. Basketball intuition offers an explanation, that
+coaches use a like-for-like backup (``next man up''), and suggests a fix: teach the model who backs up whom. We tried
+that three ways, with hand-built substitution features, by letting the network see the absent player, and with a head
+that can put most of the freed minutes on one player. We then trained a model whose only job is to name the main
+beneficiary. None closes the gap. A placebo resolves it, because the same concentration exists in games where nobody
+is out.
+
+Our contributions are as follows.
+\begin{itemize}\setlength\itemsep{1pt}
+  \item We build a benchmark for rotation forecasting under roster change, with separate strata for one absence,
+        multiple absences, arrivals and returners, and season openers, season-over-season splits and paired bootstrap
+        comparisons (\cref{sec:data}).
+  \item We show that features for a player's previous team and last season, together with a pairwise set network,
+        work where simple rules fail. They cut error by 11\% in one-absence games and 42\% at season openers
+        (\cref{sec:gains,sec:pairs}).
+  \item We explain the ``next man up'' gap. Architecture changes do not move it (\cref{sec:conc}), the beneficiary is
+        only weakly predictable (\cref{sec:pick}), and a placebo shows that most of the concentration is ordinary
+        game-to-game variation, stable across seven seasons (\cref{sec:placebo}).
+  \item We recommend spread point forecasts for ratings models, plus a calibrated probability of being the main
+        beneficiary (\cref{sec:calib}).
+\end{itemize}
+Every analysis after the baseline had its questions, arms and decision rules committed to the repository before its
+results were computed (\cref{tab:timeline}). Exceptions are labelled.
+
+\input{figs/overview}
+
+\input{related}
+
+% =====================================================================================================================
+\section{Data and setup}\label{sec:data}
+
+\subsection{Task}
+The unit is a (game, team) pair in the regular season. Candidates are players with a game for the team in the
+previous 30 days, plus anyone who plays for the team in the game without having played for it in the previous 30
+days. The target is each candidate's minutes, rescaled to 240 team minutes.
+
+A rotation player averages at least 10 minutes over the team's previous 10 games of the season, and an absence is a
+rotation player who did not play. An \emph{arrival} has no game for this team in the previous 365 days. A
+\emph{returner} played for it in the previous 365 days but not the previous 30. Each counts as such for his first 10
+games. The \emph{season-opener window} is a team's first 10 games. Base minutes then come from the player's last 10
+games for the team in the previous season, and everyone else is treated as an arrival.
+
+Absent players and arrivals come from realised participation, not pregame injury reports. Every result is therefore
+conditional and answers the question \emph{given who is available, how are minutes distributed?} The pregame version
+is specified but not yet run (\cref{sec:limits}).
+
+\subsection{Feasible rotations}
+We project every prediction onto the feasible set by water-filling. With $\mathcal{A}$ the available candidates,
+\begin{equation}\label{eq:feasible}
+  m_i = 0 \;\; (i \notin \mathcal{A}), \qquad
+  0 \le m_i \le \min\big(44,\ \max(\text{recent}_i, 10) + 14\big) \;\; (i \in \mathcal{A}), \qquad
+  \textstyle\sum_i m_i = 240 .
+\end{equation}
+We write $\Pi_{240}$ for this projection.
+
+\subsection{Data and splits}
+The data contain 274{,}802 candidate-games over the 2019--20 to 2026--27 seasons (to 26 November 2026) and 16{,}818
+team-games with pair features. Splits are season over season. We train through 2023--24, validate on 2024--25 (early
+stopping and model choice) and test on 2025--26 and 2026--27. Games from 27 November 2026 on are a reserved holdout and
+are never used.
+
+\subsection{Strata and metric}
+We evaluate on test non-absent candidates in five strata: (a) team-games with one rotation absence; (b) two or more;
+(c) team-games with an in-season arrival or returner; (d) the arrival and returner rows themselves; (e) the
+season-opener window. The metric is minutes mean absolute error (MAE) per candidate. Model differences use a paired
+team-game bootstrap (2{,}000 draws) with 95\% intervals, and a model ``improves'' a stratum only if the upper bound of
+its difference is below zero.
+
+\subsection{Pre-registration and re-use}
+For v1, v2 and every follow-up, the questions, arms, metrics and decision rules were committed to the repository before
+the run that produced the results. v0 was written up together with its results. The follow-ups in
+\cref{sec:pick,sec:placebo,sec:calib} were registered after earlier results had been seen, but before their own. The
+test seasons served every version, so results after v0 are on re-used test data and should be read as exploratory.
+\Cref{tab:timeline} lists the order of registration and results.
+
+\input{figs/timeline}
+
+% =====================================================================================================================
+\section{Methods}
+
+\subsection{v0: absence baseline}
+The baseline is gradient boosting on per-candidate features. B0 uses recent minutes renormalised after removing absent
+players. B1 adds availability, start rate, minutes rank, absent minutes and number absent. B2, the working baseline,
+adds the player's own past change in minutes in earlier games without the same absent teammate.
+
+\subsection{v1: hand-built pair features}
+Four arms share the split and the projection (\cref{tab:arms}). Hand-built pair features come from stint data. The
+first is the shared minutes of each pair over the team's previous 10 games relative to independence,
+\begin{equation}\label{eq:sub}
+  \mathrm{sub}_{ij} = 1 - \frac{\mathrm{shared}_{ij}}{\mathrm{on}_i\,\mathrm{on}_j / T},
+\end{equation}
+which is high when $i$ and $j$ rarely share the floor, so that one tends to back up the other. The others are box-role
+similarity and $i$'s past response when $j$ was out. For P2 these are pooled into node features.
+
+\begin{table}[t]
+\centering\small
+\caption{v1 arms.}\label{tab:arms}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Arm & Model & Features \\
+\midrule
+V0 & gradient boosting & B2 (arrivals and openers get base 0 or last season's base) \\
+P1 & gradient boosting & V0 + arrival/returner/opener flags, games since arrival, minutes last 10 anywhere, \\
+   &                   & previous-team rank, last season's minutes per game \\
+P2 & gradient boosting & P1 + pooled hand-built pair features \\
+Z  & pairwise set network & P1 node features + raw pair features \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{v1: pairwise set network}
+\Cref{fig:arch} shows the pairwise set network Z. A node MLP embeds each candidate, $h_i = \phi_{\text{node}}(x_i)$. A
+pair MLP shared across all ordered pairs maps $[h_i, h_j, e_{ij}]$ to a message $\mu_{ij}$. Messages are sum- and
+max-pooled over teammates, and an output MLP predicts raw minutes, which are projected onto the feasible set
+(\cref{eq:feasible}):
+\begin{equation}\label{eq:z}
+  \hat m = \Pi_{240}\Big(\phi_{\text{out}}\big[h_i,\ \textstyle\sum_{j \ne i} \mu_{ij},\ \max_{j\ne i} \mu_{ij}\big]\Big),
+  \qquad \mu_{ij} = \phi_{\text{pair}}(h_i, h_j, e_{ij}).
+\end{equation}
+The model is invariant to player order \citep{zaheer2017deep}. The pair inputs $e_{ij}$ are $\mathrm{sub}_{ij}$ and a
+has-data flag, role similarity, $i$'s past response to $j$'s absence, and $j$'s absent flag, arrival flag, base and
+recent minutes. We use width 64, AdamW and an L1 loss on available candidates, with early stopping on the validation
+season. In v1, absent teammates are masked out of message passing.
+
+\input{figs/arch}
+
+\subsection{v2: absent-player messages and a share head}
+Z1 refits v1's Z and reproduces it exactly. Z2 lets absent teammates send messages, though they still receive no
+prediction or loss. Z3 adds a share head over available players,
+\begin{equation}\label{eq:share}
+  \hat m_i = b_i + F\cdot\mathrm{softmax}_i(s),
+\end{equation}
+where $F$ is the sum of absent players' base minutes. A softmax can put most of $F$ on one player directly.
+
+\subsection{v2: archetypes}
+A second question asked whether BORIS archetype mixes (6 offensive and 5 defensive shares per player, from tracking
+data, point in time) help for arrivals and openers. Tracking exists only for 2025--26 and 2026--27, so this used a
+separate design (train January--March 2026, validate April 2026 to season end, test 2026--27) with a shuffled-archetype
+placebo arm.
+
+\subsection{Predicting the main beneficiary}
+The units are one-absence team-games with at least 5 minutes of freed gain and at least 5 available candidates. With
+$b_i$ the base minutes, the freed gain $G$ and the label $y$ are
+\begin{equation}\label{eq:gain}
+  G = \textstyle\sum_{i \in \mathcal{A}} \max(m_i - b_i, 0), \qquad
+  y = \arg\max_{i \in \mathcal{A}} \,(m_i - b_i).
+\end{equation}
+We call $y$ the \emph{top gainer}. There are 3{,}408 training games, 683 validation games and 765 test games. The arms
+are uniform (U); the candidate with the highest $\mathrm{sub}_{ij}$ to the absent player, i.e.\ the like-for-like
+backup (Hsub); the largest past response to this player's absences (Hresp); the argmax of Z2's predicted gain; a
+conditional logit (CL); a gradient-boosted classifier normalised within team-game (G); and the pairwise set network
+with one logit per candidate, softmax and cross-entropy (T). The primary comparison is top-1 accuracy of each learned
+arm minus Z2, Bonferroni-adjusted.
+
+\subsection{Placebo and calibration}
+To measure concentration without an absence we compute the same statistics on team-games with no absent rotation
+player, with the same filters. For T we report reliability and expected calibration error (ECE)
+\citep{guo2017calibration}.
+
+% =====================================================================================================================
+\section{Results}
+
+\subsection{Gains: arrivals, returners and openers}\label{sec:gains}
+
+\input{figs/mae}
+
+\begin{table}[t]
+\centering\small
+\caption{Minutes MAE per non-absent candidate, test seasons (v1). Bold: best.}\label{tab:mae}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Stratum & Rows & V0 & P1 & P2 & Z \\
+\midrule
+(a) one rotation absence & 11{,}535 & 4.60 & 4.49 & 4.43 & \textbf{4.09} \\
+(b) two or more & 15{,}550 & 5.83 & 5.52 & 5.33 & \textbf{4.86} \\
+(c) team-games with an arrival or returner & 33{,}080 & 5.05 & 4.85 & 4.73 & \textbf{4.34} \\
+(d) arrival and returner rows & 8{,}482 & 5.17 & 4.76 & 4.63 & \textbf{3.89} \\
+(e) season-opener window & 9{,}263 & 6.43 & 4.73 & 4.45 & \textbf{3.75} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\Cref{tab:mae} and \cref{fig:mae} report minutes error for the four v1 arms. Node features from a player's previous
+team and last season (P1 against V0) reduce error in every stratum, from $-0.11$ minutes in one-absence games to
+$-1.70$ at season openers.
+
+\subsection{Substitutes and learned pairs}\label{sec:pairs}
+
+Hand-built pair features reduce error in absence games ($-0.06$ in (a), $-0.19$ in (b)). The pairwise set network
+beats them in every stratum (Z $-$ P2: $-0.34$, $-0.47$, $-0.39$, $-0.74$, $-0.70$), and both test seasons agree. A
+post-hoc check addressed a loss confound, since Z uses absolute error and the boosting arms squared error. P2 refit
+with absolute error is still beaten by Z in every stratum ($-0.13$ to $-0.81$, all intervals below zero).
+
+We locate Z's edge by splitting rows on whether the candidate played. Of the test rows, 24--27\% (53\% in stratum d)
+are candidates who did not play. On those rows MAE is 3.40 for P2, 2.23 for P2 with absolute error and 1.56 for Z. On
+rows where the player played, P2 is as good or better (4.80 / 4.94 / 4.99 in stratum a), except at season openers,
+where Z is better (5.16 / 5.33 / 4.82). Most of the learned model's advantage is recognising which fringe players will
+not play given who else is available.
+
+\subsection{The concentration gap}\label{sec:conc}
+
+\input{figs/conc}
+
+\begin{table}[t]
+\centering\small
+\caption{v2 arms, test seasons. Concentration: 765 one-absence games (actual 40.4\%).}\label{tab:v2}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+ & Z1 (v1) & Z2 sees absent & Z3 share head & P2 \\
+\midrule
+Share of predicted gain to the top gainer & 14.0\% & 14.5\% & 14.1\% & 12.3\% \\
+\quad vs Z1 (95\% CI) & & $+0.5$ ($-0.3$, $+1.2$) & $+0.1$ ($-0.7$, $+0.8$) & \\
+MAE (a) one absence & 4.091 & \textbf{4.060} & 4.075 & 4.428 \\
+MAE (b) two or more & 4.855 & \textbf{4.819} & 4.839 & 5.328 \\
+MAE (d) arrival / returner rows & 3.889 & \textbf{3.811} & 3.863 & 4.631 \\
+MAE (e) season openers & \textbf{3.751} & 3.770 & 3.804 & 4.452 \\
+MAE top gainer / everyone else & 9.66 / 3.71 & 9.54 / 3.69 & 9.71 / 3.69 & 10.16 / 4.04 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+In one-absence games the actual top gainer takes about 40\% of the freed minutes, while each model gives that same
+player 8--14\% of its predicted gain (\cref{fig:conc}a). Neither v2 change closes the gap (\cref{tab:v2}). Letting the
+network see the absent player moves the share by $+0.5$ points (CI $-0.3$ to $+1.2$), and the softmax share head by
+$+0.1$ ($-0.7$ to $+0.8$). Z2 slightly improves MAE in strata (a), (b) and (d), with intervals below zero. The share
+head is worse at openers ($+0.053$, CI $+0.017$ to $+0.090$).
+
+The error is concentrated on one player per game (\cref{fig:conc}b). MAE is about 9.6 minutes on the top gainer
+against about 3.7 on everyone else. \jaden{credit for suggesting this diagnostic.} The models predict the rest of the
+rotation well and do not pick out the player who gets the big increase.
+
+\subsection{Archetypes}
+
+BORIS mixes cover 58\% of training and 78\% of test rows. On arrivals and openers combined (6{,}233 rows),
+archetypes minus no archetypes is $+0.015$ (CI $-0.014$ to $+0.044$), and minus shuffled archetypes $+0.010$ ($-0.013$
+to $+0.035$), so archetypes do not help. A design flaw found after the results limits this test. The January--March
+training window contains no season openers, so no arm learned them (opener MAE about 11.3 for all three). The usable
+evidence is the 1{,}522 arrival rows (4.20 vs 4.14, CI $-0.05$ to $+0.18$), which show no sign of help, though the
+evidence is weak.
+
+\subsection{Can the main beneficiary be predicted?}\label{sec:pick}
+
+\input{figs/pick}
+
+\Cref{fig:pick} compares the beneficiary arms. Under the pre-registered rule the beneficiary is predictable beyond the
+point model. Top-1 accuracy minus Z2 is $+4.4$ points for T ($+0.9$, $+8.0$), against $-2.4$ ($-5.8$, $+1.3$) for CL
+and $+0.3$ ($-3.3$, $+4.3$) for G. The level is low. T puts on average 14.1\% probability on the actual top gainer (log
+loss 2.375 vs 2.690 uniform). The like-for-like backup, the player who least often shares the floor with the absent
+one, is right 10\% of the time against 6\% by chance. Using T's probabilities to reallocate Z2's predicted total gain
+is worse on every measure (concentration 9.7\% vs 14.5\%; MAE 5.71 vs 4.07), because an expected-value allocation of a
+diffuse probability spreads minutes further.
+
+\subsection{Placebo: concentration without an absence}\label{sec:placebo}
+
+\input{figs/placebo}
+
+\begin{table}[t]
+\centering\small
+\caption{Concentration with and without an absence (2019--20 to 2026--27; both groups: at least 5 available candidates
+and at least 5 minutes of upward deviation).}\label{tab:placebo}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+ & One player out & Nobody out \\
+\midrule
+Team-games & 4{,}856 & 2{,}929 \\
+Total upward deviation (min) & 24.2 & 17.6 \\
+Top gainer's gain (min, mean / median) & 9.7 / 8.7 & 7.5 / 6.7 \\
+Top gainer's share of upward deviation & 41.5\% & 44.6\% \\
+Top-2 share & 66\% & 70\% \\
+Players gaining at least 3 min & 3.1 & 2.4 \\
+Share of upward deviation to starters & 41\% & 46\% \\
+Top gainer is a starter & 32\% & 41\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\Cref{fig:placebo} and \cref{tab:placebo} compare one-absence games with games where nobody is out, applying the same
+filters to both. Even when nobody is out, one player exceeds his usual minutes by 7.5 minutes and takes 45\% of all
+upward deviation, through foul trouble, blowouts, matchups and similar causes. An absence adds 6.6 minutes of upward
+deviation in total and 2.2 minutes (CI 2.0 to 2.4) to the top gainer. The top share is stable across seasons, at
+41--43\% in every full season (\cref{fig:seasons}). The absent player's role shapes where the minutes go. When a
+starter is out (2{,}699 games), starters receive 34\% of the gain and the top gainer is a starter 24\% of the time.
+When a bench player is out (2{,}157), the figures are 50\% and 43\%.
+
+\input{figs/seasons}
+
+\subsection{Calibration of the beneficiary model}\label{sec:calib}
+
+\input{figs/calib}
+
+T meets the pre-registered criterion of ECE at most 0.02 with no bin of at least 100 rows off by more than 5 points
+(\cref{fig:calib}). Its probabilities can be reported as they are.
+
+% =====================================================================================================================
+\section{Discussion}
+
+\subsection{``Next man up'' is mostly noise}
+The concentration gap looked like a modelling failure, with coaches giving about 40\% of freed minutes to one player
+and models about 14\%. Three lines of evidence say otherwise. Architecture changes aimed directly at the gap do not
+move it (\cref{sec:conc}). A model built only to name the beneficiary does so one time in four (\cref{sec:pick}). The
+same shape, one player with a big night taking 40--45\% of all upward deviation, appears in games with no absence at
+all, in every season (\cref{fig:placebo,fig:seasons}). An absence adds about two minutes to the top gainer. The other
+seven and a half are the normal spread of minutes around their usual level (foul trouble, blowouts, matchups, hot
+hands), which no pregame model can foresee. A point forecast that minimises absolute error \emph{should} spread an
+absent player's minutes over the plausible replacements. Matching the realised 40\% would require knowing who gets the
+big night.
+
+\subsection{Coaches replace by role, not by a predictable individual}
+There is a role-level response. When a starter is out, the extra minutes lean to the bench, and starters' share of
+upward deviation falls from 46\% to 34\%. The individual like-for-like backup, the player who least often shares the
+floor with the absent one, is right 10\% of the time against 6\% by chance. Rotation reshuffling, not one-for-one
+substitution, is the better description. \jaden{coaching-literature framing.}
+
+\subsection{What to report}
+For a minutes model feeding a ratings model, the spread point forecast is the right input. The calibrated beneficiary
+probability is a separate output for anyone asking ``who benefits from this absence?'', such as lineup planning,
+fantasy or player props. It should sit next to the minutes forecast, not be folded into it, since folding it in made
+minutes error worse on every measure.
+
+\subsection{What the learned model learns}
+The pairwise network is the best minutes model, but much of its gain is recognising which fringe players will not
+play given who else is available. For players who do play, hand-built substitution features are about as good, except
+at season openers, where pair information about a new roster helps most. \tocheck{whether this changes for Z2; only
+v1's Z was decomposed.}
+
+\subsection{Implications for player-impact models}
+In v0, better minutes improved team log loss conditional on absences (0.57718 $\to$ 0.57086 with point-in-time DUNCAN
+ratings, 2025--26, 822 games). v1 and v2 have not yet been pushed through the team forecast. \jaden{link to DUNCAN and
+GroupWAR.}
+
+\section{Limitations}\label{sec:limits}
+\begin{itemize}\setlength\itemsep{1pt}
+  \item All results are conditional on participation. A genuinely pregame version, using injury-report status, is
+        specified but not run, and the size of the conditioning advantage is unknown. A prospective shadow test of
+        the v0 recipe is running \tocheck{scored-game count}.
+  \item The 2025--26 and 2026--27 seasons were the test seasons for every version, so results after v0 are on re-used
+        test data.
+  \item Some elements are post hoc. The loss-confound decomposition (\cref{sec:pairs}) and the matched placebo filter
+        (\cref{sec:placebo}) were not pre-specified, and the beneficiary, placebo and calibration analyses were
+        registered after the v2 results. An earlier, unmatched placebo (no gain filter on the no-absence games) gave
+        the same reading (7.2 vs 9.7 minutes).
+  \item The archetype test had no season openers in the tracking-era training window, so its null is weak.
+  \item The top-gainer label is noisy, since the top gainer can be incidental. Top-1 accuracy has a ceiling well below
+        100\%, which is part of the finding but also limits what the pick model can show.
+\end{itemize}
+
+\section{Future work}
+We plan to run the pregame availability benchmark and push v1/v2 minutes through the team forecast, to score the
+shadow test prospectively, and to re-test archetypes with openers in training. We also plan to model the minutes
+distribution directly, with quantiles or a mixture over who gets the big night, so that scenario simulations draw
+realistically concentrated rotations instead of spread means. \jaden{hockey comparison as a separate paper.}
+
+\section{Conclusion}
+Forecasting minutes after a roster change is a problem worth modelling directly. In IGGY, features for arrivals and
+openers and a pairwise set network cut error by 11--42\% against a strong boosted baseline. The best-known feature of
+real rotations, one player absorbing most of a missing teammate's minutes, is mostly the ordinary shape of
+game-to-game variation rather than a predictable coaching decision. Minutes forecasts should spread, and who benefits
+most is a calibrated probability, not a point forecast.
+
+\section*{Reproducibility}
+{\sloppy Code and protocols are in the \texttt{court-model} repository: \texttt{iggy\_minutes.py}, \texttt{iggy\_v1.py},
+\texttt{iggy\_v2.py}, \texttt{iggy\_pick.py}, \texttt{iggy\_reshuffle.py}, \texttt{iggy\_placebo\_matched.py}; protocol
+and result documents \texttt{IGGY\_MINUTES.md}, \texttt{IGGY\_V1.md}, \texttt{IGGY\_V2.md}, \texttt{IGGY\_PICK.md}.
+\jaden{data availability statement.}\par}
+
+\bibliographystyle{plainnat}
+\bibliography{refs}
+
+\end{document}

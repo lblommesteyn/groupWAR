@@ -1,49 +1,47 @@
 \section{Related work}\label{sec:related}
 
-\paragraph{Measuring individual defense.} Plus-minus ratings estimate a player's defensive value from the scoring
-margin of the lineups he plays in \citep{rosenbaum2004measuring,sill2010improved}; modern public models such as RAPTOR
-\citep{silver2019raptor} and DARKO \citep{medvedovsky2026darko} add box-score and tracking information, but defense
-remains the noisier half. Tracking-based metrics look at what happens near a defender. The closest by name is
-FiveThirtyEight's DRAYMOND (Defensive Rating Accounting for Yielding Minimal Openness by Nearest Defender;
-\citealp{silver2019draymond}), a rating in points per 100 possessions that credits each shot to its nearest defender
-and rewards defenders whose shots are contested. Our model was briefly called DRAYMOND too, and was renamed to avoid the
-clash. The two answer different questions: FiveThirtyEight's DRAYMOND grades the openness of shots after the fact;
-BOWEN asks where a defender stands relative to where his team's scheme would put him, on every frame, whether or not a
-shot follows. \citet{franks2015characterizing} infer who is guarding whom from tracking data and build spatial measures of defensive skill on top of the inferred matchups; \citet{keshri2019automatic} also infer
-defensive assignments, as an input to event detection. BOWEN deliberately does not use a matchup model; assignments
-are part of what it cannot see (\cref{sec:meaning}).
+Plus-minus ratings estimate a player's defensive value from the scoring margin of the lineups he plays in
+\citep{rosenbaum2004measuring,sill2010improved}. Modern public models such as RAPTOR \citep{silver2019raptor} and
+DARKO \citep{medvedovsky2026darko} add box-score and tracking information, but defense remains the noisier half.
+Tracking-based metrics look at what happens near a defender. The closest by name is FiveThirtyEight's DRAYMOND
+(Defensive Rating Accounting for Yielding Minimal Openness by Nearest Defender; \citealp{silver2019draymond}), a rating
+in points per 100 possessions that credits each shot to its nearest defender and rewards defenders whose shots are
+contested. Our model was briefly called DRAYMOND too, and was renamed to avoid the clash. The two answer different
+questions. FiveThirtyEight's DRAYMOND grades the openness of shots after the fact, while BOWEN asks where a defender
+stands relative to where his team's scheme would put him, on every frame, whether or not a shot follows.
+\citet{franks2015characterizing} infer who is guarding whom from tracking data and build spatial measures of defensive
+skill on top of the inferred matchups, and \citet{keshri2019automatic} also infer defensive assignments, as an input to
+event detection. BOWEN deliberately does not use a matchup model, so assignments are part of what it cannot see
+(\cref{sec:meaning}).
 
-\paragraph{Ghosting and generative models of defense.} The idea of comparing a defender with a learned ``ghost'' comes
-from \citet{le2017ghosting} and \citet{le2017coordinated}, who train imitation-learning policies on tracking data to
-predict where defenders would have been, and from interactive tools that synthesise defensive responses to
-a sketched play \citep{seidl2018bhostgusters}. Generative trajectory models for basketball use conditional VAEs
-\citep{felsen2018where}, programmatic weak supervision \citep{zhan2019generating} and graph-based variational recurrent
-models \citep{yeh2019diverse}; relational inference recovers interaction structure from trajectories
-\citep{kipf2018neural}. BOWEN differs in two ways: it predicts a
-static density per frame rather than rolling out a policy, and it is built around an explicit identity that splits
-position into a league part, a team part (a learned possession-level scheme code plus a team-season embedding) and a
-player residual, all from one network with conditioning dropout. We borrow the term ``world model'' loosely from
+Comparing a defender with a learned ``ghost'' comes from \citet{le2017ghosting} and \citet{le2017coordinated}, who
+train imitation-learning policies on tracking data to predict where defenders would have been, and from interactive
+tools that synthesise defensive responses to a sketched play \citep{seidl2018bhostgusters}. Generative trajectory
+models for basketball use conditional VAEs \citep{felsen2018where}, programmatic weak supervision
+\citep{zhan2019generating} and graph-based variational recurrent models \citep{yeh2019diverse}, and relational
+inference recovers interaction structure from trajectories \citep{kipf2018neural}. BOWEN differs in two ways. It
+predicts a static density per frame rather than rolling out a policy, and it is built around an explicit identity that
+splits position into a league part, a team part (a learned possession-level scheme code plus a team-season embedding)
+and a player residual, all from one network with conditioning dropout. We borrow the term ``world model'' loosely from
 \citet{ha2018world}; ours models the defense given the offense, not an environment for planning.
 
-\paragraph{Valuing what happens on the floor.} Expected possession value \citep{cervone2016multiresolution} and its
-deep-learning successors \citep{sicilia2019deephoops} put a point value on each moment of a possession, and space
-models in soccer value where players stand \citep{fernandez2018wide}. These are the natural route from a positioning
-deviation to points. Our own attempt (\cref{sec:value}) uses a much simpler shot-level model and finds nothing; an EPV
-link is future work.
+Expected possession value \citep{cervone2016multiresolution} and its deep-learning successors
+\citep{sicilia2019deephoops} put a point value on each moment of a possession, and space models in soccer value where
+players stand \citep{fernandez2018wide}. These are the natural route from a positioning deviation to points. Our own
+attempt (\cref{sec:value}) uses a much simpler shot-level model and finds nothing, and an EPV link is future work.
 
-\paragraph{Scheme and coverage.} Team defensive scheme is usually studied through labelled actions: ball-screen
-coverages such as switching, going over or under, and trapping can be recognised from tracking data and summarised by
-team \citep{mcintyre2016recognizing}. BOWEN's scheme code is unsupervised; whether it lines up with such coverage labels
-is untested (\cref{sec:future}).
+Team defensive scheme is usually studied through labelled actions. Ball-screen coverages such as switching, going over
+or under, and trapping can be recognised from tracking data and summarised by team \citep{mcintyre2016recognizing}.
+BOWEN's scheme code is unsupervised, and whether it lines up with such coverage labels is untested (\cref{sec:future}).
 
-\paragraph{Methods.} The network uses transformer encoders \citep{vaswani2017attention} and a variational posterior for
-the scheme code \citep{kingma2014auto}. Out-of-fold predictions by two-fold cross-fitting follow the logic of
-\citet{chernozhukov2018double}: every residual we analyse comes from a network that did not train on that game. We score
-densities with the log score \citep{gneiting2007strictly}. The prospective test and the human-review comparison
-follow the argument for fixing analyses before results \citep{nosek2018preregistration,gelman2014statistical}; the
+The network uses transformer encoders \citep{vaswani2017attention} and a variational posterior for the scheme code
+\citep{kingma2014auto}. Out-of-fold predictions by two-fold cross-fitting follow the logic of
+\citet{chernozhukov2018double}, so every residual we analyse comes from a network that did not train on that game. We
+score densities with the log score \citep{gneiting2007strictly}. The prospective test and the human-review comparison
+follow the argument for fixing analyses before results \citep{nosek2018preregistration,gelman2014statistical}, and the
 review will measure agreement with Krippendorff's alpha \citep{krippendorff2019content}.
 
-\paragraph{Our contribution.} A defensive positioning model that separates league, team and player on every tracked
-frame; evidence that the team and player parts are stable and travel the way they should; and a set of negative and
-cautionary results --- no link to points, no rating gain, a residual that is mostly a habit and partly hindsight ---
-that bound what the player part can be called.
+Relative to this work, we contribute a defensive positioning model that separates league, team and player on every
+tracked frame, evidence that the team and player parts are stable and travel the way they should, and a set of
+negative and cautionary results that bound what the player part can be called. These are no link to points, no rating
+gain, and a residual that is mostly a habit and partly hindsight.

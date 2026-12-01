@@ -1,6 +1,6 @@
 \section{Related work}\label{sec:related}
 
-\paragraph{Adjusted plus-minus.} Adjusted plus-minus regresses stint-level scoring margins on indicators for the ten
+Adjusted plus-minus regresses stint-level scoring margins on indicators for the ten
 players on the floor \citep{rosenbaum2004measuring}. The design is badly conditioned because teammates share the floor
 constantly; \citet{sill2010improved} applied ridge regression \citep{hoerl1970ridge} and showed with out-of-sample tests
 that regularisation is what makes the ratings predictive (RAPM). Possession-based variants are reviewed by
@@ -8,7 +8,7 @@ that regularisation is what makes the ratings predictive (RAPM). Possession-base
 \citet{deshpande2016estimating} estimate player impact on win probability rather than on points. DUNCAN keeps the
 ridge-regression core and points-per-100 target of RAPM.
 
-\paragraph{Box-score priors.} Statistical plus-minus regresses plus-minus estimates on box-score statistics; Box
+Statistical plus-minus regresses plus-minus estimates on box-score statistics; Box
 Plus\slash Minus is the best documented example \citep{myers2020bpm}. Most current public metrics combine the two by
 shrinking the plus-minus regression toward a box-score prediction instead of toward zero. Estimated Plus-Minus (EPM)
 is a RAPM with a statistical plus-minus prior built from estimated skills, refit nightly with recent possessions
@@ -17,25 +17,25 @@ regression with luck-adjusted on/off data \citep{narsu2026lebron}. RAPTOR blende
 information \citep{silver2019raptor}. DUNCAN is in this family: its box prior is relearned at every cutoff from that
 cutoff's RAPM, and its luck adjustment is point in time and half strength.
 
-\paragraph{Time-varying ratings.} DARKO \citep{medvedovsky2026darko} is the closest comparator and our benchmark. Its
+DARKO \citep{medvedovsky2026darko} is the closest comparator and our benchmark. Its
 documentation describes a box-score projection system with per-stat exponential decay (decay rates fitted per
 statistic), a modified Kalman filter, and a combination of the two; its DPM rating adds on/off information whose
 weight grows with a player's career. State-space models of team strength go back at least to
 \citet{glickman1998state}, building on \citet{kalman1960new}. We test a full-covariance Kalman filter inside our
 pipeline and per-stat decay in the box prior; neither beats DUNCAN's single recency half-life.
 
-\paragraph{From ratings to forecasts.} Ratings are per-possession rates; a game forecast weights them by expected
+Ratings are per-possession rates; a game forecast weights them by expected
 minutes. FiveThirtyEight documented one such pipeline \citep{paine2018nba}. Our live test uses DARKO's own projected
 minutes for both models, so the comparison isolates the ratings. Combining forecasts from different models often beats
 each one \citep{bates1969combination,clemen1989combining}; our best backtest result is such a combination.
 
-\paragraph{Evaluation.} We score probabilities with log loss, a strictly proper scoring rule
+We score probabilities with log loss, a strictly proper scoring rule
 \citep{gneiting2007strictly}, compare models with paired bootstraps and, where observations are correlated in time,
 a block bootstrap \citep{kunsch1989jackknife}. The backtest seasons were reused for many choices, which inflates
 apparent gains \citep{gelman2014statistical}; the confirmatory test is a prospective one registered before its first
 game \citep{nosek2018preregistration}.
 
-\paragraph{Our contribution.} Relative to this work, we give a fully documented box-prior RAPM that is refit
+Relative to this work, we give a fully documented box-prior RAPM that is refit
 point in time every day, an evaluation against DARKO on six seasons with the ingredients ablated one by one, a set of
 negative results (state-space ratings, physical priors, shot-quality targets, lineup-fit terms, sequence-model priors
 and tracking inputs), and a public, receipted prospective test.
