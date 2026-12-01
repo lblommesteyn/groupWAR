@@ -47,3 +47,42 @@ Metrics: log loss, margin MAE vs final margin. **Decisive:** (P) smooth − base
 - The game harness conditions on realised possessions and lineups (as the existing ABLATE/D1 comparisons), so this
   is not a full pregame forecast even in (P).
 - The step cutoff (20th percentile) is fixed here without tuning; other cutoffs not tried.
+
+## Results (`fam_newunit.py` on the PC, 2026-11-30; results/pop/fam_newunit.json; run once)
+
+**Item 4 (possession level, garbage time excluded; test 2022-23 to 2025-26, 1,257 games).** Both forms chose
+lam_s = 3e4 (lightest in the grid). Step cutoff (training 20th percentile) ≈ 0.97–1.2 across blocks.
+
+| | SSE gain | 95% CI |
+|---|---|---|
+| smooth vs base | +0.0245% | +0.011 .. +0.038 |
+| step vs base | +0.0155% | +0.003 .. +0.029 |
+| **step − smooth (decisive)** | −0.009% | −0.022 .. +0.005 |
+
+Per season, step vs base: 2023 +0.014, 2024 +0.027, 2025 +0.019, 2026 +0.005 (only 2024's CI clears 0).
+Step coefficients: a brand-new offensive five scores **−1.9 points per 100** vs its ratings (−2.5 .. −1.5 across
+the 12 blocks, negative in all); a new defensive five −0.07 (sign flips). Decisions: **the step works, but the two
+forms are equivalent** (the smooth form is nominally better). The smooth form stays the default description; "new
+units lose about 2 points per 100 on offense" is an equally supported way to say it.
+
+**Item 3 (game level, fit on all rows; 655 tuning games, 1,257 test games; base margin vs actual r = 0.465).**
+
+| Test (1,257 games) | Log loss | − base (95% CI) | Margin MAE | − base (95% CI) |
+|---|---|---|---|---|
+| DUNCAN-2 (base) | 0.6206 | | 11.054 | |
+| + smooth, realized lineups (R) | 0.6179 | −0.0028 (−0.0053, −0.0002) | 10.994 | −0.060 (−0.094, −0.027) |
+| + step, realized (R) | 0.6187 | −0.0019 (−0.0035, −0.0005) | 11.023 | −0.031 (−0.052, −0.008) |
+| **+ smooth, pregame expected (P, decisive)** | 0.6197 | −0.0009 (−0.0027, +0.0011) | 11.037 | −0.017 (−0.043, +0.009) |
+| + step, pregame expected (P) | 0.6204 | −0.0002 (−0.0012, +0.0008) | 11.057 | +0.002 (−0.011, +0.016) |
+
+Pre-registered decision: **familiarity does not improve pregame game forecasts** (P CI includes 0). Given the
+lineups actually used, it does help (R), by about the size of DUNCAN's edges elsewhere in ABLATE.
+
+**Reading.**
+- The effect is real at the lineup level and at the game level *if you know which lineups played*, but a team's
+  average familiarity over its last 10 games carries almost none of it: the gain comes from specific unfamiliar
+  units (injury fill-ins, new arrivals, end-of-rotation groups) appearing in a particular game, which a pregame
+  team average cannot see.
+- So for DUNCAN's game forecasts it is not worth adding now; for GroupWAR / lineup evaluation (given lineups) it is.
+  A pregame version would need the expected lineups (IGGY minutes → likely units), not a team average.
+- Exploratory development data (blocks reused from earlier work); holdout and live forecasts untouched.
