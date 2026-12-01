@@ -1,6 +1,6 @@
 # Who plays when the roster changes? Forecasting NBA rotations after absences, arrivals and new seasons
 
-*First draft, 2026-11-30. For rewriting. [JADEN: author order, affiliations, target venue.]*
+*First draft, 2026-11-30. For rewriting. [JADEN: author order, affiliations, target venue.] Authors: Luke Blommesteyn, Jaden Majumdar.*
 
 ## Abstract
 
