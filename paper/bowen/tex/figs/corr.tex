@@ -1,0 +1,30 @@
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=2 by 1, horizontal sep=4.3cm}, sci, width=0.31\linewidth, height=6.2cm,
+  xmin=-0.65, xmax=1.0, xtick={-0.5,0,0.5,1}, ymin=-0.6, ymax=8.6, ytick={0,...,8},
+  xticklabel style={/pgf/number format/.cd, fixed, precision=1}, xlabel={correlation $r$}]
+\nextgroupplot[panel={(a)}, yticklabels={
+  distance: movers, distance: across seasons, distance: split-half 26--27, distance: split-half 25--26,
+  depth: movers, depth: stayers, depth: across seasons, depth: split-half 26--27, depth: split-half 25--26}]
+\draw[g3, line width=.4pt] (axis cs:0,-0.6) -- (axis cs:0,8.6);
+\addplot[only marks, mark=*, mark size=2.0pt, hl, error bars/.cd, x dir=both, x explicit, error bar style={line width=.7pt, hl}, error mark options={mark size=1.3pt, hl}]
+  table[x=r, y=y, x error minus=em, x error plus=ep] {data/corr_a.dat};
+\nextgroupplot[panel={(b)}, yticklabels={
+  help vs interior, on-ball vs perimeter, perimeter vs help, on-ball vs help,
+  mover scheme vs old team$^{*}$, mover scheme vs new team$^{*}$, mover's own scheme, stayer's own scheme, team scheme across seasons}]
+\draw[g3, line width=.4pt] (axis cs:0,-0.6) -- (axis cs:0,8.6);
+\draw[g4, fill=g4] (axis cs:-0.65,-0.45) rectangle (axis cs:1.0,3.45);
+\addplot[only marks, mark=*, mark size=2.0pt, slate, error bars/.cd, x dir=both, x explicit, error bar style={line width=.7pt, slate}, error mark options={mark size=1.3pt, slate}]
+  table[x=r, y=y, x error minus=em, x error plus=ep] {data/corr_b.dat};
+\end{groupplot}
+\end{tikzpicture}
+\caption{What follows the player and what follows the team, with 95\% intervals (bootstrap where saved, marked
+$^{*}$ and the shaded situation rows; Fisher $z$ otherwise). (a) Per-player mean positioning deviation, signed depth
+and unsigned distance: depth is the more reliable of the two and keeps $r = 0.67$ for the 72 players who changed
+teams. (b) Scheme depth follows the team: a team's mean is correlated across seasons, a mover's own scheme depth is
+not (it is negatively correlated with his old one) and matches his new team even when he is left out of the team mean
+(by construction in part; \cref{sec:meaning}). Shaded: the same player's mean deviation in two situations (same
+season); only on-ball and help/rotation share much.}
+\label{fig:corr}
+\end{figure}

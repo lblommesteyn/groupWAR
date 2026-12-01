@@ -1,0 +1,25 @@
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[sci, width=0.62\linewidth, height=6.4cm, xmin=-2.4, xmax=2.8, xtick={-2,-1,0,1,2},
+  ymin=-0.6, ymax=11.6, ytick={0,...,11},
+  yticklabels={Donovan Clingan, Neemias Queta, Ryan Kalkbrenner, Branden Carlson, Robert Williams III, Luke Kornet,
+               Isaiah Collier, Gary Trent Jr., Tyrese Maxey, Stephen Curry, Trae Young, Darius Garland},
+  xlabel={signed depth deviation (ft; $-$ deeper, $+$ higher than the scheme spot)},
+  legend style={at={(1.03,0.5)}, anchor=west}, unbounded coords=discard]
+\draw[g3, line width=.4pt] (axis cs:0,-0.6) -- (axis cs:0,11.6);
+\addplot[only marks, mark=|, mark size=2.6pt, slate, line width=.8pt] table[x=odd, y=y] {data/players.dat};
+\addplot[only marks, mark=|, mark size=2.6pt, slate, line width=.8pt, forget plot] table[x=even, y=y] {data/players.dat};
+\addplot[only marks, mark=*, mark size=2.2pt, hl] table[x=dev, y=y] {data/players.dat};
+\addplot[only marks, mark=o, mark size=2.2pt, warm, line width=.8pt] table[x=nxt, y=y] {data/players.dat};
+\legend{odd / even games, 2025--26, 2026--27}
+\end{axis}
+\end{tikzpicture}
+\caption{Face check: the six named players with the most negative and the six with the most positive mean depth
+deviation in 2025--26 (of 448 player-seasons with at least 4{,}000 defender-frames; players without a name in our
+player table are skipped). Centres sit deeper than their scheme's expected spot; several guards sit
+higher. Ticks: odd- and even-game halves; open circles: the same player in 2026--27 to 22 November. A deviation is
+a tendency relative to the model, not a grade: dropping deeper than the scheme average may be exactly what the
+coach asks of that player.}
+\label{fig:players}
+\end{figure}

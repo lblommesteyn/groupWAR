@@ -1,0 +1,41 @@
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,
+  inb/.style={draw, line width=.5pt, inner sep=3pt, font=\footnotesize, align=left, text width=4.3cm},
+  vec/.style={draw, line width=.5pt, minimum height=6mm, inner sep=3pt, font=\footnotesize, align=center}]
+  % inputs
+  \node[inb] (inp) at (0,0.2)
+    {\textbf{frame $t$}, without defender $k$:\\
+     5 attackers ($x, y, v_x, v_y$, holder, 11-dim descriptor);
+     ball ($x, y, z$); 4 other defenders ($x, y, v_x, v_y$); shot clock, time into possession};
+  \node[inb] (pos) at (0,-1.85)
+    {\textbf{whole possession}, without $k$:\\ the same tokens at every frame ($\le 24$ s at 2.5 Hz)};
+  % top row: decoder and output
+  \node[blk] (dec) at (8.6,0.2) {frame transformer\\[-2pt]{\footnotesize 3 layers + query token}};
+  \node[blk, draw=hl, fill=hl!6] (out) at (12.1,0.2) {Gaussian for $y_{k,t}$\\[-2pt]{\footnotesize v1: one; v2, v3: 3-mixture}};
+  \draw[arr] (inp) -- (dec); \draw[arr] (dec) -- (out);
+  % middle row: scheme encoder and conditioning token
+  \node[blk] (zenc) at (4.35,-1.85) {per-frame encoder\\[-2pt]{\footnotesize + biGRU over time}};
+  \node[vec, draw=hl, fill=hl!8] (z) at (6.6,-1.85) {$z \in \mathbb{R}^8$ {\scriptsize(VAE)}};
+  \node[blk, draw=hl, fill=hl!6] (cond) at (8.6,-1.85) {condition\\[-2pt]{\footnotesize token}};
+  \draw[arr] (pos) -- (zenc); \draw[arr] (zenc) -- (z); \draw[arr] (z) -- (cond);
+  \draw[arr] (cond) -- (dec);
+  % bottom row: embeddings
+  \node[vec, dashed] (tm) at (4.35,-3.2) {team {\scriptsize(v3)}};
+  \node[vec, draw=hl, fill=hl!8] (ts) at (6.6,-3.2) {team-season};
+  \node[vec, dashed, draw=warm] (pl) at (8.6,-3.2) {defender {\scriptsize(v3)}};
+  \node[vec, draw=slate, fill=slatelight!50] (no) at (11.1,-1.85) {``no scheme''};
+  \draw[arr] (tm) -- node[above, font=\scriptsize] {$+$} (ts);
+  \draw[arr] (ts.north east) -- (cond.south west);
+  \draw[arr, warm] (pl) -- node[right, font=\scriptsize, warm] {drop w.p.\ 0.5} (cond);
+  \draw[arr, slate] (no) -- node[below, font=\scriptsize, slate!80!black] {w.p.\ 0.3} (cond);
+\end{tikzpicture}
+\caption{The BOWEN network. A decoder (top) reads the current frame without defender $k$ and a conditioning token,
+and outputs a Gaussian (v1) or a three-component Gaussian mixture (v2, v3) for $k$'s position. The token combines an
+8-dimensional possession scheme code $z$, inferred by a VAE encoder from the whole possession of the other nine
+players, with a team-season embedding; v3 adds a team embedding and a defender embedding (dashed), each shrunk toward
+zero with a learned spread. In training the token is replaced by a learned ``no scheme'' token with probability 0.3,
+so one network gives the league baseline and the scheme-conditioned spot; in v3 the defender term is also dropped
+with probability 0.5, giving a third readout. Width 128; KL weight 0.01; 12{,}000 steps of 192 possessions.}
+\label{fig:arch}
+\end{figure}

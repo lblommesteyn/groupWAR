@@ -1,0 +1,19 @@
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[sci, width=0.6\linewidth, height=4.6cm, xbar, bar width=7pt, bar shift=0pt, xmin=0, xmax=55, xtick={0,10,20,30,40,50},
+  ymin=-0.6, ymax=5.6, ytick={0,...,5},
+  yticklabels={Tracking glitch ($>35$ ft/s), Assignment swap or switch, Ball in the air ($>9$ ft), Defense not set (first 2 s),
+               Other (unexplained), Dead ball (shot clock frozen)},
+  xlabel={share of misses over 15 ft (\%)}, nodes near coords, nodes near coords style={font=\scriptsize},
+  every node near coord/.append style={/pgf/number format/.cd, fixed, precision=1}]
+\addplot[draw=none, fill=slate] coordinates {(1.0,0) (2.8,1) (2.9,2) (16.0,3) (47.2,5)};
+\addplot[draw=none, fill=warm] coordinates {(30.2,4)};
+\end{axis}
+\end{tikzpicture}
+\caption{Why big misses happen, v1: the 1.45 million defender-frames (8.4\% of all) where the expected spot is more
+than 15 ft from the actual one, assigned to the first matching rule in the order tracking glitch, dead ball, assignment
+swap, ball in the air, defense not set. Nearly half are dead-ball frames, which motivated the live-only training in v2;
+about 30\% have no mechanical explanation and are candidates for the human review.}
+\label{fig:causes}
+\end{figure}

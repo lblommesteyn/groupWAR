@@ -1,0 +1,34 @@
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=2 by 1, horizontal sep=3.0cm}, sci, height=4.8cm]
+\nextgroupplot[panel={(a)}, width=0.33\linewidth, xmin=-0.36, xmax=0.06, xtick={-0.3,-0.2,-0.1,0},
+  xticklabel style={/pgf/number format/.cd, fixed, precision=1},
+  ymin=-0.6, ymax=3.6, ytick={0,1,2,3},
+  yticklabels={v3 scheme+player $-$ B, v3 scheme $-$ B, B mixture $-$ v1, A live-only $-$ v1},
+  xlabel={$\Delta$ mean NLL (nats per frame)}]
+\draw[g3, line width=.4pt] (axis cs:0,-0.6) -- (axis cs:0,3.6);
+\addplot[only marks, mark=*, mark size=2.1pt, hl, error bars/.cd, x dir=both, x explicit, error bar style={line width=.8pt, hl}, error mark options={mark size=1.4pt, hl}]
+  coordinates {(-0.064,0) +- (0.0015,0) (-0.011,1) +- (0.001,0) (-0.314,2) +- (0.011,0)};
+\addplot[only marks, mark=*, mark size=2.1pt, warm, error bars/.cd, x dir=both, x explicit, error bar style={line width=.8pt, warm}, error mark options={mark size=1.4pt, warm}]
+  coordinates {(0.013,3) +- (0.002,0)};
+\nextgroupplot[panel={(b)}, width=0.36\linewidth, xmin=2.6, xmax=4.9, xtick={2.75,3.25,3.75,4.25,4.75},
+  xticklabel style={/pgf/number format/.cd, fixed, precision=2},
+  ymin=-0.6, ymax=3.6, ytick={0,1,2,3},
+  yticklabels={Perimeter stay-home, Help / rotation, Interior, On ball},
+  xlabel={mean NLL, live frames}, legend style={at={(1.02,0.5)}, anchor=west}]
+\addplot[only marks, mark=square*, mark size=1.7pt, slatelight!60!slate] coordinates {(4.735,0) (3.023,1) (3.427,2) (3.245,3)};
+\addplot[only marks, mark=*, mark size=1.9pt, slate] coordinates {(4.143,0) (2.81,1) (3.115,2) (2.933,3)};
+\addplot[only marks, mark=diamond*, mark size=2.6pt, hllight!80!hl] coordinates {(4.135,0) (2.79,1) (3.122,2) (2.915,3)};
+\addplot[only marks, mark=triangle*, mark size=2.2pt, hl] coordinates {(4.091,0) (2.76,1) (3.009,2) (2.884,3)};
+\legend{v1, B mixture, v3 scheme, v3 + player}
+\end{groupplot}
+\end{tikzpicture}
+\caption{v2 and v3 against v1, on the same 13.4 million live-play defender-frames (out-of-fold, same game folds).
+(a) Differences in mean negative log-likelihood of where the defender stood, with 95\% game-bootstrap intervals (900
+games); lower is better. Training on live frames only does nothing (slightly worse); the three-option mixture is a
+much better density; the hierarchical team levels add little and the defender level most of v3's gain. (b) Mean NLL by
+defensive situation (A, not shown, is within 0.02 of v1 everywhere). Perimeter stay-home frames remain by far the
+hardest.}
+\label{fig:v2}
+\end{figure}

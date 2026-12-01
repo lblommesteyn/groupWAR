@@ -1,0 +1,26 @@
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=2 by 1, horizontal sep=1.8cm}, sci, height=4.6cm]
+\nextgroupplot[panel={(a)}, width=0.5\linewidth, xmin=0, xmax=30, xtick={0,5,10,15,20,25,30},
+  ymin=0, ymax=20, ytick={0,5,10,15,20}, xlabel={distance from predicted to actual spot (ft)},
+  ylabel={defender-frames (\%)}, legend style={at={(0.98,0.98)}, anchor=north east}]
+\addplot[const plot mark mid, slate, dashed, line width=.8pt] table[x=x, y=baseline] {data/misshist.dat};
+\addplot[const plot mark mid, hl, line width=1.0pt] table[x=x, y=scheme] {data/misshist.dat};
+\legend{league baseline, scheme-conditioned}
+\node[font=\scriptsize, anchor=north east, align=right] at (rel axis cs:0.98,0.7) {last bin: 29 ft and over};
+\nextgroupplot[panel={(b)}, width=0.42\linewidth, xmin=0, xmax=24, xtick={0,4,8,12,16,20,24},
+  ymin=0, ymax=18, ytick={0,5,10,15}, xlabel={seconds into the possession}, ylabel={miss (ft)},
+  legend style={at={(0.5,0.62)}, anchor=north}]
+\addplot[hl, mark=*, mark size=1.4pt] table[x=x, y=median] {data/misstime.dat};
+\addplot[hllight!80!hl, dashed, mark=square*, mark size=1.2pt, mark options={solid}] table[x=x, y=p90] {data/misstime.dat};
+\legend{median, 90th percentile}
+\end{groupplot}
+\end{tikzpicture}
+\caption{How far the expected spot is from where defenders stood, v1, all 17.2 million out-of-fold defender-frames
+(live and dead ball). (a) Distribution of the miss, 1-ft bins: conditioning on the scheme moves mass from the tail to
+the first three feet (median 3.40 $\to$ 3.27 ft, 90th percentile 14.27 $\to$ 13.67 ft). (b) Miss by time into the
+possession (2-s bins): largest in the first two seconds, while the defense is still setting, and again late in the
+shot clock, where frames are few.}
+\label{fig:error}
+\end{figure}

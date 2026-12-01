@@ -1,0 +1,10 @@
+y key r em ep n boot
+8 tsd 0.649 0.272 0.169 30 0
+7 sown_stay 0.618 0.089 0.075 222 0
+6 sown_move -0.310 0.195 0.226 72 0
+5 snew_lso 0.887 0.062 0.041 72 1
+4 sold_lso -0.363 0.186 0.219 72 1
+3 onball_vs_help 0.382 0.062 0.058 784 1
+2 perimeter_vs_help 0.199 0.067 0.065 807 1
+1 onball_vs_perimeter 0.009 0.071 0.071 771 1
+0 help_vs_interior -0.016 0.069 0.068 817 1

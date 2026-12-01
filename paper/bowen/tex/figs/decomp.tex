@@ -1,0 +1,55 @@
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=0.16cm,y=0.16cm,
+  att/.style={circle, draw=g1, fill=white, line width=.5pt, minimum size=3.2mm, inner sep=0pt, font=\scriptsize},
+  dfd/.style={circle, draw=g2, fill=g4, line width=.4pt, minimum size=3.2mm, inner sep=0pt},
+  spot/.style={circle, minimum size=2.6mm, inner sep=0pt, line width=.7pt}]
+  % ---------------------------------------------------------------- (a) half court, offense attacks the rim at right
+  \begin{scope}
+  \draw[g2, line width=.5pt] (0,-25) rectangle (47,25);
+  \draw[g2, line width=.4pt] (47,-8) rectangle (28,8);                      % lane
+  \draw[g2, line width=.4pt] (28,6) arc[start angle=90, end angle=270, radius=6];  % free-throw circle, outer half
+  \draw[g2, line width=.4pt] (47,-22) -- (32.8,-22) arc[start angle=-112.1, end angle=-247.9, radius=23.75] -- (47,22);
+  \fill[warm] (41.75,0) circle (0.7);                                       % rim
+  \node[font=\scriptsize, g1, anchor=west] at (42.6,1.6) {rim};
+  % attackers (ball with 1)
+  \node[att] (a1) at (14,4) {1}; \fill[warm] (15.6,5.6) circle (0.55);
+  \node[att] (a2) at (22,-17) {2}; \node[att] (a3) at (44.5,-20) {3};
+  \node[att] (a4) at (36,6) {4}; \node[att] (a5) at (24,18) {5};
+  % other defenders (seen by the model)
+  \node[dfd] at (17,3) {}; \node[dfd] at (39,-17) {}; \node[dfd] at (36.5,3) {}; \node[dfd] at (27,14) {};
+  % the three spots for defender k (guarding 2)
+  \node[spot, draw=slate, fill=slatelight] (L) at (29,-15) {};
+  \node[spot, draw=hl, fill=hllight] (S) at (33,-10) {};
+  \node[spot, draw=warm, fill=warm!25] (Y) at (25.5,-14.5) {};
+  \draw[arr, slate!80!black] (L) -- (S);
+  \draw[arr, warm] (S) -- (Y);
+  \draw[slate!70, dashed, line width=.35pt] (S) ellipse (4.2 and 3.0);
+  \node[font=\scriptsize, slate!70!black, anchor=north] at (L.south) {$\mu^{\text{league}}$};
+  \node[font=\scriptsize, hl, anchor=south west, inner sep=1pt] at (S.north east) {$\mu^{\text{scheme}}$};
+  \node[font=\scriptsize, warm, anchor=south east, inner sep=1pt] at (Y.north west) {$y$};
+  \node[font=\small, anchor=south west] at (0,26.2) {(a) one frame, defender $k$ guarding 2};
+  \end{scope}
+  % ---------------------------------------------------------------- (b) the decomposition
+  \begin{scope}[xshift=10.4cm, yshift=0.2cm, x=1cm, y=1cm]
+  \node[blk, draw=slate, fill=slatelight!45, minimum width=3.9cm, align=left] (b1) at (0,2.6)
+    {\textbf{League baseline} $\mu^{\text{league}}_{k,t}$\\[-1pt]{\footnotesize ``no scheme'' token: any team}};
+  \node[blk, draw=hl, fill=hl!7, minimum width=3.9cm, align=left] (b2) at (0,1.05)
+    {\textbf{Scheme shift} $\mu^{\text{scheme}}_{k,t} - \mu^{\text{league}}_{k,t}$\\[-1pt]{\footnotesize possession code $z$ + team-season}};
+  \node[blk, draw=warm, fill=warm!6, minimum width=3.9cm, align=left] (b3) at (0,-0.5)
+    {\textbf{Positioning deviation} $y_{k,t} - \mu^{\text{scheme}}_{k,t}$\\[-1pt]{\footnotesize the player (habit, role, error, noise)}};
+  \draw[arr] (b1) -- (b2); \draw[arr] (b2) -- (b3);
+  \node[font=\small, anchor=south west] at (-2.0,3.35) {(b) three parts of where $k$ stands};
+  \node[font=\footnotesize, align=left, anchor=north west, text width=4.1cm] at (-2.0,-1.25)
+    {v3 splits the scheme into team and team-season levels and adds a defender level, so part of the deviation becomes
+     a modelled player habit.};
+  \end{scope}
+\end{tikzpicture}
+\caption{The BOWEN decomposition. (a) A schematic frame: the model sees the five attackers, the ball, the shot clock
+and the other four defenders (gray), but not defender $k$. It predicts where $k$ stands twice: with a ``no scheme''
+token (league baseline, gray) and conditioned on his team's scheme (blue; dashed ellipse: the predicted spread). His
+actual spot is orange. (b) The identity $y = \mu^{\text{league}} + (\mu^{\text{scheme}} - \mu^{\text{league}}) +
+(y - \mu^{\text{scheme}})$ attributes the three terms to the league, the team and the player. The positioning
+deviation is a residual; whether it is a mistake is not identified by the model (\cref{sec:meaning}).}
+\label{fig:decomp}
+\end{figure}

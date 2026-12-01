@@ -1,0 +1,526 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{newtxtext,newtxmath}
+\usepackage[margin=1in]{geometry}
+\usepackage{microtype}
+\usepackage{booktabs,array,multirow}
+\usepackage{amsmath}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage[font=small,labelfont=bf,labelsep=period]{caption}
+\usepackage{subcaption}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc,fit,backgrounds,shapes.geometric,decorations.pathreplacing,shadows}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepgfplotslibrary{groupplots,fillbetween}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=hl,citecolor=hl,urlcolor=hl]{hyperref}
+\usepackage[capitalise,noabbrev]{cleveref}
+
+% ---------------------------------------------------------------- figure style (journal conventions, as in the IGGY paper)
+\definecolor{hl}{HTML}{2B6CB0}        % accent: the model of interest
+\definecolor{hllight}{HTML}{9CC3EA}
+\definecolor{slate}{HTML}{8A95A5}
+\definecolor{slatelight}{HTML}{D5DAE1}
+\definecolor{warm}{HTML}{C05621}      % what actually happened / the player
+\definecolor{g1}{HTML}{4A5568}
+\definecolor{g2}{HTML}{8A95A5}
+\definecolor{g3}{HTML}{C3CAD4}
+\definecolor{g4}{HTML}{EEF1F5}
+
+\newcommand{\jaden}[1]{\textcolor{warm}{\textsf{\small[JADEN: #1]}}}
+\newcommand{\tocheck}[1]{\textcolor{warm}{\textsf{\small[CHECK: #1]}}}
+
+\pgfplotsset{
+  sci/.style={
+    axis lines*=left, axis line style={line width=.5pt},
+    tick style={line width=.5pt, black}, tick align=outside, major tick length=2.5pt,
+    xtick pos=bottom, ytick pos=left,
+    tick label style={font=\footnotesize}, label style={font=\small},
+    legend style={draw=none, fill=none, font=\footnotesize, row sep=-1pt}, legend cell align=left,
+    every axis plot/.append style={line width=.7pt},
+    scaled ticks=false, clip=false,
+  },
+  panel/.style={after end axis/.append code={
+    \node[anchor=south west, font=\small\bfseries, inner sep=0pt] at (rel axis cs:-0.12,1.05) {#1};}},
+  barlegend/.style={area legend, legend image code/.code={\draw[##1, line width=.4pt] (0cm,-0.08cm) rectangle (0.28cm,0.1cm);}},
+}
+
+\tikzset{
+  blk/.style={draw, line width=.5pt, inner sep=4pt, align=center, font=\small, minimum height=7mm},
+  arr/.style={-{Latex[length=5pt,width=3.5pt]}, line width=.5pt},
+  lbl/.style={font=\footnotesize, align=center},
+}
+
+\title{\textbf{BOWEN: Benchmark Of Where Each defender Needs-to-be}\\[4pt]
+\large Separating league, scheme and player in NBA defensive positioning,\\ and what the player part is not}
+\author{Luke Blommesteyn \and Jaden Majumdar\\[2pt]
+\jaden{author order; co-author on this one, or acknowledged?}\\ \jaden{affiliations; target venue}}
+\date{First draft --- 30 November 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent Where a defender stands depends on three things: what any NBA defender would do in that situation, what
+his team's scheme asks for, and the player himself. BOWEN (Benchmark Of Where Each defender Needs-to-be) is a
+transformer world model trained on player tracking from 900 games of the 2025--26 and 2026--27 seasons that
+separates the three. For every defender and frame it predicts his position from everything except his own position,
+twice: with a ``no scheme'' token (the league baseline) and conditioned on a possession-level scheme code and a
+team-season embedding. Across 17.2 million out-of-fold defender-frames, knowing the scheme lowers mean error from 5.81
+to 5.59 ft. The player residual (the positioning deviation) is stable: a player's mean signed depth deviation
+correlates 0.83 and 0.72 across split halves and 0.75 across seasons, and keeps $r = 0.67$ for 72 players who changed
+teams, while scheme depth follows the team. A three-component mixture improves the density by 0.31 nats per frame, and
+adding a learned defender level is worth about five times as much as a team hierarchy (0.052 vs 0.011 nats), so much of the
+deviation is a modelled player habit. Three results bound what the deviation means. It is not linked to points: in
+43{,}541 shot possessions, deviation coefficients are near zero and change sign between folds. It does not improve a
+plus-minus rating as a defensive prior (stint $R^2$ gain $+0.00005$, CI $-0.00007$ to $+0.00017$). And the scheme code is
+inferred from the whole possession, so the expected spot partly sees the future. BOWEN is therefore a scouting
+description of how a defender positions relative to his team, not a measure of defensive quality. A blinded human
+review and a prospective test on games captured after training are specified, with their decision rules fixed in
+advance, and have not yet been scored.
+\end{abstract}
+
+% =====================================================================================================================
+\section{Introduction}
+
+Watch a possession and ask where the weak-side corner defender should be. The answer depends on the league (everyone
+sinks toward the paint when the ball is driven), on the team (some schemes stay attached to shooters, some send help
+early), and on the player (some always lean a step deeper). Defensive metrics built from box scores or plus-minus mix
+the three together, and tracking-based metrics usually grade outcomes near a defender --- how open his shots were
+--- rather than where he stood \citep{silver2019draymond,franks2015characterizing}.
+
+BOWEN models position directly. A transformer predicts where defender $k$ stands at each frame from the five
+attackers, the ball, the shot clock and the other four defenders, but never from $k$'s own position or identity
+(v1). A conditioning token carries his team's scheme; with probability 0.3 in training it is replaced by a ``no
+scheme'' token, so the same network also gives a league baseline. The identity
+\begin{equation}\label{eq:decomp}
+  y_{k,t} \;=\; \underbrace{\mu^{\text{league}}_{k,t}}_{\text{league}}
+  \;+\; \underbrace{\big(\mu^{\text{scheme}}_{k,t} - \mu^{\text{league}}_{k,t}\big)}_{\text{scheme shift: team}}
+  \;+\; \underbrace{\big(y_{k,t} - \mu^{\text{scheme}}_{k,t}\big)}_{\text{positioning deviation: player}}
+\end{equation}
+then attributes each defender's spot to three sources (\cref{fig:decomp}). The model is named for Bruce Bowen, who
+was where the Spurs' scheme needed him; it was briefly called DRAYMOND, a name FiveThirtyEight had already given to an
+unrelated 2019 defensive metric \citep{silver2019draymond}.
+
+The obvious hope is that the third term measures execution: a defender far from where his scheme wants him is making a
+mistake. This paper tests that hope from several directions and mostly does not find support for it. The deviation
+is a stable property of the player that travels with him to a new team, which is what a skill would do; it is also
+what a habit or a role would do. It has no detectable link to points and does not help a rating. The paper's
+contribution is the decomposition, evidence that its team and player parts behave as they should, and a careful
+account of what the player part can and cannot be called.
+
+\paragraph{Contributions.}
+\begin{itemize}\setlength\itemsep{1pt}
+  \item \textbf{A one-network decomposition of defensive position} into league, scheme and player parts, with
+        conditioning dropout and two-fold cross-fitting by game, so every residual is out of sample
+        (\cref{sec:model}).
+  \item \textbf{Evidence that the parts behave as labelled}: knowing the scheme lowers error; the player part is
+        reliable within and across seasons and follows movers; the scheme part follows the team
+        (\cref{sec:v1,sec:stable}).
+  \item \textbf{v2 and v3 refinements}: a mixture head and a hierarchical team/defender model; after the mixture,
+        the defender level is the largest gain and the team levels add little (\cref{sec:v2}).
+  \item \textbf{Negative results and a diagnosis of the misses}: no link to points, no rating gain, hindsight in the
+        expected spot, and where large misses come from (\cref{sec:value,sec:miss,sec:meaning}).
+  \item \textbf{Pre-specified tests still to run}: a blinded human review and a prospective test on games captured
+        after training, both with decision rules committed before any result (\cref{sec:pending}).
+\end{itemize}
+
+\input{figs/decomp}
+
+\input{related}
+
+% =====================================================================================================================
+\section{Data}\label{sec:data}
+
+\paragraph{Tracking.} Player and ball positions for the 2025--26 season from 19 January 2026 (654 games to 13 June
+2026: 563 regular-season, 6 play-in and 85 playoff games) and for 2026--27 from opening night to 22 November 2026 (246
+games), from two public web feeds converted to one format (centre-court origin, feet). Both feeds are sampled at 5 Hz;
+for this model frames are thinned to 2.5 Hz. \tocheck{the explainer site says ``25 Hz positions''; the repository's
+format notes say 5 Hz.} \jaden{data availability statement: the 2026--27 feed's robots.txt disallows automated access;
+the games were a one-off download.}
+
+\paragraph{Possessions.} The ball holder is the nearest player within 4 ft of a ball below 8 ft. A possession is a run
+of frames in which every holder belongs to one team, cropped to its half-court part and kept if that part lasts at
+least 4 s, up to 24 s. Coordinates are rotated so the offense attacks the rim at $(41.75, 0)$. This gives 167{,}649
+half-court possessions (117{,}040 and 50{,}609), 60 team-seasons, and 17{,}241{,}100 defender-frames in which all ten
+players are located.
+
+\paragraph{Live and dead ball.} A frame is \emph{dead ball} if the shot clock has not moved over the last two frames
+(free throws, timeouts, inbounds); 13{,}439{,}165 defender-frames are live and 3{,}801{,}935 dead. ``Early season''
+below means a team's first 10 tracked games in a season (4{,}143{,}255 live frames); for 2025--26 these are in January.
+
+\paragraph{Attacker descriptors.} Each attacker carries 11 standardised numbers per player-season: three-point
+attempts per 36 minutes, shrunk three-point percentage ($K=150$ attempts), free-throw attempts, assists and rim
+attempts per 36, and his six BORIS offensive role shares (our possession-level archetype mixture). They are computed
+from each full season, so they include games after the frame being predicted (\cref{sec:limits}).
+
+\paragraph{Defensive situations.} For breakdowns, each defender-possession is labelled from his tracking features:
+\emph{on ball} (guarding the handler at least 40\% of the time), else \emph{interior} (in the paint at least half the
+time), else \emph{perimeter stay-home} (mean distance to the rim at least 22 ft), else \emph{help / rotation}. Their
+shares of frames are 16\%, 24\%, 18\% and 42\%.
+
+\paragraph{Cross-fitting.} Games are split at random into two folds (seed 0). Each fold is predicted by a network
+trained on the other, so every prediction in this paper is out of fold by game. Team-season and (in v3) defender
+embeddings are learned from the other fold's games of the same season.
+
+% =====================================================================================================================
+\section{Model}\label{sec:model}
+
+\input{figs/arch}
+
+\paragraph{Decoder.} For defender $k$ at frame $t$, each of the five attackers is a token
+$(x, y, v_x, v_y, \text{holder}, d_{11})$, each of the other four defenders a token $(x, y, v_x, v_y)$, plus a ball
+token $(x, y, z)$, a clock token (shot clock, time into the possession) and a query token that carries the conditioning
+vector. A three-layer transformer encoder \citep{vaswani2017attention} (width 128, 4 heads) reads them and the query
+output gives a 2-D isotropic Gaussian for $k$'s position (v1), or a three-component Gaussian mixture (v2, v3) whose
+``expected spot'' is the mean of the most likely component.
+
+\paragraph{Scheme code.} A second encoder reads the same tokens at every frame of the possession (again without $k$),
+pools each frame, and runs a bidirectional GRU over time; its final state gives a Gaussian posterior for an
+8-dimensional code $z$ with a KL penalty of weight 0.01 \citep{kingma2014auto}. Because $k$ is excluded, one player
+cannot define his own scheme. Because the GRU is bidirectional, $z$ sees the whole possession, including how $k$'s
+teammates reacted later; we return to this in \cref{sec:meaning}.
+
+\paragraph{Conditioning.} The conditioning vector is a linear map of $[z,\ e_{\text{team-season}}]$ (v1, v2). With
+probability 0.3 per training possession it is replaced by a learned ``no scheme'' vector. At prediction time the
+network is run with both, giving $\mu^{\text{scheme}}$ and $\mu^{\text{league}}$ from the same weights.
+
+\paragraph{v3 hierarchy.} v3 writes the team part as $e_{\text{team}} + e_{\text{team-season}}$ and adds a defender
+embedding $e_{\text{def}}$, each level with a Gaussian prior whose spread $\sigma$ is learned (a MAP penalty scaled once
+over all training defender-frames). The defender term is dropped with probability 0.5 in training, so v3 has three
+readouts: league, scheme, and scheme + player. The learned spreads were 0.111 (team), 0.114 (team-season) and 0.089
+(defender).
+
+\paragraph{Training.} AdamW, one-cycle learning rate to $10^{-3}$, 12{,}000 steps of 192 possessions, 6 sampled
+frames per possession, a random target defender per possession, loss = negative log-likelihood (NLL) on valid frames.
+v1 was trained on a local GPU; v2 and v3 on cloud A10G GPUs with the same seed and folds.
+
+\paragraph{Variants.} \Cref{tab:variants} lists the four networks compared below.
+
+\begin{table}[t]
+\centering\small
+\caption{The four BOWEN networks.}\label{tab:variants}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Model & Training frames & Head and conditioning \\
+\midrule
+v1 & all & one Gaussian; $z$ + team-season \\
+A (v2) & live only & one Gaussian; $z$ + team-season \\
+B (v2) & live only & three-component mixture; $z$ + team-season \\
+v3 & live only & mixture; $z$ + team + team-season, + defender (dropped w.p.\ 0.5) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Outputs and labels.} The \emph{scheme shift} is $\mu^{\text{scheme}} - \mu^{\text{league}}$ and the
+\emph{positioning deviation} is $y - \mu^{\text{scheme}}$, both as a distance and as a signed \emph{depth}: the
+defender's distance to the rim minus the expected spot's distance to the rim (positive = higher, further from the
+rim). The v1 evaluation scripts called the deviation ``execution''; after an internal audit we use ``positioning
+deviation'' throughout, because nothing in the model identifies an error (\cref{sec:meaning}).
+
+% =====================================================================================================================
+\section{Results}
+
+\subsection{Knowing the scheme helps, modestly}\label{sec:v1}
+
+\begin{table}[t]
+\centering\small
+\caption{v1 out-of-fold error, all 17{,}241{,}100 defender-frames (live and dead ball), feet. Fall in mean error when the scheme is known: 0.29 ft where the expected spot is within 12 ft of the rim, 0.20 ft
+elsewhere. Mean scheme shift $|\mu^{\text{scheme}} - \mu^{\text{league}}|$: 1.01 ft.}\label{tab:v1}
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+ & Mean & p10 & p25 & Median & p75 & p90 & p99 \\
+\midrule
+League baseline & 5.81 & 1.05 & 1.86 & 3.40 & 7.10 & 14.27 & 30.35 \\
+Scheme-conditioned & \textbf{5.59} & 1.03 & 1.81 & 3.27 & 6.67 & 13.67 & 30.08 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Across all frames, conditioning on the scheme lowers mean error from 5.81 to 5.59 ft (\cref{tab:v1}), about 4\%; the
+two folds agree (training logs of the live-only refit: 5.82 $\to$ 5.61 and 5.83 $\to$ 5.62 ft). The gain is spread
+across the distribution, a little larger in the upper half (\cref{fig:error}a), and slightly larger near the rim than
+on the perimeter. The average scheme shift is about a foot. So the scheme matters, but most of where a defender stands
+is explained by the situation any defender would face; the median miss is about 3.3 ft and one frame in ten misses by
+more than 13.7 ft.
+
+\input{figs/error}
+
+\begin{table}[t]
+\centering\small
+\caption{v1 miss by defensive situation (all frames; situation of the defender-possession).}\label{tab:sit}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Situation & Share of frames & Median & Median (league) & p90 & Over 10 ft & Mean signed depth \\
+\midrule
+On ball & 15.6\% & 3.09 & 3.21 & 14.00 & 16.6\% & $-0.97$ \\
+Interior & 23.9\% & 3.31 & 3.40 & 10.97 & 12.0\% & $-1.29$ \\
+Help / rotation & 42.0\% & 2.73 & 2.86 & 9.19 & 8.8\% & $+0.28$ \\
+Perimeter stay-home & 18.5\% & 6.46 & 6.66 & 22.10 & 36.7\% & $+4.87$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+By situation (\cref{tab:sit}), help and rotation positions are predicted best and perimeter stay-home positions worst:
+the median miss there is twice as large, more than a third of frames miss by over 10 ft, and on average the defender
+is 4.9 ft further from the rim than expected. The model expects perimeter defenders to sink toward the paint more than
+they do. About two thirds of the squared miss is along the court (depth) rather than across it (67\% in live play), except in help
+and rotation, where it is about half.
+
+\subsection{The player part is stable and travels; the scheme part follows the team}\label{sec:stable}
+
+\input{figs/stability}
+
+For each player-season with at least 4{,}000 defender-frames we average the positioning deviation. Signed depth
+deviation is highly reliable (\cref{fig:stability}a, \cref{fig:corr}a): split-half $r = 0.83$ (448 players, 2025--26)
+and 0.72 (342, 2026--27, a partial season), and 0.75 across seasons (294 players). The unsigned distance is less
+reliable (0.66, 0.45, 0.47): how \emph{far} a defender is from his spot is noisier than which \emph{side} of it he is on.
+
+The movers test separates player from team. Of the 294 players in both seasons, 72 changed teams. Their depth
+deviation keeps $r = 0.67$ across seasons, against 0.78 for those who stayed (\cref{fig:stability}b), although the
+expected spot was recomputed under a different scheme. Their scheme depth does the opposite: it is negatively
+correlated with their own previous value ($r = -0.31$; stayers $+0.62$) and matches the new team's mean ($r = 0.89$
+with the player left out of the team mean, 95\% bootstrap CI 0.83 to 0.93; $-0.36$ with the old team's). A team's mean
+scheme depth correlates 0.65 across seasons (30 teams). The scheme result is partly by construction: the scheme spot is
+conditioned on a team-season embedding, so a team-level pattern is built in. The player result is not: nothing in v1
+knows who the defender is.
+
+\input{figs/corr}
+
+The deviation is only partly the same trait across situations (\cref{fig:corr}b). A player's mean deviation when on
+ball correlates 0.38 with his mean in help and rotation, 0.20 between perimeter and help, and about zero for on-ball
+vs perimeter and help vs interior. At the level of single possessions it is mostly situation and noise: on held-out
+games, situation features explain 17.1\% of the variance of possession-level deviation, and adding player identity
+raises that only to 17.7\% (823{,}115 defender-possessions).
+
+\input{figs/players}
+
+A face check (\cref{fig:players}) gives a recognisable picture. The most negative (deeper than expected) depth
+deviations in 2025--26 belong to centres --- Donovan Clingan, Neemias Queta, Ryan Kalkbrenner --- and the most positive to guards such as
+Darius Garland, Trae Young, Stephen Curry and Tyrese Maxey. These are plausibly roles and assignments as much as anything
+a coach would call an error. Several extreme 2025--26 values move toward zero in 2026--27 (Clingan $-1.89 \to -0.48$),
+as extremes selected on one season should.
+
+\subsection{v2 and v3: a better density, and the player is the biggest missing piece}\label{sec:v2}
+
+\begin{table}[t]
+\centering\small
+\caption{v1, v2 and v3 on the same 13{,}439{,}165 live defender-frames (out-of-fold, same folds). Error columns in
+feet for the expected spot; NLL of the actual spot in nats per frame (lower is better).}\label{tab:v2}
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+Model & Median & p90 & p99 & Over 15 ft & Depth $x$ p90 & Across $y$ p90 & NLL \\
+\midrule
+v1 all frames, one spot & 2.95 & 10.77 & 26.8 & 5.6\% & 7.95 & 5.99 & 3.434 \\
+A live only, one spot & 2.95 & 10.65 & 27.2 & 5.5\% & 7.83 & 6.00 & 3.447 \\
+B live only, 3-mixture & 2.94 & 11.30 & 33.1 & 6.6\% & 8.20 & 6.26 & 3.120 \\
+v3 scheme & 2.97 & 11.21 & 33.1 & 6.5\% & 8.14 & 6.23 & 3.109 \\
+v3 scheme + player & \textbf{2.90} & 10.86 & 32.8 & 6.3\% & 7.85 & 6.07 & \textbf{3.057} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\Cref{tab:v2} and \cref{fig:v2} compare the variants on common live frames. NLL differences have 95\% intervals from a
+game bootstrap (900 games).
+
+\emph{Live-only training does nothing} (A $-$ v1: $+0.013$, CI $+0.011$ to $+0.015$; point errors unchanged): dead-ball
+frames were not contaminating predictions in live play.
+
+\emph{The mixture is a much better density} (B $-$ v1: $-0.314$, CI $-0.325$ to $-0.303$), but its point readout is worse
+in the tail (p99 33.1 vs 26.8 ft; more misses over 15 ft): when it picks the wrong option, for example sinking instead
+of staying home, the miss is large. For scoring deviations, the mixture's likelihood is the right object, not its
+single spot.
+
+\emph{The hierarchy's team levels add little} (v3 scheme $-$ B: $-0.011$, CI $-0.012$ to $-0.010$), \emph{while the
+defender level is the largest refinement after the mixture} (v3 scheme + player $-$ B: $-0.064$, CI $-0.065$ to
+$-0.062$; $-0.052$ over v3 scheme), largest for interior frames ($3.122 \to 3.009$ over v3 scheme). The learned spread of
+the defender level (0.089) is of the same order as the team levels'. Knowing who the defender is explains a part of the
+positioning deviation that the scheme does not --- which is what a habit is. The same pattern holds in each team's
+first 10 tracked games (3.173 $\to$ 3.164 $\to$ 3.113). Perimeter stay-home remains the main failure: its depth p90 is
+18.9--20.1 ft for the mixtures (16.3 for v1).
+
+\input{figs/v2}
+
+\subsection{Where the misses come from}\label{sec:miss}
+
+\input{figs/causes}
+
+For v1, 1.45 million defender-frames (8.4\%) miss by more than 15 ft. A rule-based attribution (\cref{fig:causes})
+assigns 47\% to dead-ball frames, 16\% to the first two seconds before the defense is set, about 3\% each to the ball
+being in the air and to assignment swaps or switches, and 1\% to tracking glitches (implied speeds over 35 ft/s); 30\%
+have no mechanical explanation. In a sample of big misses, 1.4\% of defenders were on the floor (height under 1.5 ft),
+against none in ordinary frames. Big misses ($>6$ ft) are split between toward the rim (33\%), away from it (29\%) and
+sideways (38\%). By distance to the ball, the median miss is lowest 4--8 ft from it (2.69 ft) and highest beyond 36 ft
+(5.17 ft), consistent with the perimeter result. Errors fall over the first eight to ten seconds of a possession and rise
+late in the shot clock (\cref{fig:error}b).
+
+\subsection{No link to points, no rating gain}\label{sec:value}
+
+\paragraph{Value model.} For 43{,}541 half-court possessions ending in a tracked shot, we averaged each defender's
+deviation over the window from 3.0 to 0.8 s before release and regressed points scored on location-only expected
+points plus the deviations of the shooter's nearest defender and the four help defenders (distance, too far, too close;
+ridge, cross-fitted by game halves). The coefficients are near zero and unstable (\cref{tab:value}): the on-ball gap
+term is $-0.0004$ in one fold and $+0.0046$ in the other. Per-player ``value'' built from them is reliable (split-half
+0.63 and 0.43, across seasons 0.73, 275 players), most likely because it inherits the reliability of the deviations
+themselves; with coefficients this close to zero and of unstable sign it carries no information about points.
+
+\begin{table}[t]
+\centering\small
+\caption{Points per shot possession on deviations, ridge coefficients by fold (points per foot), with location-only
+expected points as a covariate. 43{,}541 shot possessions.}\label{tab:value}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+ & \multicolumn{3}{c}{Shooter's defender} & \multicolumn{3}{c}{Help defenders (sum)} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+Fold & distance & too far & too close & distance & too far & too close \\
+\midrule
+0 & $-0.0004$ & $-0.0016$ & $-0.0031$ & $+0.0008$ & $-0.0008$ & $-0.0004$ \\
+1 & $+0.0046$ & $-0.0038$ & $-0.0077$ & $-0.0002$ & $+0.0012$ & $-0.0025$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Rating prior.} Our plus-minus rating (DUNCAN) shrinks toward a box-score prior. At five cutoffs inside the
+tracked seasons, we regressed what the box prior misses on defense on each player's pre-cutoff BOWEN features (depth and
+distance deviation, near and far from the rim, scheme depth), added the fit to the defensive prior, refit, and scored
+stints in the following 30 days. Stint $R^2$ moved from 0.006363 to 0.006410 ($+0.00005$; game-clustered 95\% CI
+$-0.00007$ to $+0.00017$). The cross-validated $R^2$ of the feature regression was 0.001 to 0.057 across cutoffs. BOWEN
+is not part of the rating. \tocheck{the saved result on the PC was written before the rename (arm key
+\texttt{duncan2\_draymond}); confirm it is the same code as \texttt{ms\_bowen\_prior.py}.}
+
+\paragraph{Where BOWEN does enter.} The team scheme part has one downstream use. Players who change teams are pulled
+toward their box prior; a candidate rule sets each mover's defensive pull from the distance between his old and new
+teams' BOWEN scheme depth, together with an offensive term from BORIS roles. With BOWEN networks retrained only on
+games before each cutoff (out-of-fold error 5.42--5.54 ft with scheme vs 5.65--5.76 ft baseline), the rule beat a flat
+pull on mover stints at the 2026 trade deadline and 2026 offseason (gain CI $+0.000062$ to $+0.000188$; a reversed
+placebo was worse). This is two events, combines BOWEN with BORIS, and is pre-registered for the 2027 deadline; it is
+not evidence about the player part.
+
+% =====================================================================================================================
+\section{What the positioning deviation can be called}\label{sec:meaning}
+
+Three facts limit the interpretation.
+
+\paragraph{Hindsight in the expected spot.} The scheme encoder is bidirectional over the whole possession. The code
+$z$ at frame $t$ therefore knows how the other four defenders moved later --- including how they reacted to $k$'s own
+mistake. If $k$ is beaten and a teammate rotates, the code can absorb the rotation, and the expected spot can move
+toward where $k$ ended up. Part of the scheme gain may be hindsight, and the deviation may understate real errors. The
+fix, a causal encoder over frames up to $t$, has not been run.
+
+\paragraph{No identity, so habits are in the residual.} In v1 the model does not know who $k$ is. A centre who always
+drops deeper than his teammates would at the same spot, because that is his assignment, shows up as a stable negative
+depth deviation. In v3, a learned defender term is the largest refinement after the mixture head. A stable deviation
+is a tendency; it is not shown to be quality.
+
+\paragraph{No assignment, no coaching call, no game state.} The model does not see whom $k$ is guarding, the play
+call, the score or the time remaining. A deviation can be an error, an acceptable alternative (sinking vs staying
+attached), a deliberate assignment the model cannot see, or a habit.
+
+We therefore label the outputs \emph{expected positioning} and \emph{positioning deviation} and do not call the
+deviation ``execution quality'', ``mistake'' or ``out of position''. Whether it can be called that is a question for
+the human review (\cref{sec:pending}).
+
+% =====================================================================================================================
+\section{Pre-specified tests not yet scored}\label{sec:pending}
+
+\input{figs/timeline}
+
+\paragraph{Blinded human review.} A set of 100 half-court possessions, all out of fold: 8 for each of 4 situations
+$\times$ 3 within-situation deviation tertiles, plus 4 random, one highlighted defender each, shown as tracking replays
+with no BOWEN values, strata, game identifiers or dates. Reviewers label the situation, the assignment, acceptable
+alternatives, execution quality (1--5) and their uncertainty. The rule, committed before any label exists: the
+deviation may be called execution quality only if Spearman's correlation between mean human quality and negative
+deviation is positive with a 95\% bootstrap interval above 0 \emph{and} the AUC of deviation for breakdowns (quality
+$\le 2$) has an interval above 0.5, overall and in at least three of the four situations. Agreement between at least
+two reviewers is measured with Krippendorff's alpha \citep{krippendorff2019content}. No labels have been collected.
+\jaden{would you review the 100 possessions (about 2--3 hours)? we need at least two reviewers, ideally one coach or
+scout.}
+
+\paragraph{Prospective test.} The A, B and v3 networks were frozen (weights hashed) after training on data through 22
+November 2026 and are scored on games captured live from 27 November. A reproduction gate re-predicted 150 held-out
+possessions per fold and model and matched the saved predictions on all 30{,}335 rows per model (largest differences
+0.031 ft and 0.008 nats, float16 rounding). The primary comparison is v3 scheme + player minus B scheme in mean
+live-frame NLL, paired game bootstrap, and it ``holds'' only if the 95\% interval is entirely below zero; it is
+analysed once 150 eligible games exist. On the first 11 captured games, an input check (no model output) found
+possession counts and lengths close to the training season (198.4 vs 205.7 possessions per game; 85\% vs 87\% of
+frames with a known holder), and every defender and team had a trained embedding. \tocheck{eligible-game count at
+submission.}
+
+% =====================================================================================================================
+\section{Discussion}
+
+\paragraph{A decomposition that behaves.} The parts of \cref{eq:decomp} do what their names say in the tests we can
+run without labels. The scheme part is a property of the team: it is stable for a team across seasons and changes when
+a player moves. The player part is a property of the player: stable within and across seasons and carried to a new
+team. And a model that is told who the defender is gains more from that than from a richer team hierarchy. As a description of \emph{how} a
+defender positions relative to his team --- deeper, higher, more attached --- BOWEN is consistent and recognisable.
+
+\paragraph{A residual is not a grade.} Everything that makes the deviation look like a skill also fits a habit or a
+role, and the two tests that could tell them apart from data alone came back empty: no relation to points on the shots
+that followed, and no improvement to a plus-minus rating. Some of this may be power (two seasons, a coarse shot-level
+value model), but several coefficients change sign between folds. The honest reading is that BOWEN is a
+scouting tool: it can say that a player sits two feet higher than his scheme's average defender in that spot, and a
+coach can say whether that is what he wants.
+
+\paragraph{The mixture changes what a deviation is.} With one Gaussian, a deviation is a distance to a single spot. With
+a mixture, a defender can be close to an acceptable option that is not the most likely one. Deviation scoring should
+use likelihood under the mixture (``how unusual was this position for this team in this situation?''), not the
+distance to the top component, whose tail errors are worse than v1's.
+
+\paragraph{Perimeter stay-home is the open problem.} The largest misses are perimeter defenders who stay attached to
+shooters when the model expects them to sink. This is where assignment (who is the shooter, and is he dangerous?) matters
+most, and the attacker descriptors only partly capture it.
+
+\section{Limitations}\label{sec:limits}
+\begin{itemize}\setlength\itemsep{1pt}
+  \item \textbf{Hindsight.} The bidirectional scheme encoder sees the whole possession (\cref{sec:meaning}); the causal
+        ablation has not been run.
+  \item \textbf{Leakage in inputs and folds.} Attacker descriptors are computed from full seasons. Folds are random by
+        game across both seasons, so a prediction for a January game can come from a network trained on later games
+        (positions only, never outcomes); the chronological retrains used for the mover rule are the exception.
+  \item \textbf{Short and uneven data.} One partial season (from mid-January, including 91 play-in and playoff games)
+        and the first five weeks of another; two different feeds, with 2026--27 converted to the 2025--26 format.
+        Reliability in 2026--27 is lower partly because the season is short.
+  \item \textbf{No pre-registration for v1--v3.} The decomposition checks, value model, rating prior and v2/v3 were
+        written up with their results; all used the same two seasons. Only the human review and the prospective test
+        have rules fixed in advance (\cref{tab:timeline}), and neither has been scored.
+  \item \textbf{Correlation intervals.} Intervals for the split-half, cross-season and mover correlations use the Fisher
+        approximation on player-season means and ignore uncertainty in the model itself; split-half correlations are
+        not Spearman--Brown corrected.
+  \item \textbf{Value model.} A shot-level ridge with a 2.2-s window and location-only expected points is a weak test;
+        possessions without a shot, and deviations that prevent shots, are not valued.
+  \item \textbf{Situation labels} come from simple thresholds on tracking features, not from coverage labels.
+\end{itemize}
+
+\section{Future work}\label{sec:future}
+Score the human review and the prospective test; train a causal scheme encoder and compare error and reliability; score
+deviations by mixture likelihood rather than distance; link deviations to possession value with EPV
+\citep{cervone2016multiresolution} instead of shot outcomes; check whether the unsupervised scheme code separates
+labelled pick-and-roll coverages (drop, switch, blitz, show), which our repository already detects; add matchup
+assignment as an input for perimeter defenders. \jaden{the 2015--16 SportVU release would give a third season and a
+fully independent test; is that conversion still planned?}
+
+\section{Conclusion}
+BOWEN separates where an NBA defender stands into a league baseline, a team scheme and a player residual, from one
+network with conditioning dropout and out-of-fold predictions. The scheme helps modestly, follows the team, and has one
+downstream use in handling players who change teams. The player residual is stable and follows the player --- and has
+no detectable link to points or to a better rating, sees part of the future through its scheme code, and is partly
+captured by a learned defender term, i.e.\ a habit. It describes how a defender positions; it does not yet say who
+defends well.
+
+\paragraph{Reproducibility.}\sloppy{} Code in the \texttt{court-model} repository: \texttt{traj\_export.py},
+\texttt{world\_desc.py}, \texttt{world\_model.py} (v1; \texttt{WM\_LIVE}, \texttt{WM\_MIX}, \texttt{WM\_HIER} for v2/v3),
+\texttt{bowen\_modal.py}, \texttt{bowen\_eval.py}, \texttt{bowen\_v2\_eval.py}, \texttt{bowen\_v2\_boot.py},
+\texttt{bowen\_diagnostics.py}, \texttt{bowen\_miss\_report.py}, \texttt{bowen\_value.py}, \texttt{ms\_bowen\_prior.py},
+\texttt{bowen\_review.py}, \texttt{bowen\_review\_compare.py}, \texttt{bowen\_prospective.py}; documents
+\texttt{BOWEN\_V2.md}, \texttt{BOWEN\_REVIEW.md}, \texttt{BOWEN\_PROSPECTIVE.md}, \texttt{AUDIT.md}. Figure data:
+\texttt{paper/bowen/make\_data.py}. \jaden{data availability statement.}
+
+\bibliographystyle{plainnat}
+\bibliography{refs}
+
+\end{document}
