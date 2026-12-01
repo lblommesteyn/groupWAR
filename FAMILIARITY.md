@@ -72,3 +72,15 @@ real but small (+0.015%). The comparison above uses the S1 figure.
   |margin| ≥ 20 in the 4th quarter) is the obvious check before reading this as "chemistry".
 - Weaker in the latest season (2026, CI includes 0); 2027 blocks were not in the every-3rd sample.
 - Predictive, not causal (coaches choose who plays together).
+
+## Follow-up: garbage-time check (protocol, recorded 2026-11-30 after the result above, before running it)
+
+Question: is the familiarity effect just thrown-together units playing in garbage time?
+- **Garbage-time row:** stint starts in the 4th quarter or overtime (t0 ≥ 2,160 s) with |score margin| ≥ 20 at the
+  stint start. Secondary, broader definition: second half (t0 ≥ 1,440 s) with |margin| ≥ 15.
+- **Re-run:** identical to the run above (same blocks, familiarity still counted from all rows), but garbage rows are
+  dropped from both the ridge fit and the scored test rows; lam_s re-chosen on 2020-21/2021-22 by the same rule.
+- **Descriptive:** share of possessions that are garbage time, by familiarity quartile.
+- **Decision:** the familiarity effect "survives garbage-time exclusion" if the chosen arm's test CI lower bound > 0
+  under the primary definition. Report the offense coefficient alongside; if it falls by more than half, say so
+  even if the CI clears zero.
