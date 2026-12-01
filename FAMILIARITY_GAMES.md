@@ -76,7 +76,7 @@ units lose about 2 points per 100 on offense" is an equally supported way to say
 | + step, pregame expected (P) | 0.6204 | −0.0002 (−0.0012, +0.0008) | 11.057 | +0.002 (−0.011, +0.016) |
 
 Pre-registered decision: **familiarity does not improve pregame game forecasts** (P CI includes 0). Given the
-lineups actually used, it does help (R), by about the size of DUNCAN's edges elsewhere in ABLATE.
+lineups actually used, it does help (R).
 
 **Reading.**
 - The effect is real at the lineup level and at the game level *if you know which lineups played*, but a team's
