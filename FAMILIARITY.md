@@ -40,3 +40,35 @@ the fitted coefficients (expected sign: positive on offense, negative on points 
 - Familiarity is confounded with coaches' choices: good units get more time together, and the ratings only
   partly absorb that; a positive result is predictive, not causal.
 - One summary of familiarity (mean pair log time); other forms (whole-unit minutes, recency) not tested.
+
+## Results (`pop_familiar.py` on the PC, 2026-11-30; results/pop/familiar.json; run once)
+
+12 blocks (every 3rd), 486,651 stint rows. Tuning (2020-21, 2021-22) chose lam_s = 3e4, the lightest penalty in the
+grid (grid not extended). Test 2022-23 to 2025-26 blocks, 1,257 games.
+
+| Test | SSE gain vs base | 95% CI |
+|---|---|---|
+| All rows (chosen 3e4) | **+0.024%** | +0.010 .. +0.038 |
+| Movers (chosen arm) | +0.027% | −0.004 .. +0.059 |
+| By season 2023 / 2024 / 2025 / 2026 | +0.044 / +0.033 / +0.024 / −0.007 | 2026 CI −0.030 .. +0.014 |
+
+Every heavier-penalty arm also clears zero on all test rows. Pre-registered decision: **familiarity predicts lineup
+success beyond the player ratings.**
+
+Size: offense coefficient +0.97 points per 100 per unit of familiarity (range across blocks +0.75 .. +1.16, positive in
+all 12); defense −0.12 (points allowed; sign flips between blocks, −0.41 .. +0.22). Possession-weighted familiarity
+quartiles 1.58 / 2.32 / 3.00 (10th–90th percentile 0.93–3.51), so an established unit (90th) vs a thrown-together one
+(10th) is worth about **+2.5 points per 100 on offense**, nothing clear on defense. For scale, the skill-synergy terms
+(AUDIT S1) gave +0.015% SSE on the full harness; familiarity is of the same order.
+
+**Correction to the protocol's "Why":** it says skill-based synergies "did not help"; AUDIT S1 records them as
+real but small (+0.015%). The comparison above uses the S1 figure.
+
+**Reading and caveats.**
+- Real but small in variance terms (stint outcomes are mostly noise), and the offense effect is consistent across
+  blocks. It is the first group-level variable here that adds something on top of individual ratings in this form.
+- **Main confound, not tested:** unfamiliar units are over-represented in garbage time and end-of-bench minutes, where
+  effort and opponent context differ in ways player ratings do not capture. A garbage-time exclusion (stints with
+  |margin| ≥ 20 in the 4th quarter) is the obvious check before reading this as "chemistry".
+- Weaker in the latest season (2026, CI includes 0); 2027 blocks were not in the every-3rd sample.
+- Predictive, not causal (coaches choose who plays together).
