@@ -139,3 +139,11 @@ model's 24% top-1.
 overconfident). Mean top probability 25.2% vs top-1 accuracy 23.8%. Pre-registered rule: **calibrated enough to
 report** (ECE ≤ 0.02, worst bin with ≥ 100 rows off by 4.7 pts). The probabilities can be shown as "chance this
 player is the main beneficiary" as they are.
+
+### F1 robustness: matched placebo (`iggy_placebo_matched.py`, 2026-11-30; post hoc, flagged while drafting the paper)
+
+The placebo above did not apply the absence games' ≥ 5 min positive-gain filter. With it applied to both groups
+(no-absence 2,929 games, one-absence 4,856): top gainer's gain 7.52 vs 9.68 min (difference +2.16, CI +1.96..+2.36),
+top share 44.6% vs 41.5%, total positive gain 17.6 vs 24.2, top gainer is a starter 41% vs 32%. The reading is
+unchanged: an absence adds about 2 minutes to the top gainer on top of ~7.5 minutes of ordinary night-to-night
+variation. Per-game statistics: `results/iggy_pick/placebo_games.csv`.
