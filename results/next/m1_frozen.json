@@ -1,0 +1,55 @@
+{
+ "protocol": "DUNCAN_NEXT.md M1 (2e5eb53)",
+ "criterion": "pooled calibrated game log loss, tuning blocks 2020-21 + 2021-22",
+ "grid": [
+  0.0,
+  0.5,
+  1.0
+ ],
+ "chosen_s": {
+  "M1a": 0.5,
+  "M1b": 1.0
+ },
+ "tuning": {
+  "m1a_0.0": {
+   "log_loss": 0.6251151528216501,
+   "d_vs_duncan2": 0.0,
+   "stint_r2": 0.005044135114093629
+  },
+  "m1b_0.0": {
+   "log_loss": 0.623405672193957,
+   "d_vs_duncan2_pre": 0.0,
+   "games": 1853
+  },
+  "m1a_0.5": {
+   "log_loss": 0.6235393898549466,
+   "d_vs_duncan2": -0.0015757629667035261,
+   "stint_r2": 0.00506542006952404
+  },
+  "m1b_0.5": {
+   "log_loss": 0.6211445489689151,
+   "d_vs_duncan2_pre": -0.0022611232250419537,
+   "games": 1853
+  },
+  "m1a_1.0": {
+   "log_loss": 0.6237203397135238,
+   "d_vs_duncan2": -0.0013948131081263292,
+   "stint_r2": 0.004825043616995317
+  },
+  "m1b_1.0": {
+   "log_loss": 0.6205219530267596,
+   "d_vs_duncan2_pre": -0.002883719167197301,
+   "games": 1853
+  }
+ },
+ "mech_lams": {
+  "tov": 3.0,
+  "ft": 3.0,
+  "rim": 3.0,
+  "three": 3.0,
+  "oreb": 0.3,
+  "efg": 3.0
+ },
+ "ridge_lam": 1000.0,
+ "train_days": 1095
+}
