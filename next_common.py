@@ -194,10 +194,11 @@ def ll(p, y):
     return -np.log(np.clip(np.where(y == 1, p, 1 - p), 1e-9, 1))
 
 
-def compare(arm, ref='duncan2', which='test', arm_key='p', ref_key='p', arm_dir=None, ref_dir=None, darko=True):
+def compare(arm, ref='duncan2', which='test', arm_key='p', ref_key='p', arm_dir=None, ref_dir=None, darko=True,
+            darko_dir='darko'):
     """Pooled comparison over blocks: log loss, stint R2, margin RMSE; arm - ref and arm - darko_cal, paired game
     bootstrap (2000 draws, seed 0; the same draws for every metric)."""
-    A = load_arm(arm_dir or arm, which); R = load_arm(ref_dir or ref, which); D = load_arm('darko', which) if darko else None
+    A = load_arm(arm_dir or arm, which); R = load_arm(ref_dir or ref, which); D = load_arm(darko_dir, which) if darko else None
     ok = [i for i in range(len(A)) if A[i] is not None and R[i] is not None]
     assert len(ok) == len(A), f'missing blocks for {arm}/{ref}: {[i for i in range(len(A)) if i not in ok]}'
     cat = lambda L, k: np.concatenate([L[i][k] for i in ok])
@@ -211,7 +212,7 @@ def compare(arm, ref='duncan2', which='test', arm_key='p', ref_key='p', arm_dir=
     L = {k: ll(v, y) for k, v in p.items()}
     mh = {k: cat(L_, 'mhat') for k, (L_, _) in arms.items() if all('mhat' in L_[i] for i in ok)}
     sse = {k: cat(L_, 'sse') for k, (L_, _) in arms.items() if all('sse' in L_[i] for i in ok)}
-    sst = cat(R, 'sst')
+    sst = cat(R, 'sst') if sse else None
     N = len(y); rng = np.random.default_rng(0); bs = rng.integers(0, N, (2000, N))
     ci = lambda v: [float(x) for x in np.percentile(v, [2.5, 97.5])]
     out = dict(games=int(N), blocks=len(ok), log_loss={k: float(v.mean()) for k, v in L.items()},

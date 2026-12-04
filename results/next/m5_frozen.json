@@ -1,0 +1,25 @@
+{
+ "protocol": "DUNCAN_NEXT.md M5 (2e5eb53)",
+ "free_parameters": "none (gamma fit rolling, point-in-time, inside each block)",
+ "features": [
+  "rest_home",
+  "rest_away",
+  "b2b_home",
+  "b2b_away",
+  "travel_away",
+  "tz_away"
+ ],
+ "rest_cap": 3,
+ "travel_units": "great-circle km / 1000",
+ "tz": "signed hours, + = moved east, US DST rule, Phoenix no DST",
+ "ridge_C": 1.0,
+ "standardise": "on the gamma training pool",
+ "intercept": "none beyond the model calibration (offset)",
+ "gamma_pool": "test games of all earlier ms_bench blocks (out-of-sample calibrated forecasts), before the block cutoff",
+ "margin": "model margin prediction + ridge(alpha 1.0) of its residual on the same features, same pool",
+ "arms": {
+  "m5_duncan2_sched": "vs duncan2",
+  "m5_darko_sched": "vs darko_cal"
+ },
+ "code": "next_m5.py"
+}
