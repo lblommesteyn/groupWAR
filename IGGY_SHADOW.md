@@ -34,6 +34,9 @@ only after the AVAIL_BENCH reproduction gate passes, since that gate is what sho
 saved B2. Its SHA-256 is added to this file and to HOLDOUT.md before the first shadow forecast. Every shadow file
 records that hash, the pm forecast's SHA-256 and the report PDF's SHA-256.
 
+**Frozen 2026-12-04 (after the reproduction gate passed, before any shadow forecast):** `b2_frozen.pkl` SHA-256
+`641ee5e9dfc9adf33b9aedbbf3a6290ccb8ffb58c135a2b9ce2c710c43e332cb` (143,553 training rows, trained 2026-12-04 23:03 UTC on the PC).
+
 ## Scoring (fixed now)
 
 - **Games:** every game with a pm PC forecast and a shadow forecast that both have a valid pre-tip receipt

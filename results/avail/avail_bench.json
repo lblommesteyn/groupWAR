@@ -1,0 +1,273 @@
+{
+ "protocol": "AVAIL_BENCH.md",
+ "smoke": false,
+ "evidence": "retrospective development evidence, not prospective validation",
+ "reproduction_gate": {
+  "none": {
+   "rows": 7496,
+   "saved_rows": 7496,
+   "B0": 5.415,
+   "B0_saved": 5.415,
+   "B2": 4.035,
+   "B2_saved": 4.035
+  },
+  "single": {
+   "rows": 11442,
+   "saved_rows": 11442,
+   "B0": 5.642,
+   "B0_saved": 5.642,
+   "B2": 4.502,
+   "B2_saved": 4.502
+  },
+  "multi": {
+   "rows": 15328,
+   "saved_rows": 15328,
+   "B0": 6.465,
+   "B0_saved": 6.465,
+   "B2": 5.583,
+   "B2_saved": 5.583
+  },
+  "keys": {
+   "reconstructed_rows": 231832,
+   "reconstructed_duplicates": 0,
+   "saved_rows": 231832,
+   "saved_duplicates": 0
+  },
+  "per_row": {
+   "rows_both": 231832,
+   "only_reconstructed": 0,
+   "only_saved": 0,
+   "max_abs_diff": 0.0
+  },
+  "tolerance_mae": 0.005,
+  "passed": true
+ },
+ "coverage": {
+  "dates": 687,
+  "dates_valid": 687,
+  "dates_refetched": 133,
+  "min_minutes_asof_before_first_tip": 45,
+  "team_games_by_state": {
+   "2023": {
+    "valid": 2086,
+    "not_submitted": 64,
+    "absent_from_report": 10
+   },
+   "2024": {
+    "valid": 2095,
+    "not_submitted": 45,
+    "absent_from_report": 20
+   },
+   "2025": {
+    "valid": 2092,
+    "not_submitted": 61,
+    "absent_from_report": 7
+   },
+   "2026": {
+    "valid": 2104,
+    "not_submitted": 52,
+    "absent_from_report": 4
+   },
+   "2027": {
+    "valid": 229,
+    "absent_from_report": 7,
+    "not_submitted": 4
+   }
+  },
+  "games": {
+   "validation": 1071,
+   "validation_eligible": 1013,
+   "test": 1185,
+   "test_eligible": 1127
+  },
+  "listed_rows_matched": 31657,
+  "matched_by_first_name_fallback": 8,
+  "listed_rows_unmatched_by_status": {
+   "out": 13939,
+   "questionable": 522,
+   "available": 285,
+   "probable": 84,
+   "doubtful": 101
+  }
+ },
+ "status_table_rotation_players": {
+  "train_2023_2024": {
+   "none": {
+    "n": 32424,
+    "p_play": 0.954,
+    "minutes_vs_recent_if_played": 1.002,
+    "fixed_share": 1.0
+   },
+   "available": {
+    "n": 500,
+    "p_play": 0.958,
+    "minutes_vs_recent_if_played": 0.977,
+    "fixed_share": 1.0
+   },
+   "probable": {
+    "n": 880,
+    "p_play": 0.957,
+    "minutes_vs_recent_if_played": 0.992,
+    "fixed_share": 0.95
+   },
+   "questionable": {
+    "n": 2401,
+    "p_play": 0.544,
+    "minutes_vs_recent_if_played": 0.961,
+    "fixed_share": 0.6
+   },
+   "doubtful": {
+    "n": 273,
+    "p_play": 0.026,
+    "minutes_vs_recent_if_played": 0.922,
+    "fixed_share": 0.15
+   },
+   "out": {
+    "n": 3172,
+    "p_play": 0.0,
+    "minutes_vs_recent_if_played": 1.266,
+    "fixed_share": 0.0
+   }
+  },
+  "test_2026_2027": {
+   "none": {
+    "n": 18339,
+    "p_play": 0.956,
+    "minutes_vs_recent_if_played": 1.002,
+    "fixed_share": 1.0
+   },
+   "available": {
+    "n": 588,
+    "p_play": 0.974,
+    "minutes_vs_recent_if_played": 0.969,
+    "fixed_share": 1.0
+   },
+   "probable": {
+    "n": 444,
+    "p_play": 0.964,
+    "minutes_vs_recent_if_played": 0.986,
+    "fixed_share": 0.95
+   },
+   "questionable": {
+    "n": 1101,
+    "p_play": 0.562,
+    "minutes_vs_recent_if_played": 0.966,
+    "fixed_share": 0.6
+   },
+   "doubtful": {
+    "n": 185,
+    "p_play": 0.011,
+    "minutes_vs_recent_if_played": 0.545,
+    "fixed_share": 0.15
+   },
+   "out": {
+    "n": 2296,
+    "p_play": 0.001,
+    "minutes_vs_recent_if_played": 0.83,
+    "fixed_share": 0.0
+   }
+  }
+ },
+ "minutes_mae_test": {
+  "P_none": 7.967,
+  "P0": 5.181,
+  "B2": 5.303,
+  "L1": 4.974,
+  "L2": 4.783
+ },
+ "team_forecast_test": {
+  "P_none": {
+   "log_loss": 0.59764,
+   "margin_rmse": 14.537,
+   "slope": 0.1441
+  },
+  "P0": {
+   "log_loss": 0.58915,
+   "margin_rmse": 14.331,
+   "slope": 0.152
+  },
+  "B2": {
+   "log_loss": 0.59037,
+   "margin_rmse": 14.361,
+   "slope": 0.1441
+  },
+  "L1": {
+   "log_loss": 0.59031,
+   "margin_rmse": 14.345,
+   "slope": 0.1485
+  },
+  "L2": {
+   "log_loss": 0.59044,
+   "margin_rmse": 14.347,
+   "slope": 0.1472
+  },
+  "B2_minus_P0": {
+   "role": "primary",
+   "mean": 0.00122,
+   "ci": [
+    -0.00296,
+    0.00534
+   ],
+   "improves": false
+  },
+  "P0_minus_P_none": {
+   "role": "secondary",
+   "mean": -0.00849,
+   "ci": [
+    -0.01538,
+    -0.0012
+   ],
+   "improves": true
+  },
+  "L1_minus_P0": {
+   "role": "secondary",
+   "mean": 0.00116,
+   "ci": [
+    -0.00036,
+    0.00273
+   ],
+   "improves": false
+  },
+  "L2_minus_B2": {
+   "role": "secondary",
+   "mean": 6e-05,
+   "ci": [
+    -0.00356,
+    0.00365
+   ],
+   "improves": false
+  }
+ },
+ "provenance": {
+  "revision": "8e271b041c46b75a35ef82acb809b5390fab6231",
+  "script": "avail_bench.py",
+  "script_sha256": "a94356c9a56f54d4",
+  "run_utc": "2026-12-04T23:01:15+00:00",
+  "data": [
+   {
+    "path": "results/latent/gamelogs.parquet",
+    "bytes": 4243335,
+    "mtime": "2026-12-04T16:02:12+00:00",
+    "sha256_first_mib": "63655b335e23c5cd"
+   },
+   {
+    "path": "results/injury_hist/verified.json",
+    "bytes": 2995779,
+    "mtime": "2026-12-04T22:58:56+00:00",
+    "sha256_first_mib": "4f45d70ea547f3fc"
+   },
+   {
+    "path": "results/benchmarks/darko_history.json",
+    "bytes": 35255217,
+    "mtime": "2026-11-24T02:46:44+00:00",
+    "sha256_first_mib": "09ad8aefbf263128"
+   },
+   {
+    "path": "results/latent/ms2_stints.pkl",
+    "bytes": 67892083,
+    "mtime": "2026-11-24T20:58:51+00:00",
+    "sha256_first_mib": "097d0de914714e7f"
+   }
+  ]
+ }
+}

@@ -78,3 +78,41 @@ B3 minus B2: −0.00012 [−0.00072, +0.00051]. No clear incremental role-featur
 B2 single-absence minutes MAE remains 4.502; multiple-absence MAE 5.583.
 These corrections preserve useful conditional predictive evidence. They do not validate future availability prediction,
 causal absence effects, or unseen roster swaps. End-to-end performance requires archived pregame availability inputs.
+
+## Pregame availability benchmark (AVAIL_BENCH.md, run 2026-12-04)
+
+**Retrospective development evidence, not prospective validation.** Protocol fixed 2026-11-28 before any result;
+run on the PC exactly as written (`avail_bench.py`, output `results/avail/avail_bench.json`, log `run.log`).
+
+**Reproduction gate: passed.** The PC rebuild of frozen B2 reproduced `results/iggy/minutes.json` exactly: test rows
+none 7,496 / single 11,442 / multi 15,328; MAE B0 5.415 / 5.642 / 6.465 and B2 4.035 / 4.502 / 5.583 (identical);
+231,832 game/team/player keys unique on both sides, all matched one-to-one, max per-row difference 0.0 minutes.
+
+**Coverage.** 687 report dates, all with a valid report (133 re-fetched to an earlier report); minimum as-of lead before
+the first tip 45 minutes. Eligible games: validation 2024-25 1,013 of 1,071; test 2025-26 + 2026-27 (before 2026-11-27)
+1,127 of 1,185. 31,657 listed rows matched to candidates (8 via the first-name fallback); unmatched listed rows: Out 13,939
+(listed players with no matching candidate row: not in the 30-day candidate set or not matched by name; not broken down further), questionable 522,
+available 285, doubtful 101, probable 84.
+
+Team forecasts on the 1,127 test games (DARKO DPM ratings for every arm, logistic fit on validation):
+
+| Arm | Log loss | Margin RMSE | Minutes MAE (all candidates) |
+|---|---:|---:|---:|
+| P_none (recent minutes, no report) | 0.59764 | 14.537 | 7.967 |
+| P0 (proxy of live fixed-share rule) | 0.58915 | 14.331 | 5.181 |
+| B2 (frozen IGGY B2, pregame Out set) | 0.59037 | 14.361 | 5.303 |
+| L1 (new) | 0.59031 | 14.345 | 4.974 |
+| L2 (new) | 0.59044 | 14.347 | 4.783 |
+
+- **Primary, B2 − P0: +0.00122 [−0.00296, +0.00534]. B2 does not improve** on the fixed-share proxy pregame (CI
+  includes 0; point estimate slightly worse).
+- Secondary: P0 − P_none −0.00849 [−0.01538, −0.00120] (the injury report helps under fixed shares); L1 − P0 +0.00116
+  [−0.00036, +0.00273]; L2 − B2 +0.00006 [−0.00356, +0.00365]. L1/L2 are new models, not evidence about B2.
+- Status table (rotation players, test): listed Out play 0.1%, doubtful 1.1%, questionable 56.2%, probable 96.4%,
+  unlisted 95.6%; train 2023-24 similar (questionable 54.4%, doubtful 2.6%).
+
+The conditional gain of B2 (given realised absences, above) does not carry over to pregame win probabilities when the
+absent set comes from the report. Limitations as in AVAIL_BENCH.md: report posting lag unmeasured (45-minute margin
+assumed), DARKO history point-in-time status unverified (AUDIT I6), P0 is a proxy (DARKO projected minutes not
+archived), and IGGY design choices were made on overlapping development data. The prospective test is the
+`iggy-b2-shadow-1` series (IGGY_SHADOW.md).

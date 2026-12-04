@@ -1,0 +1,21 @@
+{
+ "sha256": "641ee5e9dfc9adf33b9aedbbf3a6290ccb8ffb58c135a2b9ce2c710c43e332cb",
+ "rows": 143553,
+ "feats": [
+  "base",
+  "avail",
+  "startr",
+  "rank",
+  "abs_min",
+  "n_abs",
+  "resp0",
+  "has_resp"
+ ],
+ "hgb": {
+  "max_iter": 300,
+  "learning_rate": 0.05,
+  "max_leaf_nodes": 31,
+  "random_state": 0
+ },
+ "trained_utc": "2026-12-04T23:03:07+00:00"
+}

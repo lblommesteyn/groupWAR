@@ -99,3 +99,13 @@ scheme-follows-team claim marked as largely built in, the synergy-vs-DARKO compa
 updated with the corrected rerun. court-live HOLDOUT.md: dated amendments.
 
 **Data blockers.** BOWEN for the 2026 deadline cutoff can only learn from 114 tracked games (tracking starts 2026-01-19), so that event's scheme values are weak by construction. Historical injury reports and DARKO's own historical projected minutes are not archived here, so a pregame backtest with real availability information is **untestable** (the availability-blind arm is the closest valid substitute). DARKO's point-in-time status (I6) needs archived snapshots we do not have.
+
+## Pregame availability benchmark (2026-12-04, AVAIL_BENCH.md)
+
+The "data blocker" above is partly lifted: official injury reports for 2022-23 to 2026-11-26 are now archived
+(`fetch_injury_history.py`, `results/injury_hist/verified.json`, as-of time validated, ≥ 45 min before the first tip).
+DARKO's historical projected minutes are still not archived, so the live rule is only proxied (P0).
+
+| Run | Result | What it shows |
+|---|---|---|
+| `avail_bench.py` → `results/avail/avail_bench.json` (pre-registered protocol, reproduction gate passed exactly) | 1,127 test games: B2 − P0 log loss +0.00122 [−0.00296, +0.00534]; P0 − P_none −0.00849 [−0.01538, −0.00120]; L1 − P0 +0.00116 [−0.00036, +0.00273]; L2 − B2 +0.00006 [−0.00356, +0.00365] | **IGGY B2's conditional gain is not supported pregame**: with the absent set from the report it does not beat the fixed-share proxy. The report itself helps (P0 vs P_none). Retrospective development evidence; the prospective check is the `iggy-b2-shadow-1` series. |
