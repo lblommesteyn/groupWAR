@@ -17,7 +17,11 @@ Three steps, in this order (the protocol requires the maps to be committed befor
       Applies the frozen maps to live stints: DUNCAN from court-live data/ratings/{date}.npz (the latest published
       file dated on or before the game date when that day has none), DARKO from data/darko/{date}.json.gz (missing
       -1, as live). Possession-weighted SSE / R2 of points per 100 and of the luck-adjusted targets, DUNCAN minus
-      DARKO, paired game bootstrap (2,000 draws, seed 0). Returns a dict (used by live_signal_s123.py).
+      DARKO, paired game bootstrap (2,000 draws, seed 0).
+  python live_signal.py all            (Mac) S1 score + S2 (margin RMSE) + S3 (DraftKings close from court-edge
+      data/odds.jsonl) on the games court-live score.py counts, per run; writes results/live_signal/s123.json.
+      score.collect() rewrites court-live data/scoring_audit.json: restore it afterwards with
+      git -C ~/code/court-live checkout -- data/scoring_audit.json
 """
 import gzip, hashlib, json, sys
 from datetime import date
@@ -205,5 +209,87 @@ def score(draws=2000, seed=0):
     return res
 
 
+
+# ---------------------------------------------------------------- S2 / S3 (forecast margins, market)
+ESPN = {'GS': 'GSW', 'NO': 'NOP', 'NY': 'NYK', 'SA': 'SAS', 'UTAH': 'UTA', 'WSH': 'WAS'}
+ODDS = Path.home() / 'code' / 'court-edge' / 'data' / 'odds.jsonl'
+
+
+def counted_rows():
+    """Games score.py counts, per run (score.collect(); it rewrites court-live data/scoring_audit.json, which the
+    caller restores with git checkout)."""
+    sys.path.insert(0, str(LIVE))
+    import score
+    rows, *_ = score.collect()
+    return {run: [r for r in rr if r['ver'] == 'duncan-2'] for run, rr in rows.items()}
+
+
+def market():
+    out = {}
+    for line in ODDS.open():
+        r = json.loads(line)
+        sp_ = ((r.get('close') or {}).get('home') or {}).get('spread')
+        h, a = ESPN.get(r['home'], r['home']), ESPN.get(r['away'], r['away'])
+        out[(r['date'], a + h)] = dict(close=None if sp_ is None else -sp_, final=r['home_pts'] - r['away_pts'],
+                                       open=None if not r.get('open') else (None if r['open']['home']['spread'] is None else -r['open']['home']['spread']))
+    return out
+
+
+def s2_s3(rows, draws=2000, seed=0, espn_finals=True):
+    """espn_finals: final margin from ESPN's box score (court-edge odds.jsonl) instead of score.py's Game Pulse
+    reconstruction, which is wrong for a few games (see final_mismatch_vs_espn)."""
+    rmse = lambda e: float(np.sqrt(np.mean(e ** 2)))
+    q = lambda a: [float(np.percentile(a, 2.5)), float(np.percentile(a, 97.5))]
+    mk = market()
+    res = {}
+    for run, rr in rows.items():
+        if espn_finals:
+            rr = [dict(r, margin=mk[(r['date'], r['code'].split('/')[-1])]['final']) for r in rr]
+        y = np.array([r['margin'] for r in rr], float); G = len(rr)
+        rng = np.random.default_rng(seed); bs = rng.integers(0, G, (draws, G))
+        S2 = dict(games=G, dates=[rr[0]['date'], rr[-1]['date']] if rr else None)
+        for a, b in (('ours', 'darko'), ('ours_inj', 'darko_inj')):
+            ea = np.array([r['m'][a] for r in rr]) - y; eb = np.array([r['m'][b] for r in rr]) - y
+            d = [rmse(ea[i]) - rmse(eb[i]) for i in bs]
+            S2[a] = rmse(ea); S2[b] = rmse(eb)
+            S2[f'{a}_minus_{b}'] = dict(rmse=rmse(ea) - rmse(eb), ci=q(d))
+        # S3: games with a DraftKings close; final margins cross-checked against ESPN's
+        keep, mkt, bad = [], [], []
+        for i, r in enumerate(rr):
+            m = mk.get((r['date'], r['code'].split('/')[-1]))
+            if m and m['close'] is not None:
+                if m['final'] != r['margin']:
+                    bad.append(r['gid'])
+                keep.append(i); mkt.append(m['close'])
+        k = np.array(keep); x0 = np.array(mkt, float); yk = y[k]; Gk = len(k)
+        rng = np.random.default_rng(seed); bk = rng.integers(0, Gk, (draws, Gk))
+        S3 = dict(games=Gk, missing_close=G - Gk, final_mismatch_vs_espn=bad, market_rmse=rmse(x0 - yk))
+        em = x0 - yk
+        for name in ('ours', 'darko', 'ours_inj', 'darko_inj'):
+            xm = np.array([rr[i]['m'][name] for i in k], float)
+            e = xm - yk; dx = xm - x0; ry = yk - x0
+            beta = lambda i: float(dx[i] @ ry[i] / (dx[i] @ dx[i]))
+            S3[name] = dict(rmse=rmse(e), rmse_minus_market=rmse(e) - rmse(em),
+                            rmse_minus_market_ci=q([rmse(e[i]) - rmse(em[i]) for i in bk]),
+                            beta=beta(np.arange(Gk)), beta_ci=q([beta(i) for i in bk]),
+                            corr_model_market=float(np.corrcoef(xm, x0)[0, 1]))
+        for a, b in (('ours', 'darko'), ('ours_inj', 'darko_inj')):
+            ea = np.array([rr[i]['m'][a] for i in k]) - yk; eb = np.array([rr[i]['m'][b] for i in k]) - yk
+            S3[f'{a}_minus_{b}'] = dict(rmse=rmse(ea) - rmse(eb), ci=q([rmse(ea[i]) - rmse(eb[i]) for i in bk]))
+        res[run] = dict(S2=S2, S3=S3)
+    return res
+
+
+def all_():
+    s1 = score()
+    rows = counted_rows()
+    out = dict(S1=s1, finals_espn=s2_s3(rows), finals_scorepy=s2_s3(rows, espn_finals=False),
+               note='S2/S3 use only games score.py counts (duncan-2, receipt before tip), am and pm runs separately; '
+                    'paired game bootstrap 2000 draws seed 0. finals_espn = final margins from ESPN (primary); '
+                    'finals_scorepy = the Game Pulse finals score.py uses, which disagree with ESPN on some games')
+    json.dump(out, open(OUTD / 's123.json', 'w'), indent=1)
+    print('wrote', OUTD / 's123.json')
+
+
 if __name__ == '__main__':
-    {'extract': extract, 'fit': fit, 'score': lambda: print(json.dumps(score(), indent=1))}[sys.argv[1]]()
+    {'extract': extract, 'fit': fit, 'score': lambda: print(json.dumps(score(), indent=1)), 'all': all_}[sys.argv[1]]()
