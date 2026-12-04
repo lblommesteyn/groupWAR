@@ -99,3 +99,181 @@ Part (c), DUNCAN − DARKO in (a), covers the same games and finals as S2: morni
 +0.17 (−0.46 to +0.81). Both models do slightly worse than the closing line, and no β is distinguishable from 0, so
 neither model has yet shown information the close lacks. With score.py's finals the market RMSE is 12.53 (morning)
 and 12.49 (evening). The β values move by less than 0.1 and every conclusion is unchanged.
+
+## M1–M3, M5 backtests (2026-12-04)
+
+Code: `next_common.py` (harness), `next_ref.py` (reference arms), `next_m2.py`, `next_m5.py`, `next_m3.py`,
+`next_m1.py`. Per-block outputs: `results/next/{arm}/{b0}.npz`. Frozen choices: `results/next/m{1,2,3,5}_frozen.json`;
+each one was committed and pushed before its test blocks were computed. Test summaries: `results/next/m*_test.json`.
+
+**Harness (same for every arm).** These are the 44 `ms_bench` blocks. The 15 tuning blocks are 2020-21 and 2021-22;
+the 29 test blocks are 2022-23 to 2025-26, with 4,204 test games. Each block follows `ms_spm`/`ms_duncan2`:
+
+- Ratings are fit at the start of the 30-day validation window.
+- A logistic calibration (C = 1e4) is fit on the validation games' realised-stint margins.
+- Ratings are refit at b0, and the block's games are predicted from their realised stints.
+
+Only the fixed 2020–26 stint files are loaded, so no game on or after 2026-11-27 enters anything. Metrics:
+
+- **Primary:** pooled calibrated log loss, arm minus reference. The paired game bootstrap uses 2,000 draws with seed 0,
+  and the same draws serve every metric.
+- **Stint R²:** a linear map from each arm's stint prediction to points per 100, fit on the validation stints, as in
+  `ms_duncan2`/`ms_stint_eval`. The bootstrap CI is over the same games.
+- **Margin RMSE:** a linear map from the raw margin to the final margin, fit on the validation games. This choice was
+  mine; the protocol does not fix it.
+
+**Reference arm `duncan2`.** It is spm_lpit_h at λ 3000 with movers pulled halfway to the box prior. In the backtest
+there is no DARKO team table, so a mover follows `trk_bench.py`: the team with the player's most offensive
+possessions in the 120 days before the cutoff differs from a team he plays for in the window being predicted (the
+validation window for the validation fit, the block for the b0 fit).
+
+Without the pull, the harness reproduces `ms_duncan2.py`'s `duncan2_3000_1.0.npz` exactly (largest |Δp| 4e-16 on the
+blocks checked). The `duncan2` key stored inside the `msb_*.npz` files is a different, older fit: it differs by up to
+0.18 in p. `darko_pub_rescore.py` used that key, which explains why its 168-game duncan2 log loss (0.4465) is not the
+0.4366 below.
+
+On the test blocks:
+
+| | log loss | stint R² | margin RMSE |
+|---|---|---|---|
+| duncan2 | 0.61494 | 0.007013 | 14.089 |
+| darko_cal | 0.61111 | 0.006214 | 14.253 |
+
+duncan2 minus darko_cal:
+
+- Log loss: +0.0038 (−0.0020 to +0.0094).
+- Stint R²: +0.00080 (+0.00043 to +0.00117).
+- Margin RMSE: −0.164 (−0.256 to −0.077).
+
+For free parameters the protocol gives no tuning criterion except for M3. I used the primary metric throughout:
+pooled calibrated game log loss on the tuning blocks.
+
+### M2. Role-scaled shrinkage — does not improve
+
+Each player's penalty is λ_i = 3000·exp(−a·z_i), the same on offense and defense, applied by column scaling in the
+same lsqr solver. The mover pull stays on top.
+
+- **M2m:** z is standardised log1p(decayed minutes).
+- **M2u:** z is the mean of that and standardised usage per 36 (FGA + 0.44 FTA + TOV, from `box_features`).
+
+Implementation choices:
+
+- z is standardised over players with more than 50 decayed minutes (the SPM prior's set), unweighted, and clipped to
+  ±3.
+- z is computed point-in-time at each cutoff.
+
+**Tuning.** Every a was worse than duncan2 on the tuning blocks (Δ log loss, M2m: +0.00002 / +0.00020 / +0.00069 for
+a = 0.25 / 0.5 / 1; M2u: +0.00020 / +0.00041 / +0.00121). The grid has no a = 0, so the smallest value was frozen for
+both arms: **a = 0.25** (commit 4cb101f).
+
+**Test blocks.** Differences are arm − duncan2:
+
+| arm | log loss | Δ log loss (95% CI) | Δ stint R² (95% CI) | Δ margin RMSE (95% CI) | Δ log loss vs darko_cal (95% CI) |
+|---|---|---|---|---|---|
+| M2m a=0.25 | 0.61476 | −0.00018 (−0.00055 to +0.00017) | −0.000002 (−0.000028 to +0.000026) | −0.0003 (−0.0060 to +0.0055) | +0.0036 (−0.0022 to +0.0091) |
+| M2u a=0.25 | 0.61478 | −0.00016 (−0.00061 to +0.00033) | +0.000029 (−0.000005 to +0.000063) | +0.0025 (−0.0046 to +0.0098) | +0.0037 (−0.0021 to +0.0092) |
+
+**Star bias.** This is the mean of (ours net − DARKO net) over the 50 players with the most decayed minutes at b0. Ours
+net is θ_o − θ_d and DARKO net is o_dpm + d_dpm, both raw points per 100 with no scale map, averaged over the test
+blocks. It is +0.35 for duncan2, +0.49 after M2m and +0.52 after M2u. On the tuning blocks it is 0.21, 0.37 and 0.39.
+
+DUNCAN already rates these heavy-minute players above DARKO. Shrinking them less pushes them further up, and the game
+and stint metrics do not move.
+
+**Verdict:** neither M2 arm improves; the primary CIs include 0. This is a negative result.
+
+### M5. Schedule context in the calibration — does not improve on log loss; helps margin RMSE
+
+The model is p = σ(α + β·margin + γ·f), with these features:
+
+- Rest days for home and for away, capped at 3.
+- A back-to-back flag for home and for away.
+- The away team's travel since its previous game, in great-circle km / 1000.
+- The away team's time-zone shift in hours, signed with east positive, using the US DST rule and no DST in Phoenix.
+
+Arena coordinates are hardcoded in `next_m5.py`. Two special cases: the Raptors' 2020-21 home games are in Tampa, and
+the Clippers play at Intuit Dome from 2024-25. Game dates and teams come from the `GAMES_FILES` tables. There are no
+free parameters: the spec was frozen at commit 994896a.
+
+Implementation choices the protocol leaves open:
+
+- α and β stay the model's usual 30-day block calibration. γ is fit with the calibrated logit as an offset, without
+  an extra intercept.
+- γ is fit on the test games of every earlier `ms_bench` block, the games before the cutoff that have an
+  out-of-sample forecast. That pool is rolling and point-in-time, with about 2,000 to 6,000 games by the test
+  blocks.
+- Features are standardised on that pool, with L2 at C = 1.0 (sklearn convention).
+- For margin RMSE, the margin prediction gets a ridge correction (α 1) on the same features and pool.
+- Neutral-site games are placed at the home team's arena.
+- Play-in games are absent from the tables, so they are missing from rest and travel.
+- With no game in the previous 30 days, rest is 3 and travel starts from the team's own arena.
+
+Stint R² is unchanged by construction.
+
+**Test blocks:**
+
+| arm | log loss | vs | Δ log loss (95% CI) | Δ margin RMSE (95% CI) |
+|---|---|---|---|---|
+| duncan2_sched | 0.61449 | duncan2 0.61494 | −0.00045 (−0.00269 to +0.00178) | −0.036 (−0.066 to −0.007) |
+| darko_sched | 0.61057 | darko_cal 0.61111 | −0.00054 (−0.00268 to +0.00154) | −0.035 (−0.066 to −0.006) |
+
+duncan2_sched minus darko_cal is +0.0034 (−0.0027 to +0.0095).
+
+**Mean γ per SD over the test blocks (duncan2):** home rest +0.082, away rest −0.045, home back-to-back −0.022, away
+back-to-back +0.057, away travel −0.042, away time-zone shift −0.078. The rest and back-to-back terms are collinear.
+The signs of rest, travel and time zone are the expected ones.
+
+On the tuning blocks the pools are small (the first block has none) and the arm is worse: +0.0029 (−0.0018 to
++0.0075). That is reported only for completeness.
+
+**Verdict:** M5 does not improve, because the primary CI includes 0 for both models. Schedule features do sharpen the
+margin prediction for both models (CIs below 0). That is a secondary result only.
+
+### M3. Context-aware DUNCAN/DARKO blend — does not improve, and loses to the plain 50/50 probability blend
+
+The blend is r_i = w_i·ours_i + (1 − w_i)·darko_i on both the offense and the defense rating, with
+w_i = σ(g0 + g1·mover_i + g2·log1p(min_i/1000)):
+
+- ours = the duncan2 ratings, pull included.
+- mover = the duncan2 mover flag.
+- min = decayed minutes at the cutoff.
+
+DARKO o/d (dated before the cutoff, unrated −1) is put on DUNCAN's scale with the `ms_stint_eval` maps fit on the
+validation stints. DARKO's sum-o and sum-d coefficients are divided by DUNCAN's prediction coefficient. Then each side
+is shifted by a constant so that its possession-weighted lineup sum on the validation rows matches DUNCAN's. One map
+serves the blend at both the validation cutoff and b0.
+
+g was fit on the tuning blocks: a grid over −3..3, then Nelder–Mead.
+
+- **Frozen g = (−0.454, −25.67, 0.566)** (commit b171fe3). Movers get w ≈ 0, which is pure DARKO; the likelihood is
+  flat once g1 is below about −5.
+- Non-movers get w = 0.39 with no minutes, 0.48 at 1,000 decayed minutes and 0.58 at 3,000.
+- The minutes-weighted mean w over test blocks is 0.52.
+- On the tuning blocks M3 had log loss 0.62179 against duncan2's 0.62512.
+
+**Test blocks:**
+
+| arm | log loss | Δ vs duncan2 (95% CI) | Δ vs darko_cal (95% CI) | Δ stint R² vs duncan2 (95% CI) | Δ margin RMSE vs duncan2 (95% CI) |
+|---|---|---|---|---|---|
+| M3 | 0.61623 | +0.0013 (−0.0007 to +0.0033) | +0.0051 (+0.0001 to +0.0098) | +0.00007 (−0.00012 to +0.00025) | +0.048 (+0.014 to +0.081) |
+| 50/50 probability blend (duncan2, darko_cal) | 0.60845 | −0.0065 (−0.0093 to −0.0036) | −0.0027 (−0.0056 to +0.0002) | — | — |
+
+M3 minus the 50/50 blend is +0.0078 (+0.0054 to +0.0101). The tuning gain did not carry over: the player-level mix is
+slightly worse than duncan2 alone, and clearly worse than averaging the two models' probabilities. The 50/50 blend is a
+registered comparator, not an M arm. It is the same blend the live forecasts already publish as `blend_p`.
+
+**Guard, as-published DARKO.** This uses the 168 games of block 2026-03-20 that qualify in `darko_pub_rescore.py`,
+with ≥ 90% of seconds by players who have a published value. M3 was recomputed with each published player's o and d
+both shifted by half the gap between the published net DPM and the reconstructed one. Only net DPM is published, so the
+split was my choice.
+
+| | log loss |
+|---|---|
+| M3 (as-published DARKO) | 0.4366 |
+| M3 (reconstructed DARKO) | 0.4388 |
+| duncan2 | 0.4366 |
+| darko_cal | 0.4617 |
+
+M3_pub minus duncan2 is +0.00002 (−0.0106 to +0.0104). So hindsight in DARKO's history is not hiding an M3 gain.
+
+**Verdict:** M3 does not improve. This is a negative result.
