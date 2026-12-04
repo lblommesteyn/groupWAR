@@ -1,0 +1,29 @@
+{
+ "protocol": "DUNCAN_NEXT.md S1 (court-model 2e5eb53)",
+ "fit_window": [
+  "2026-10-28",
+  "2026-11-26"
+ ],
+ "rows": 12548,
+ "games": 209,
+ "possessions": 40441.759999999995,
+ "target": "points per 100",
+ "features": "intercept, home, sum of the 5 offensive players offense ratings, sum of the 5 defensive players defense ratings",
+ "duncan_ratings": "duncan-2 refit at each game day (cutoff = that day, games before it only), live_forecast.py algorithm; current team for the mover pull = team of the player's latest stint before the cutoff",
+ "darko_ratings": "results/benchmarks/darko_history.json point-in-time (latest row strictly before the day, future_game rows dropped; values after 2026-11-18 not in the copy; recomputed history, see DARKO_HISTORY.md); unrated -1",
+ "maps": {
+  "duncan": {
+   "intercept": 112.05417442183479,
+   "home": 2.5674887295921285,
+   "offense_sum": 1.1577410723628994,
+   "defense_sum": 1.1539114852384433
+  },
+  "darko": {
+   "intercept": 113.54401955123356,
+   "home": 2.421636207883917,
+   "offense_sum": 1.0154666235628866,
+   "defense_sum": -1.3084420604484874
+  }
+ },
+ "sha256": "2db4ff013774f1008a947e39d01f63e40ae93b4ccc96cbee6a1188a91c33efce"
+}
