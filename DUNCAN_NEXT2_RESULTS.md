@@ -92,3 +92,73 @@ log loss. The other 2,812 games moved by +0.00006.
 
 **Verdict:** N4 does not improve, because the primary CI includes 0. This is a negative result. The margin RMSE gain
 (0.015 points, CI below 0) is small and secondary.
+
+## N3. Nonlinear box prior — does not improve (N3a level, N3b worse)
+
+Code: `next2_n3.py`. Frozen: `results/next2/n3_frozen.json` (commit b863cb4). Test summary: `results/next2/n3_test.json`.
+
+Only the SPM prior's map from box features to the RAPM target changes. Everything else is duncan2: the half-luck
+target, λ 3000 and the 0.5 mover pull. The parts of `ms_spm._spm_prior` that stay the same:
+
+- The RAPM target: a plain ridge at λ 3000 on all rows before the cutoff.
+- The 15 box features, the player set (more than 50 decayed minutes) and the weights (min(decayed minutes, 3000)).
+- The fill for players outside the set.
+- One model for offense o and one for defense −d.
+
+The two arms:
+
+- **N3a:** a linear ridge on the standardised box features plus the 6 pairwise products of usage, true shooting,
+  assist rate and minutes per game, with α from {1, 10, 100}.
+- **N3b:** histogram gradient boosting on the standardised box features. The settings are fixed: max depth 3, 200
+  iterations, learning rate 0.05, minutes-weighted.
+
+Implementation choices the protocol leaves open:
+
+- Usage is FGA + 0.44 FTA + TOV per 36 and assist rate is AST per 36, both from `box_features`, as in round 1's M2u.
+- The products are formed from the standardised features and then standardised again.
+- For N3b: `early_stopping=False` (the sklearn default would switch it on for large samples), `random_state=0` and
+  the sklearn defaults for everything else. The sample weights are the linear prior's minute weights.
+- Check: with the original linear map, the code reproduces duncan2 exactly (largest |Δp| 0 on the first tuning
+  block).
+
+**Tuning (15 blocks, 1,853 games).** Every variant was worse than duncan2 (0.62512):
+
+| arm | log loss | Δ vs duncan2 (95% CI) | stint R² (duncan2 0.00504) |
+|---|---|---|---|
+| N3a α=1 | 0.62575 | +0.00063 (−0.00007 to +0.00140) | 0.00499 |
+| N3a α=10 | 0.62567 | +0.00055 (−0.00014 to +0.00129) | 0.00499 |
+| N3a α=100 | 0.62539 | +0.00028 (−0.00036 to +0.00095) | 0.00501 |
+| N3b | 0.62854 | +0.00343 (+0.00145 to +0.00527) | 0.00481 |
+
+**Frozen α = 100 for N3a.** N3b has no free parameter.
+
+**Test blocks (4,204 games).** Differences are arm − duncan2:
+
+| arm | log loss | Δ log loss (95% CI) | Δ stint R² (95% CI) | Δ margin RMSE (95% CI) | Δ log loss vs darko_cal (95% CI) |
+|---|---|---|---|---|---|
+| N3a α=100 | 0.61507 | +0.00013 (−0.00027 to +0.00059) | −0.000020 (−0.000057 to +0.000014) | −0.002 (−0.009 to +0.006) | +0.0040 (−0.0019 to +0.0095) |
+| N3b | 0.61619 | +0.00126 (+0.00016 to +0.00230) | −0.00031 (−0.00039 to −0.00022) | +0.035 (+0.016 to +0.053) | +0.0051 (−0.0008 to +0.0107) |
+
+Per season (2022-23, 2023-24, 2024-25, 2025-26), arm − duncan2:
+
+- N3a: +0.0002, +0.0000, −0.0000, +0.0003.
+- N3b: +0.0020, +0.0018, +0.0006, +0.0007.
+
+**Star bias diagnostic.** As in round 1, this is the mean of (ours net − DARKO net) over the 50 players with the most
+decayed minutes at b0, averaged over blocks, in raw points per 100. The table also gives the same quantity for the
+prior alone, before any plus-minus update, and the correlation of each arm's prior with duncan2's prior (over all
+players, offense and defense stacked).
+
+| | final ratings, test blocks | prior only, test blocks | final ratings, tuning blocks | prior only, tuning blocks | corr with duncan2 prior (test) |
+|---|---|---|---|---|---|
+| duncan2 | +0.35 | −0.56 | +0.21 | −0.68 | 1 |
+| N3a α=100 | +0.36 | −0.51 | +0.24 | −0.61 | 0.974 |
+| N3b | +0.42 | −0.28 | +0.30 | −0.39 | 0.836 |
+
+The linear prior rates heavy-minute players below DARKO; the plus-minus update then lifts them above DARKO. A
+nonlinear map moves the prior for stars up, by half a point with boosting. That carries through to the final ratings
+and widens the gap to DARKO. It does not help any game or stint metric. Boosting fits the RAPM target more flexibly but
+predicts held-out stints worse: its stint R² loss is significant and its tuning-block loss was already significant.
+
+**Verdict:** neither arm improves. N3a is level with duncan2 (the primary CI includes 0). N3b is significantly worse
+on log loss, stint R² and margin RMSE. These are negative results.
