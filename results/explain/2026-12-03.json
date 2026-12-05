@@ -1,0 +1,639 @@
+{
+ "date": "2026-12-03",
+ "model_version": "duncan-2",
+ "arm": "spm_lpit_h",
+ "lam": 3000.0,
+ "k_mover": 0.5,
+ "luck_alpha": 0.5,
+ "intercept": 113.17086932697788,
+ "home": 1.38588707900418,
+ "refit_max_abs_diff": 1.5623207715975695e-05,
+ "refit_players": 1227,
+ "prev_published": "2026-12-02",
+ "sigma2": 2072.037415630535,
+ "df": 463.91707360287984,
+ "rows": 489563,
+ "movers": 0,
+ "spm": {
+  "o": {
+   "intercept": -0.05204507089112187,
+   "coef": {
+    "pts": 2.47349,
+    "fga": -2.00057,
+    "fg3a": 0.33415,
+    "fta": -0.37456,
+    "oreb": 0.43314,
+    "dreb": -0.06938,
+    "ast": 0.37064,
+    "stl": 0.11549,
+    "blk": -0.092,
+    "tov": -0.3115,
+    "pf": 0.00125,
+    "ts": -0.38892,
+    "pts_x_ts": 0.1732,
+    "mpg": 0.16512,
+    "log_min": 0.16321
+   },
+   "feature_mean": {
+    "pts": 16.06897,
+    "fga": 12.65972,
+    "fg3a": 5.32853,
+    "fta": 3.18076,
+    "oreb": 1.73517,
+    "dreb": 4.78939,
+    "ast": 3.73594,
+    "stl": 1.20986,
+    "blk": 0.73015,
+    "tov": 1.97719,
+    "pf": 3.06685,
+    "ts": 0.56896,
+    "pts_x_ts": 9.16911,
+    "mpg": 19.67761,
+    "log_min": 6.35561
+   },
+   "feature_sd": {
+    "pts": 3.16633,
+    "fga": 2.29965,
+    "fg3a": 1.80107,
+    "fta": 1.1848,
+    "oreb": 0.85803,
+    "dreb": 1.25134,
+    "ast": 1.32319,
+    "stl": 0.28359,
+    "blk": 0.40872,
+    "tov": 0.50083,
+    "pf": 0.58945,
+    "ts": 0.03642,
+    "pts_x_ts": 2.05356,
+    "mpg": 7.51487,
+    "log_min": 1.26226
+   },
+   "lowmin_default": -0.45978917932509333
+  },
+  "dv": {
+   "intercept": -0.06890236897744272,
+   "coef": {
+    "pts": 3.4485,
+    "fga": -1.83294,
+    "fg3a": 0.05555,
+    "fta": -0.35383,
+    "oreb": -0.06882,
+    "dreb": 0.19183,
+    "ast": 0.15069,
+    "stl": 0.31211,
+    "blk": 0.32127,
+    "tov": -0.27711,
+    "pf": 0.09849,
+    "ts": -0.10437,
+    "pts_x_ts": -1.59099,
+    "mpg": 0.34508,
+    "log_min": 0.0113
+   },
+   "feature_mean": {
+    "pts": 16.06897,
+    "fga": 12.65972,
+    "fg3a": 5.32853,
+    "fta": 3.18076,
+    "oreb": 1.73517,
+    "dreb": 4.78939,
+    "ast": 3.73594,
+    "stl": 1.20986,
+    "blk": 0.73015,
+    "tov": 1.97719,
+    "pf": 3.06685,
+    "ts": 0.56896,
+    "pts_x_ts": 9.16911,
+    "mpg": 19.67761,
+    "log_min": 6.35561
+   },
+   "feature_sd": {
+    "pts": 3.16633,
+    "fga": 2.29965,
+    "fg3a": 1.80107,
+    "fta": 1.1848,
+    "oreb": 0.85803,
+    "dreb": 1.25134,
+    "ast": 1.32319,
+    "stl": 0.28359,
+    "blk": 0.40872,
+    "tov": 0.50083,
+    "pf": 0.58945,
+    "ts": 0.03642,
+    "pts_x_ts": 2.05356,
+    "mpg": 7.51487,
+    "log_min": 1.26226
+   },
+   "lowmin_default": -0.27599752112005876
+  }
+ },
+ "groups": {
+  "scoring": [
+   "pts",
+   "fga",
+   "fg3a",
+   "fta",
+   "ts",
+   "pts_x_ts"
+  ],
+  "playmaking": [
+   "ast",
+   "tov"
+  ],
+  "rebounding": [
+   "oreb",
+   "dreb"
+  ],
+  "defstats": [
+   "stl",
+   "blk",
+   "pf"
+  ],
+  "minutes": [
+   "mpg",
+   "log_min"
+  ]
+ },
+ "method": "and side (o, dv, net), with   theta = prior + pm_corr + mover_pull   (exact):\n  prior_base, prior_scoring (volume + shooting efficiency), prior_playmaking, prior_rebounding, prior_defstats, prior_minutes,\n  prior_lowmin     the box+minutes SPM prior m split exactly: the SPM is a ridge of plain RAPM (luck target) on\n                   standardised box features Z, so m = intercept + sum_j coef_j Z_ij; each group is the sum of\n                   coef_j Z_ij over its features. prior_base = the intercept (the value of a player with mean features).\n                   Players with <= 50 decayed minutes get the minutes-weighted mean prior of low-minute players\n                   (prior_lowmin), as in ms_spm._spm_prior.\n  pm_corr          ridge plus-minus correction theta_ridge - m (lambda 3000, luck target, 365-day recency).\n  mover_pull       (k - 1) * pm_corr, k = 0.5 for movers (current DARKO team != team of most possessions in the last\n                   120 days), else 0.\n  luck_pm          effect of the luck adjustment on the correction: k * (ridge(luck target, m) - ridge(raw target, m)),\n                   same prior m. Included in pm_corr, not an extra term.\n  luck_total       final rating minus the rating of the same recipe run entirely on the raw target (prior refit too).\n  new_games        the part of the correction due to games since the previous published date:\n                   k * (ridge(all rows before date) - ridge(rows before prev date)), same target, prior and decay date.\n  sd               approximate posterior SD: sqrt(sigma^2 diag((X'WX + P)^-1)), X = stint design with the two\n                   intercept columns, W = possessions x recency decay (the fit's weights, read as precision weights),\n                   P = lambda on player columns (lambda / SC^2 on intercepts, as the fit), sigma^2 = sum w r^2 / (N - df),\n                   df = trace of the hat matrix. Conditional on the prior mean and lambda; ignores prior-fit\n                   uncertainty, within-game correlation and the mover pull (which would scale it by k).",
+ "players": [
+  {
+   "pid": 1641705,
+   "name": "Victor Wembanyama",
+   "net_theta": 10.851,
+   "o_theta": 3.877,
+   "dv_theta": 6.975,
+   "sd_net": 0.83
+  },
+  {
+   "pid": 203999,
+   "name": "Nikola Joki\u0107",
+   "net_theta": 8.051,
+   "o_theta": 5.914,
+   "dv_theta": 2.137,
+   "sd_net": 0.828
+  },
+  {
+   "pid": 202695,
+   "name": "Kawhi Leonard",
+   "net_theta": 6.888,
+   "o_theta": 4.913,
+   "dv_theta": 1.975,
+   "sd_net": 0.829
+  },
+  {
+   "pid": 1628983,
+   "name": "Shai Gilgeous-Alexander",
+   "net_theta": 6.609,
+   "o_theta": 5.333,
+   "dv_theta": 1.276,
+   "sd_net": 0.778
+  },
+  {
+   "pid": 1627936,
+   "name": "Alex Caruso",
+   "net_theta": 6.321,
+   "o_theta": 1.425,
+   "dv_theta": 4.896,
+   "sd_net": 0.816
+  },
+  {
+   "pid": 203507,
+   "name": "Giannis Antetokounmpo",
+   "net_theta": 6.251,
+   "o_theta": 4.83,
+   "dv_theta": 1.422,
+   "sd_net": 0.794
+  },
+  {
+   "pid": 1629029,
+   "name": "Luka Don\u010di\u0107",
+   "net_theta": 5.759,
+   "o_theta": 4.906,
+   "dv_theta": 0.852,
+   "sd_net": 0.743
+  },
+  {
+   "pid": 1631096,
+   "name": "Chet Holmgren",
+   "net_theta": 5.427,
+   "o_theta": 1.511,
+   "dv_theta": 3.916,
+   "sd_net": 0.841
+  },
+  {
+   "pid": 1641709,
+   "name": "Ausar Thompson",
+   "net_theta": 5.158,
+   "o_theta": 1.235,
+   "dv_theta": 3.923,
+   "sd_net": 0.837
+  },
+  {
+   "pid": 201939,
+   "name": "Stephen Curry",
+   "net_theta": 5.154,
+   "o_theta": 5.179,
+   "dv_theta": -0.025,
+   "sd_net": 0.844
+  },
+  {
+   "pid": 1630169,
+   "name": "Tyrese Haliburton",
+   "net_theta": 5.068,
+   "o_theta": 4.348,
+   "dv_theta": 0.72,
+   "sd_net": 0.891
+  },
+  {
+   "pid": 1628401,
+   "name": "Derrick White",
+   "net_theta": 4.776,
+   "o_theta": 2.28,
+   "dv_theta": 2.496,
+   "sd_net": 0.781
+  },
+  {
+   "pid": 1629674,
+   "name": "Neemias Queta",
+   "net_theta": 4.772,
+   "o_theta": 2.105,
+   "dv_theta": 2.667,
+   "sd_net": 0.879
+  },
+  {
+   "pid": 1626157,
+   "name": "Karl-Anthony Towns",
+   "net_theta": 4.691,
+   "o_theta": 3.186,
+   "dv_theta": 1.505,
+   "sd_net": 0.783
+  },
+  {
+   "pid": 1630700,
+   "name": "Dyson Daniels",
+   "net_theta": 4.478,
+   "o_theta": 1.248,
+   "dv_theta": 3.23,
+   "sd_net": 0.802
+  },
+  {
+   "pid": 202710,
+   "name": "Jimmy Butler III",
+   "net_theta": 4.383,
+   "o_theta": 3.116,
+   "dv_theta": 1.267,
+   "sd_net": 0.848
+  },
+  {
+   "pid": 1630532,
+   "name": "Franz Wagner",
+   "net_theta": 4.268,
+   "o_theta": 2.266,
+   "dv_theta": 2.002,
+   "sd_net": 0.82
+  },
+  {
+   "pid": 1642270,
+   "name": "Donovan Clingan",
+   "net_theta": 4.162,
+   "o_theta": 2.224,
+   "dv_theta": 1.938,
+   "sd_net": 0.869
+  },
+  {
+   "pid": 1642844,
+   "name": "Dylan Harper",
+   "net_theta": 4.017,
+   "o_theta": 1.766,
+   "dv_theta": 2.252,
+   "sd_net": 0.864
+  },
+  {
+   "pid": 1628368,
+   "name": "De'Aaron Fox",
+   "net_theta": 3.981,
+   "o_theta": 3.352,
+   "dv_theta": 0.629,
+   "sd_net": 0.745
+  },
+  {
+   "pid": 202681,
+   "name": "Kyrie Irving",
+   "net_theta": 3.962,
+   "o_theta": 3.811,
+   "dv_theta": 0.151,
+   "sd_net": 0.866
+  },
+  {
+   "pid": 1628389,
+   "name": "Bam Adebayo",
+   "net_theta": 3.894,
+   "o_theta": 1.454,
+   "dv_theta": 2.44,
+   "sd_net": 0.779
+  },
+  {
+   "pid": 1627832,
+   "name": "Fred VanVleet",
+   "net_theta": 3.865,
+   "o_theta": 2.086,
+   "dv_theta": 1.779,
+   "sd_net": 0.863
+  },
+  {
+   "pid": 1628386,
+   "name": "Jarrett Allen",
+   "net_theta": 3.847,
+   "o_theta": 1.88,
+   "dv_theta": 1.967,
+   "sd_net": 0.798
+  },
+  {
+   "pid": 1641744,
+   "name": "Zach Edey",
+   "net_theta": 3.828,
+   "o_theta": 0.857,
+   "dv_theta": 2.972,
+   "sd_net": 0.962
+  },
+  {
+   "pid": 203497,
+   "name": "Rudy Gobert",
+   "net_theta": 3.732,
+   "o_theta": -1.052,
+   "dv_theta": 4.784,
+   "sd_net": 0.791
+  },
+  {
+   "pid": 1628378,
+   "name": "Donovan Mitchell",
+   "net_theta": 3.699,
+   "o_theta": 4.064,
+   "dv_theta": -0.365,
+   "sd_net": 0.78
+  },
+  {
+   "pid": 1641708,
+   "name": "Amen Thompson",
+   "net_theta": 3.69,
+   "o_theta": 2.504,
+   "dv_theta": 1.186,
+   "sd_net": 0.814
+  },
+  {
+   "pid": 203076,
+   "name": "Anthony Davis",
+   "net_theta": 3.676,
+   "o_theta": 1.538,
+   "dv_theta": 2.138,
+   "sd_net": 0.828
+  },
+  {
+   "pid": 1630163,
+   "name": "LaMelo Ball",
+   "net_theta": 3.659,
+   "o_theta": 3.778,
+   "dv_theta": -0.119,
+   "sd_net": 0.822
+  },
+  {
+   "pid": 1630194,
+   "name": "Paul Reed",
+   "net_theta": 3.484,
+   "o_theta": 1.323,
+   "dv_theta": 2.162,
+   "sd_net": 0.885
+  },
+  {
+   "pid": 1628384,
+   "name": "OG Anunoby",
+   "net_theta": 3.471,
+   "o_theta": 1.506,
+   "dv_theta": 1.966,
+   "sd_net": 0.78
+  },
+  {
+   "pid": 201950,
+   "name": "Jrue Holiday",
+   "net_theta": 3.358,
+   "o_theta": 2.202,
+   "dv_theta": 1.156,
+   "sd_net": 0.761
+  },
+  {
+   "pid": 203081,
+   "name": "Damian Lillard",
+   "net_theta": 3.329,
+   "o_theta": 3.52,
+   "dv_theta": -0.191,
+   "sd_net": 0.863
+  },
+  {
+   "pid": 1628369,
+   "name": "Jayson Tatum",
+   "net_theta": 3.315,
+   "o_theta": 2.098,
+   "dv_theta": 1.217,
+   "sd_net": 0.798
+  },
+  {
+   "pid": 1641717,
+   "name": "Cason Wallace",
+   "net_theta": 3.247,
+   "o_theta": 0.752,
+   "dv_theta": 2.495,
+   "sd_net": 0.822
+  },
+  {
+   "pid": 203500,
+   "name": "Steven Adams",
+   "net_theta": 3.231,
+   "o_theta": 1.612,
+   "dv_theta": 1.619,
+   "sd_net": 0.956
+  },
+  {
+   "pid": 1642845,
+   "name": "VJ Edgecombe",
+   "net_theta": 3.2,
+   "o_theta": 1.567,
+   "dv_theta": 1.633,
+   "sd_net": 0.837
+  },
+  {
+   "pid": 1631217,
+   "name": "Moussa Diabat\u00e9",
+   "net_theta": 3.191,
+   "o_theta": 1.82,
+   "dv_theta": 1.371,
+   "sd_net": 0.877
+  },
+  {
+   "pid": 1630692,
+   "name": "Jordan Goodwin",
+   "net_theta": 3.171,
+   "o_theta": 1.966,
+   "dv_theta": 1.205,
+   "sd_net": 0.867
+  },
+  {
+   "pid": 1630559,
+   "name": "Austin Reaves",
+   "net_theta": 3.101,
+   "o_theta": 3.159,
+   "dv_theta": -0.057,
+   "sd_net": 0.78
+  },
+  {
+   "pid": 1642851,
+   "name": "Kon Knueppel",
+   "net_theta": 3.072,
+   "o_theta": 3.369,
+   "dv_theta": -0.297,
+   "sd_net": 0.93
+  },
+  {
+   "pid": 1629731,
+   "name": "Dean Wade",
+   "net_theta": 3.06,
+   "o_theta": 1.323,
+   "dv_theta": 1.737,
+   "sd_net": 0.818
+  },
+  {
+   "pid": 1630549,
+   "name": "Day'Ron Sharpe",
+   "net_theta": 3.046,
+   "o_theta": 1.73,
+   "dv_theta": 1.315,
+   "sd_net": 0.892
+  },
+  {
+   "pid": 1630596,
+   "name": "Evan Mobley",
+   "net_theta": 3.04,
+   "o_theta": 0.325,
+   "dv_theta": 2.715,
+   "sd_net": 0.803
+  },
+  {
+   "pid": 1628374,
+   "name": "Lauri Markkanen",
+   "net_theta": 3.035,
+   "o_theta": 2.598,
+   "dv_theta": 0.437,
+   "sd_net": 0.844
+  },
+  {
+   "pid": 1642843,
+   "name": "Cooper Flagg",
+   "net_theta": 2.93,
+   "o_theta": 1.398,
+   "dv_theta": 1.533,
+   "sd_net": 0.873
+  },
+  {
+   "pid": 1642349,
+   "name": "Ajay Mitchell",
+   "net_theta": 2.911,
+   "o_theta": 0.953,
+   "dv_theta": 1.958,
+   "sd_net": 0.856
+  },
+  {
+   "pid": 1630573,
+   "name": "Sam Hauser",
+   "net_theta": 2.888,
+   "o_theta": 2.052,
+   "dv_theta": 0.836,
+   "sd_net": 0.818
+  },
+  {
+   "pid": 1630567,
+   "name": "Scottie Barnes",
+   "net_theta": 2.885,
+   "o_theta": 1.223,
+   "dv_theta": 1.662,
+   "sd_net": 0.784
+  },
+  {
+   "pid": 1630188,
+   "name": "Jalen Smith",
+   "net_theta": 2.87,
+   "o_theta": 2.492,
+   "dv_theta": 0.378,
+   "sd_net": 0.87
+  },
+  {
+   "pid": 1629750,
+   "name": "Javonte Green",
+   "net_theta": 2.837,
+   "o_theta": 0.54,
+   "dv_theta": 2.297,
+   "sd_net": 0.849
+  },
+  {
+   "pid": 1628392,
+   "name": "Isaiah Hartenstein",
+   "net_theta": 2.795,
+   "o_theta": 1.01,
+   "dv_theta": 1.785,
+   "sd_net": 0.794
+  },
+  {
+   "pid": 201142,
+   "name": "Kevin Durant",
+   "net_theta": 2.788,
+   "o_theta": 2.984,
+   "dv_theta": -0.195,
+   "sd_net": 0.754
+  },
+  {
+   "pid": 1630595,
+   "name": "Cade Cunningham",
+   "net_theta": 2.778,
+   "o_theta": 2.066,
+   "dv_theta": 0.712,
+   "sd_net": 0.811
+  },
+  {
+   "pid": 1630217,
+   "name": "Desmond Bane",
+   "net_theta": 2.774,
+   "o_theta": 2.478,
+   "dv_theta": 0.296,
+   "sd_net": 0.756
+  },
+  {
+   "pid": 203954,
+   "name": "Joel Embiid",
+   "net_theta": 2.713,
+   "o_theta": 1.064,
+   "dv_theta": 1.649,
+   "sd_net": 0.861
+  },
+  {
+   "pid": 202331,
+   "name": "Paul George",
+   "net_theta": 2.707,
+   "o_theta": 1.261,
+   "dv_theta": 1.446,
+   "sd_net": 0.787
+  },
+  {
+   "pid": 1627783,
+   "name": "Pascal Siakam",
+   "net_theta": 2.679,
+   "o_theta": 1.92,
+   "dv_theta": 0.758,
+   "sd_net": 0.773
+  },
+  {
+   "pid": 203935,
+   "name": "Marcus Smart",
+   "net_theta": 2.672,
+   "o_theta": 0.607,
+   "dv_theta": 2.064,
+   "sd_net": 0.805
+  }
+ ]
+}

@@ -1,0 +1,246 @@
+{
+ "date": "2026-12-04",
+ "note": "points on each model's calibrated scale: home edge = DUNCAN b_home + intercept/slope, DARKO intercept/slope (its frozen logistic map has no separate home term); players: +/- share x net",
+ "games": [
+  {
+   "game": "20261204/PHIATL",
+   "minutes": "projected",
+   "duncan_margin": 2.976,
+   "darko_margin": -0.354,
+   "duncan_cal_points": 3.144763738582453,
+   "darko_cal_points": 1.168018705281011,
+   "ours_p": 0.6132,
+   "darko_p": 0.5435,
+   "top": [
+    {
+     "player": "Dyson Daniels",
+     "side": "home",
+     "share": 0.575,
+     "duncan_net": 4.489,
+     "darko_net": 0.916,
+     "disagreement": 2.056
+    },
+    {
+     "player": "VJ Edgecombe",
+     "side": "away",
+     "share": 0.451,
+     "duncan_net": 3.208,
+     "darko_net": 0.364,
+     "disagreement": -1.283
+    },
+    {
+     "player": "Kentavious Caldwell-Pope",
+     "side": "away",
+     "share": 0.373,
+     "duncan_net": 0.888,
+     "darko_net": -1.35,
+     "disagreement": -0.834
+    },
+    {
+     "player": "Dean Wade",
+     "side": "away",
+     "share": 0.296,
+     "duncan_net": 2.991,
+     "darko_net": 0.52,
+     "disagreement": -0.731
+    },
+    {
+     "player": "Kingston Flemings",
+     "side": "home",
+     "share": 0.429,
+     "duncan_net": -1.474,
+     "darko_net": -3.093,
+     "disagreement": 0.695
+    },
+    {
+     "player": "Jaylen Brown",
+     "side": "away",
+     "share": 0.403,
+     "duncan_net": 0.346,
+     "darko_net": 1.754,
+     "disagreement": 0.567
+    }
+   ]
+  },
+  {
+   "game": "20261204/PHIATL",
+   "minutes": "_inj",
+   "duncan_margin": 3.973,
+   "darko_margin": 0.216,
+   "duncan_cal_points": 4.141974785878026,
+   "darko_cal_points": 1.738639034232546,
+   "ours_p": 0.6472,
+   "darko_p": 0.5646,
+   "top": [
+    {
+     "player": "Dyson Daniels",
+     "side": "home",
+     "share": 0.661,
+     "duncan_net": 4.489,
+     "darko_net": 0.916,
+     "disagreement": 2.363
+    },
+    {
+     "player": "VJ Edgecombe",
+     "side": "away",
+     "share": 0.534,
+     "duncan_net": 3.208,
+     "darko_net": 0.364,
+     "disagreement": -1.519
+    },
+    {
+     "player": "Kentavious Caldwell-Pope",
+     "side": "away",
+     "share": 0.442,
+     "duncan_net": 0.888,
+     "darko_net": -1.35,
+     "disagreement": -0.988
+    },
+    {
+     "player": "Kingston Flemings",
+     "side": "home",
+     "share": 0.493,
+     "duncan_net": -1.474,
+     "darko_net": -3.093,
+     "disagreement": 0.799
+    },
+    {
+     "player": "Zuby Ejiofor",
+     "side": "home",
+     "share": 0.312,
+     "duncan_net": 1.258,
+     "darko_net": -0.753,
+     "disagreement": 0.627
+    },
+    {
+     "player": "Luguentz Dort",
+     "side": "home",
+     "share": 0.51,
+     "duncan_net": 0.099,
+     "darko_net": -0.953,
+     "disagreement": 0.536
+    }
+   ]
+  },
+  {
+   "game": "20261204/SASDAL",
+   "minutes": "projected",
+   "duncan_margin": -7.468,
+   "darko_margin": -9.382,
+   "duncan_cal_points": -7.2990893124924225,
+   "darko_cal_points": -7.859733199826464,
+   "ours_p": 0.2556,
+   "darko_p": 0.236,
+   "top": [
+    {
+     "player": "Victor Wembanyama",
+     "side": "away",
+     "share": 0.557,
+     "duncan_net": 10.86,
+     "darko_net": 7.012,
+     "disagreement": -2.143
+    },
+    {
+     "player": "Dylan Harper",
+     "side": "away",
+     "share": 0.536,
+     "duncan_net": 4.02,
+     "darko_net": 1.744,
+     "disagreement": -1.219
+    },
+    {
+     "player": "Morez Johnson Jr.",
+     "side": "home",
+     "share": 0.332,
+     "duncan_net": 0.312,
+     "darko_net": -2.904,
+     "disagreement": 1.067
+    },
+    {
+     "player": "P.J. Washington",
+     "side": "home",
+     "share": 0.565,
+     "duncan_net": 0.653,
+     "darko_net": -1.232,
+     "disagreement": 1.065
+    },
+    {
+     "player": "Kyrie Irving",
+     "side": "home",
+     "share": 0.574,
+     "duncan_net": 3.96,
+     "darko_net": 2.319,
+     "disagreement": 0.942
+    },
+    {
+     "player": "Cooper Flagg",
+     "side": "home",
+     "share": 0.613,
+     "duncan_net": 2.94,
+     "darko_net": 1.561,
+     "disagreement": 0.846
+    }
+   ]
+  },
+  {
+   "game": "20261204/SASDAL",
+   "minutes": "_inj",
+   "duncan_margin": -7.253,
+   "darko_margin": -9.412,
+   "duncan_cal_points": -7.084384062528088,
+   "darko_cal_points": -7.889880431621037,
+   "ours_p": 0.2616,
+   "darko_p": 0.2352,
+   "top": [
+    {
+     "player": "Victor Wembanyama",
+     "side": "away",
+     "share": 0.604,
+     "duncan_net": 10.86,
+     "darko_net": 7.012,
+     "disagreement": -2.326
+    },
+    {
+     "player": "Dylan Harper",
+     "side": "away",
+     "share": 0.581,
+     "duncan_net": 4.02,
+     "darko_net": 1.744,
+     "disagreement": -1.323
+    },
+    {
+     "player": "Morez Johnson Jr.",
+     "side": "home",
+     "share": 0.378,
+     "duncan_net": 0.312,
+     "darko_net": -2.904,
+     "disagreement": 1.216
+    },
+    {
+     "player": "P.J. Washington",
+     "side": "home",
+     "share": 0.643,
+     "duncan_net": 0.653,
+     "darko_net": -1.232,
+     "disagreement": 1.213
+    },
+    {
+     "player": "Kyrie Irving",
+     "side": "home",
+     "share": 0.654,
+     "duncan_net": 3.96,
+     "darko_net": 2.319,
+     "disagreement": 1.073
+    },
+    {
+     "player": "Cooper Flagg",
+     "side": "home",
+     "share": 0.699,
+     "duncan_net": 2.94,
+     "darko_net": 1.561,
+     "disagreement": 0.963
+    }
+   ]
+  }
+ ]
+}
