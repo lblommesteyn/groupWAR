@@ -193,3 +193,52 @@ significantly negative. The gain is small: about a third of the tuning gain surv
 DUNCAN–DARKO blend's gain, and N1 still trails darko_cal on log loss (not significantly). It is consistent with the
 earlier ABLATE.md result (−0.0016 in 5 of 6 seasons on a different reference). N1 is a candidate shadow version
 under the `DUNCAN_NEXT.md` rules; nothing is registered until the user decides.
+
+## N2. Age-dependent drift
+
+Players under 24 at the cutoff get a recency half-life of 365·h days on their plus-minus rows and box features
+(`next2_n2.py`). Frozen in 99d85b5 before any test block.
+
+**Solver deviation (recorded before the test blocks).** A row is shared by ten players with different half-lives, so
+N2 solves the ridge's estimating equations with a dense solver. At h = 1 this should reproduce duncan2, but it
+differed by up to 1.45e-3 in win probability on the first tuning block. `n2_solver_check.py` shows why: duncan2's
+lsqr (atol/btol 1e-7) stops early. Run to 1e-12, lsqr agrees with the dense solve to 4e-8, while the 1e-7 run is
+1.45e-3 away. So N2 is the more exact solve. The test therefore also saves duncan2 solved exactly by the same dense
+solver (`n2_exact_ref`) as a secondary reference; the primary comparison is still against duncan2 as registered.
+
+**Tuning blocks (1,853 games).** duncan2 0.62512.
+
+| h | log loss | Δ vs duncan2 (95% CI) |
+|---|---|---|
+| 0.33 | 0.62219 | −0.00293 (−0.00431 to −0.00162) |
+| 0.5 | 0.62291 | −0.00220 (−0.00309 to −0.00135) |
+| 0.75 | 0.62404 | −0.00107 (−0.00147 to −0.00070) |
+
+**Frozen h = 0.33** (young half-life 120 days).
+
+**Test blocks (4,204 games).** Differences are N2 − reference:
+
+| reference | Δ log loss (95% CI) | Δ stint R² (95% CI) | Δ margin RMSE (95% CI) |
+|---|---|---|---|
+| duncan2 (primary) | −0.00037 (−0.00129 to +0.00059) | −0.000024 (−0.000106 to +0.000056) | −0.007 (−0.023 to +0.010) |
+| duncan2, exact solve | −0.00036 (−0.00128 to +0.00061) | −0.000023 (−0.000103 to +0.000055) | −0.006 (−0.023 to +0.011) |
+| darko_cal | +0.0035 (−0.0023 to +0.0090) | +0.00078 (+0.00040 to +0.00114) | −0.170 (−0.262 to −0.081) |
+
+Per season (2022-23 to 2025-26), N2 − duncan2: +0.0009, −0.0017, −0.0004, −0.0002.
+
+**Drift diagnostic** (points per 100 per side, possession-weighted over players on court in the test block, mean over
+blocks). "Realised" is how much young players beat their month-old duncan2 rating in the test block's stints.
+
+| | tuning blocks (2020-22) | test blocks (2022-26) |
+|---|---|---|
+| realised young drift | −1.58 | −0.02 |
+| duncan2's monthly change, young / older | +0.03 / +0.05 | +0.05 / +0.02 |
+| N2's monthly change, young / older | +0.05 / +0.05 | +0.06 / +0.03 |
+| drift left unexplained, duncan2 / N2 | −1.51 / −1.56 | −0.04 / −0.09 |
+
+The tuning seasons' young-player drift is driven by a few small late-season blocks (one or a few young players,
+realised around −10). In the test seasons there is essentially no young drift for a faster memory to catch, and N2's
+faster memory mostly adds noise. The solver difference is not what separates the arms: the exact-solve reference
+gives the same answer.
+
+**Verdict:** does not improve (primary CI includes 0). Negative result.
