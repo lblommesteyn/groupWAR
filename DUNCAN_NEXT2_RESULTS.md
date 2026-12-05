@@ -242,3 +242,62 @@ faster memory mostly adds noise. The solver difference is not what separates the
 gives the same answer.
 
 **Verdict:** does not improve (primary CI includes 0). Negative result.
+
+## N5. Mechanism-decomposed ratings
+
+Separate offense and defense ridge ratings for six possession mechanisms (turnovers, free-throw points, rim makes,
+three-point makes, other two-point makes, offensive rebound rate), each with its own SPM prior and lambda, composed
+to points per 100 by a linear map fit on pre-cutoff rows (`next2_n5.py`). N5 replaces duncan2; N5h is duncan2 +
+0.5 (N5 − duncan2), with no free parameter. Frozen in 1dfc514 before any test block.
+
+**Tuning blocks (1,853 games).** duncan2 0.62512. Every one of the 4^6 = 4,096 lambda combinations was scored.
+
+| | log loss |
+|---|---|
+| N5, best combination (frozen) | 0.61913 |
+| N5h, same lambdas | 0.62063 |
+| N5, every lambda 3000 (no search) | 0.62302 |
+| N5h, every lambda 3000 | 0.62353 |
+| N5, worst combination | 0.64335 |
+
+**Frozen lambdas:** turnovers 10000, free throws 300, rim 10000, threes 3000, other twos 3000, offensive rebounds
+10000.
+
+**Test blocks (4,204 games).** Differences are arm − duncan2:
+
+| arm | log loss | Δ log loss (95% CI) | Δ stint R² (95% CI) | Δ margin RMSE (95% CI) | Δ log loss vs darko_cal (95% CI) |
+|---|---|---|---|---|---|
+| N5 | 0.61400 | −0.00094 (−0.00311 to +0.00117) | −0.00034 (−0.00055 to −0.00013) | +0.023 (−0.015 to +0.061) | +0.0029 (−0.0026 to +0.0082) |
+| N5h | 0.61380 | −0.00114 (−0.00235 to +0.00006) | −0.000040 (−0.000164 to +0.000081) | −0.000 (−0.021 to +0.021) | +0.0027 (−0.0028 to +0.0080) |
+
+Per season (2022-23 to 2025-26), arm − duncan2:
+
+- N5: +0.0016, −0.0041, −0.0027, +0.0016.
+- N5h: +0.0004, −0.0031, −0.0020, +0.0003.
+
+**Composition map** (mean over test blocks, points per 100 per unit of each mechanism's rate): free throws 98,
+rim makes 347, threes 376, other twos 240, turnovers −5, offensive rebounds +11. Accounting weights would be
+100 / 200 / 300 / 200. The shot terms get extra weight because the shrunken mechanism ratings understate real
+differences, and the map scales them back up.
+
+**Verdict:** neither arm improves. N5's log-loss CI includes 0, and its stint R² is significantly worse: splitting
+the target six ways makes each part noisier on stints. N5h is a near miss (upper CI +0.00006). It helps in 2023-24
+and 2024-25 and is flat in the other two seasons. These are negative results. Most of N5's tuning gain came from the
+search over 4,096 combinations and did not survive.
+
+## Round 2 summary
+
+| idea | Δ log loss vs duncan2, test (95% CI) | verdict |
+|---|---|---|
+| N1 per-stat memory | −0.00099 (−0.00181 to −0.00013) | improves (small) |
+| N2 age-dependent drift | −0.00037 (−0.00129 to +0.00059) | no |
+| N3a pairwise prior | +0.00013 (−0.00027 to +0.00059) | no |
+| N3b boosted prior | +0.00126 (+0.00016 to +0.00230) | no (worse) |
+| N4 garbage-time weight | see N4 section | no |
+| N5 mechanism ratings | −0.00094 (−0.00311 to +0.00117) | no (stint R² worse) |
+| N5h half-weight mechanisms | −0.00114 (−0.00235 to +0.00006) | no (near miss) |
+| N6 learned blend | see N6 section | does not beat the 50/50 blend |
+
+Only N1 passes, by a small margin. Against darko_cal every single-model arm still trails on log loss (by
++0.0027 to +0.0035, none significant) and beats it on margin RMSE and stint R². The fixed 50/50 DUNCAN–DARKO
+blend (−0.0065 vs duncan2 in round 1) remains far ahead of any change to DUNCAN alone.
