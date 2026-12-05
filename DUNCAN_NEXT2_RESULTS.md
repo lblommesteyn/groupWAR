@@ -45,3 +45,50 @@ minus the 50/50 blend is positive in all four seasons (+0.0003, +0.00002, +0.000
 apply. But the protocol's own comparison goes the other way: the learned weights do not beat the fixed 50/50
 probability blend, and are slightly worse in every test season. So the 50/50 blend stays the candidate, and fitting
 the weights adds nothing. The live forecasts already publish that blend as `blend_p`.
+
+## N4. Garbage-time downweighting — does not improve
+
+Code: `next2_n4.py`. Frozen: `results/next2/n4_frozen.json` (commit 731cd0c). Test summary: `results/next2/n4_test.json`.
+
+A stint row is flagged when it starts in the 4th quarter or overtime (t0 ≥ 2,160 s) with a score margin of at least 20
+at its start. This is the g20 rule of `pop_familiar.garbage_flags`. Flagged rows get weight w_g × (possessions × recency
+decay) in both ridge fits of duncan2: the plain-RAPM target of the SPM prior and the final fit toward that prior.
+Everything else is unchanged: λ 3000, the half-strength luck target, the box features, the mover pull, and the block
+calibration. The flag covers 4.9% of possessions (20,922 of 470,894 stint rows).
+
+Implementation choices the protocol leaves open:
+
+- The flag logic is copied from `pop_familiar.garbage_flags`, which also reads the 2026-27 stint file. The copy reads
+  only the three fixed 2020-26 files, which give the same rows in the same order as the harness.
+- Garbage-time stints are still predicted and scored: in the calibration games, the test games and the stint SSE.
+  Only the fit weights change.
+- Check: with w_g = 1 the code reproduces duncan2 exactly (largest |Δp| 0 on the first tuning block).
+
+**Tuning (15 blocks, 1,853 games).** All three weights were slightly better than duncan2 (0.62512), and every CI
+included 0:
+
+| w_g | log loss | Δ vs duncan2 (95% CI) | stint R² (duncan2 0.00504) |
+|---|---|---|---|
+| 0 | 0.62487 | −0.00025 (−0.00176 to +0.00128) | 0.00490 |
+| 0.25 | 0.62478 | −0.00033 (−0.00144 to +0.00079) | 0.00495 |
+| 0.5 | 0.62481 | −0.00031 (−0.00104 to +0.00043) | 0.00499 |
+
+**Frozen w_g = 0.25.**
+
+**Test blocks (4,204 games).** Differences are N4 − duncan2:
+
+| | value | 95% CI |
+|---|---|---|
+| log loss | 0.61467 (duncan2 0.61494) | |
+| Δ log loss | −0.00027 | −0.00091 to +0.00034 |
+| Δ stint R² | −0.000017 | −0.000071 to +0.000034 |
+| Δ margin RMSE | −0.015 (14.074 vs 14.089) | −0.027 to −0.003 |
+| Δ log loss vs darko_cal | +0.0036 | −0.0022 to +0.0091 |
+
+Per season, N4 − duncan2 is −0.0003 (2022-23), −0.0001 (2023-24), −0.0016 (2024-25) and +0.0010 (2025-26).
+
+Descriptive split: games with any flagged possession in their realised stints (1,392 games) gained 0.0009 in mean
+log loss. The other 2,812 games moved by +0.00006.
+
+**Verdict:** N4 does not improve, because the primary CI includes 0. This is a negative result. The margin RMSE gain
+(0.015 points, CI below 0) is small and secondary.
