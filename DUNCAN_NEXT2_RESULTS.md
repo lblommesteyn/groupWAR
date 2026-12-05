@@ -293,11 +293,11 @@ search over 4,096 combinations and did not survive.
 | N2 age-dependent drift | −0.00037 (−0.00129 to +0.00059) | no |
 | N3a pairwise prior | +0.00013 (−0.00027 to +0.00059) | no |
 | N3b boosted prior | +0.00126 (+0.00016 to +0.00230) | no (worse) |
-| N4 garbage-time weight | see N4 section | no |
+| N4 garbage-time weight | −0.00027 (−0.00091 to +0.00034) | no |
 | N5 mechanism ratings | −0.00094 (−0.00311 to +0.00117) | no (stint R² worse) |
 | N5h half-weight mechanisms | −0.00114 (−0.00235 to +0.00006) | no (near miss) |
-| N6 learned blend | see N6 section | does not beat the 50/50 blend |
+| N6 learned blend | −0.0061 (−0.0095 to −0.0025) | improves, but 0.0004 worse than the 50/50 blend |
 
-Only N1 passes, by a small margin. Against darko_cal every single-model arm still trails on log loss (by
+Among changes to DUNCAN itself, only N1 passes, by a small margin. Against darko_cal every single-model arm still trails on log loss (by
 +0.0027 to +0.0035, none significant) and beats it on margin RMSE and stint R². The fixed 50/50 DUNCAN–DARKO
 blend (−0.0065 vs duncan2 in round 1) remains far ahead of any change to DUNCAN alone.
