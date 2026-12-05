@@ -162,3 +162,34 @@ predicts held-out stints worse: its stint R² loss is significant and its tuning
 
 **Verdict:** neither arm improves. N3a is level with duncan2 (the primary CI includes 0). N3b is significantly worse
 on log loss, stint R² and margin RMSE. These are negative results.
+
+## N1. Per-stat memory
+
+Each box stat in the prior gets its own half-life and league shrinkage K (minutes), instead of one 365-day half-life.
+Grid per stat: half-life {30, 60, 120, 240, 480} days × K {50, 150, 400, 1000}. Search: coordinate descent over the
+stats in `ms_spm.BOX` order, all 20 pairs per stat, starting from `comp_params.json`, at most 3 sweeps, on the tuning
+blocks (`next2_n1.py`; frozen in ed9de9d before any test block).
+
+**Tuning blocks (1,853 games).** Start point 0.62390, frozen 0.62244, duncan2 0.62512: −0.00268 (−0.00395 to
+−0.00142). This is after up to 660 evaluations on the same blocks, so the tuning gain is optimistic.
+
+**Frozen (half-life days, K):** pts (60, 1000), fga (30, 400), fg3a (30, 1000), fta (60, 50), oreb (480, 1000),
+dreb (30, 50), ast (60, 50), stl (60, 1000), blk (60, 1000), tov (60, 50), pf (480, 150). Every stat but offensive
+rebounds and fouls gets a much shorter memory than 365 days; the noisy ones (points, threes, steals, blocks) get heavy
+shrinkage to compensate.
+
+**Test blocks (4,204 games).** Differences are N1 − duncan2:
+
+| | N1 | duncan2 | darko_cal | Δ vs duncan2 (95% CI) | Δ vs darko_cal (95% CI) |
+|---|---|---|---|---|---|
+| log loss | 0.61395 | 0.61494 | 0.61111 | −0.00099 (−0.00181 to −0.00013) | +0.0028 (−0.0029 to +0.0084) |
+| stint R² | 0.006957 | 0.007013 | 0.006214 | −0.000056 (−0.000124 to +0.000013) | +0.00074 (+0.00038 to +0.00112) |
+| margin RMSE | 14.079 | 14.089 | 14.253 | −0.010 (−0.024 to +0.004) | −0.174 (−0.267 to −0.088) |
+
+Per season (2022-23, 2023-24, 2024-25, 2025-26), N1 − duncan2: +0.0004, −0.0008, −0.0016, −0.0018.
+
+**Verdict:** improves under the protocol rule. The log-loss CI is entirely below 0 and the stint R² change is not
+significantly negative. The gain is small: about a third of the tuning gain survives, it is one seventh of the 50/50
+DUNCAN–DARKO blend's gain, and N1 still trails darko_cal on log loss (not significantly). It is consistent with the
+earlier ABLATE.md result (−0.0016 in 5 of 6 seasons on a different reference). N1 is a candidate shadow version
+under the `DUNCAN_NEXT.md` rules; nothing is registered until the user decides.
