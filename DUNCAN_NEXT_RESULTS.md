@@ -277,3 +277,61 @@ split was my choice.
 M3_pub minus duncan2 is +0.00002 (−0.0106 to +0.0104). So hindsight in DARKO's history is not hiding an M3 gain.
 
 **Verdict:** M3 does not improve. This is a negative result.
+
+### M1. Composed lineup-fit delta on duncan2 — M1a improves (realised lineups); M1b (pregame) does not
+
+At each cutoff (validation start and b0) the Part-4 pieces were fit only on rows before that cutoff:
+
+- skills: `additivity_deep.skills10`;
+- the six mechanism models: additive ridge plus pair10 terms with `additivity_more.LAM` / `RIDGE_LAM`, via
+  `additivity_more.fit_block`;
+- the two composition maps (without and with the pair terms) on the last 3 seasons.
+
+The fit delta of a stint row is composed(fit) − composed(add), in points per 100. Its possession-weighted SD on test
+rows is 1.32.
+
+**M1a** adds s × delta to duncan2's stint prediction on both the validation and test rows. The block calibration is
+then refit.
+
+**M1b** works in the `ms_fit.Pregame` harness, where the players are those who played and each player's minutes are
+the mean of his previous 10 games:
+
+- The adjusted margin is duncan2's pregame margin + s × (F_home − F_away).
+- F_team is the seconds-weighted mean of the net unit fit (`additivity_more.unit_fit` with the fit composition,
+  offense minus defense, vs an average opponent) over the team's 5-man units from its previous 10 games, keeping only
+  units whose five all played this game.
+- The previous 10 games can fall inside the block. That matches the harness's minutes, which are also known pregame.
+- F is 0 when a team has no qualifying unit.
+- M1b is compared with duncan2 and DARKO run in the same harness on the same games.
+
+To keep holdout games out entirely, the role events, shooting events and mechanism rows come from the 2020–26 files
+only.
+
+**Tuning** (Δ log loss vs duncan2 for s = 0.5 / 1):
+
+- M1a: −0.0016 / −0.0014. **Frozen s = 0.5.**
+- M1b: −0.0023 / −0.0029. **Frozen s = 1.0.**
+
+Both choices were frozen at commit 3061dff.
+
+**Test blocks** (4,204 games):
+
+| arm | log loss | Δ vs duncan2 (95% CI) | Δ stint R² vs duncan2 (95% CI) | Δ margin RMSE vs duncan2 (95% CI) | Δ log loss vs darko_cal (95% CI) |
+|---|---|---|---|---|---|
+| M1a s=0.5 | 0.61385 (duncan2 0.61494) | **−0.00108 (−0.00212 to −0.00010)** | +0.00021 (+0.00011 to +0.00031) | −0.028 (−0.044 to −0.012) | +0.0027 (−0.0032 to +0.0086) |
+| M1b s=1.0 | 0.60773 (duncan2 pregame 0.60601) | +0.00172 (−0.00017 to +0.00375) | — | +0.015 (−0.015 to +0.044) | −0.0027 (−0.0075 to +0.0022) vs DARKO pregame 0.61038 |
+
+M1a by season, Δ log loss: 2022-23 −0.0003, 2023-24 −0.0016, 2024-25 −0.0022, 2025-26 −0.0002. M1a is ahead in all
+four seasons, but the gain is small and the CI's upper end is close to 0. Its stint R² against darko_cal is +0.0010
+(+0.0006 to +0.0014).
+
+In the pregame harness, duncan2 minus DARKO is −0.0044 (−0.0088 to +0.00001).
+
+**Verdict:**
+
+- **M1a improves** under the protocol rule: its primary CI is entirely below 0 and its stint R² gain is significantly
+  positive. That makes it a candidate shadow version. One caveat matters for that use: M1a scores realised lineups,
+  while the live forecasts are pregame.
+- **M1b does not improve.** It is the pregame form of the same idea, and its tuning gain reversed on the test blocks.
+  This is a negative result.
+- Before any M1a shadow is registered, it needs a way to forecast which lineups will play.
