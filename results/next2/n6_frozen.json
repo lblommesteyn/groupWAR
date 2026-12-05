@@ -1,0 +1,32 @@
+{
+ "protocol": "DUNCAN_NEXT2.md N6 (0c803d0)",
+ "criterion": "unpenalised ML on all tuning-block games (2020-21 + 2021-22)",
+ "tuning_games": 1853,
+ "c": [
+  0.025193939459181313,
+  0.4405306611728255,
+  0.615557597778064
+ ],
+ "c_se_asymptotic": [
+  0.05163485619540406,
+  0.13258362328288853,
+  0.12441276368109759
+ ],
+ "tuning_log_loss": 0.618206457443729,
+ "tuning_log_loss_refs": {
+  "duncan2": 0.6251151528216501,
+  "darko_cal": 0.6214347949125487,
+  "blend5050": 0.6185670652549926
+ },
+ "optimizer": {
+  "success": true,
+  "nit": 19
+ },
+ "margin_ols": [
+  0.287619674764116,
+  0.6598815088638265,
+  0.4173818294219097
+ ],
+ "margin_note": "final margin ~ 1 + duncan2 mhat + darko mhat, tuning games (secondary only)",
+ "clip": "p clipped to [1e-6, 1 - 1e-6] before logit"
+}
