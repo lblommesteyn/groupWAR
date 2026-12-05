@@ -30,6 +30,7 @@ Per player and side (o, dv, net), with   theta = prior + pm_corr + mover_pull   
   python duncan_explain.py diff 2026-12-03 2026-12-04     (what changed)
   python duncan_explain.py games 2026-12-04               (per-game DUNCAN vs DARKO breakdown)
   python duncan_explain.py figs 2026-12-04                (figures)
+  python duncan_explain.py ingame 2026-12-04 [-pm] [GAME]  (how each model's view moved during played games)
 """
 import gzip, json, sys
 from datetime import date, timedelta
@@ -426,6 +427,134 @@ def figs(day, run=''):
     print('figures in', fd)
 
 
+# ------------------------------------------------------------------------------------------------------- in-game
+def ingame(day, run='', only=None):
+    """How each model's view of a played game rises and falls over its 48 minutes (descriptive, after the fact).
+    Uses the ratings and forecast published for `day` (nothing refit) and the game's real stints
+    (results/latent/ms2_stints_2627.pkl). Per stint, with p = mean of the two teams' possessions:
+      expected margin   p/100 x (home edge + sum net(home five) - sum net(away five)); DUNCAN home edge = b_home,
+                        DARKO home edge = its calibrated home points spread over the game by possession share.
+                        Each player's part is +/- p/100 x net, so the per-player parts add up exactly.
+      win probability   what the pregame forecast implies once the score so far is known: final margin ~
+                        N(score now + m x f, sigma^2 f), f = share of regulation left, sigma = 1.702 / slope of the
+                        model's frozen logistic calibration, m = sigma x Phi^-1(forecast p) so minute 0 equals the
+                        published probability. It does not know who is on the floor next; it is not a scored model.
+    Writes results/explain/ingame_{day}{run}.parquet (per stint) and .json (per game, per player), and figures."""
+    import pickle
+    from scipy.stats import norm
+    S = pickle.load(open(LAT / 'ms2_stints_2627.pkl', 'rb')); G = S['games']
+    fc = json.load(open(LIVE / 'forecasts' / f'{day}{run}.json'))
+    z = np.load(LIVE / 'data/ratings' / f'{day}.npz', allow_pickle=True)
+    pix = {int(p): i for i, p in enumerate(z['pids'])}; th, bb = z['theta'], z['b']; n = len(pix)
+    dkx = {int(r['nba_id']): r for r in darko_rows(day)}
+    cal = fc['calibration']; he_d = cal['darko']['intercept'] / cal['darko']['slope']
+    v = lambda x: -1.0 if x is None else float(x)
+    name = lambda p: dkx.get(p, {}).get('player_name', str(p))
+    net_u = lambda p: float(th[pix[p]] - th[n + pix[p]]) if p in pix else 0.0
+    net_d = lambda p: v(dkx.get(p, {}).get('o_dpm')) + v(dkx.get(p, {}).get('d_dpm'))
+    by = {}
+    for st in S['stints']:
+        by.setdefault(st['game_id'], []).append(st)
+    frames, summ = [], []
+    for g in fc['games']:
+        if 'ours_p' not in g or g['gid'] not in by or (only and only not in g['code']):
+            continue
+        st = sorted(by[g['gid']], key=lambda x: x['t0'])
+        tot = sum(np.mean(x['poss_team']) for x in st); rows = []
+        for x in st:
+            hf, af = x['lineup']; pp = np.mean(x['poss_team']) / 100
+            r = dict(game=g['code'], t0=x['t0'] / 60, t1=x['t1'] / 60, margin0=x['score0'][1] - x['score0'][0],
+                     pts_home=x['pts'][0], pts_away=x['pts'][1], poss=2 * pp * 100,
+                     exp_duncan=pp * (bb[1] + sum(map(net_u, hf)) - sum(map(net_u, af))),
+                     exp_darko=pp * 100 * he_d / tot + pp * (sum(map(net_d, hf)) - sum(map(net_d, af))),
+                     home_five=[name(p) for p in hf], away_five=[name(p) for p in af])
+            rows.append(r)
+        d = pd.DataFrame(rows); frames.append(d)
+        fin = G[g['gid']]['final']
+        P = {}
+        for p in {p for x in st for side in x['lineup'] for p in side}:
+            sg = 1 if any(p in x['lineup'][0] for x in st) else -1
+            on = [x for x in st if p in x['lineup'][0] or p in x['lineup'][1]]
+            pm = sum(np.mean(x['poss_team']) / 100 for x in on)
+            P[p] = dict(player=name(p), side='home' if sg > 0 else 'away', minutes=sum(x['t1'] - x['t0'] for x in on) / 60,
+                        duncan=sg * pm * net_u(p), darko=sg * pm * net_d(p), rated_by_duncan=p in pix,
+                        on_court_pm=sum((x['pts'][0] - x['pts'][1]) for x in on))   # toward home, like the expected parts
+        wp = {}
+        for tag, key in (('duncan', 'ours'), ('darko', 'darko')):
+            sig = 1.702 / cal[key]['slope']; m = sig * norm.ppf(g[key + '_p'])
+            f = np.clip(1 - d.t0 / 48, 1e-6, None)
+            wp[tag] = norm.cdf((d.margin0 + m * f) / (sig * np.sqrt(f)))
+            d['wp_' + tag] = wp[tag]
+        summ.append(dict(game=g['code'], final_home_away=list(fin), final_margin=fin[0] - fin[1],
+                         pregame=dict(duncan_p=g['ours_p'], darko_p=g['darko_p'], duncan_margin=g['ours_margin'], darko_margin=g['darko_margin']),
+                         expected_from_real_lineups=dict(duncan=float(d.exp_duncan.sum()), darko=float(d.exp_darko.sum())),
+                         stint_points_margin=int(d.pts_home.sum() - d.pts_away.sum()),
+                         players=sorted(P.values(), key=lambda q: -abs(q['duncan']))))
+    if not summ:
+        print('no played games with stints for', day, run); return
+    out = pd.concat(frames, ignore_index=True)
+    out.to_parquet(OUT / f'ingame_{day}{run}.parquet', index=False)
+    json.dump(dict(date=day, run=run or 'am', note=ingame.__doc__, games=summ), open(OUT / f'ingame_{day}{run}.json', 'w'), indent=1, default=float)
+    for sm in summ:
+        print(sm['game'], 'final', sm['final_margin'], '| pregame DUNCAN', sm['pregame']['duncan_margin'], 'DARKO', sm['pregame']['darko_margin'],
+              '| from real lineups DUNCAN', round(sm['expected_from_real_lineups']['duncan'], 1), 'DARKO', round(sm['expected_from_real_lineups']['darko'], 1))
+        ingame_fig(day, run, sm, out[out.game == sm['game']])
+
+
+def ingame_fig(day, run, sm, d):
+    import matplotlib.pyplot as plt
+    _style()
+    fd = OUT / 'figs'; fd.mkdir(parents=True, exist_ok=True)
+    code = sm['game'].split('/')[1]; away, home = code[:3], code[3:]
+    end = max(48, d.t1.max())
+    fig = plt.figure(figsize=(9.6, 10))
+    gs = fig.add_gridspec(3, 1, height_ratios=[1.15, 0.9, 1.35], hspace=0.62)
+    a1, a2, a3 = fig.add_subplot(gs[0]), fig.add_subplot(gs[1]), fig.add_subplot(gs[2])
+    t = np.r_[d.t0.values, d.t1.values[-1]]
+    act = np.r_[d.margin0.values, sm['final_margin']]
+    for ax in (a1, a2):
+        for q in range(12, int(end), 12):
+            ax.axvline(q, color=SLL, lw=0.6, zorder=0)
+        ax.set_xlim(0, end)
+    for ax in (a1, a2):
+        ax.set_xticks([6, 18, 30, 42] + ([50.5] if end > 48 else []))
+        ax.set_xticklabels(['Q1', 'Q2', 'Q3', 'Q4'] + (['OT'] if end > 48 else []))
+        ax.tick_params(axis='x', length=0)
+    a1.axhline(0, color=SL, lw=0.6)
+    a1.step(t, act, where='post', color=INK, lw=1.6, label='actual score')
+    a1.plot(t, np.r_[0, d.exp_duncan.cumsum().values], color=HL_, lw=2, label='DUNCAN expected, given who was on the floor')
+    a1.plot(t, np.r_[0, d.exp_darko.cumsum().values], color=SL, lw=2, ls='--', label='DARKO expected')
+    a1.set_ylabel(f'{home} lead (points)')
+    a1.tick_params(axis='x', pad=2)
+    a1.set_title(f'{away} at {home}, {day}: score vs what each model expected')
+    a1.legend(loc='upper left', bbox_to_anchor=(0, -0.13), ncol=3, fontsize=8)
+    a1.annotate(f'final {sm["final_margin"]:+d}', (t[-1], act[-1]), xytext=(4, 0), textcoords='offset points', va='center', fontsize=8)
+    tw = np.r_[d.t0.values, t[-1]]
+    a2.axhline(0.5, color=SL, lw=0.6)
+    a2.step(tw, np.r_[d.wp_duncan.values, float(sm['final_margin'] > 0)], where='post', color=HL_, lw=2, label='DUNCAN')
+    a2.step(tw, np.r_[d.wp_darko.values, float(sm['final_margin'] > 0)], where='post', color=SL, lw=2, ls='--', label='DARKO')
+    a2.set_ylim(0, 1); a2.set_yticks([0, 0.25, 0.5, 0.75, 1]); a2.set_yticklabels(['0%', '25%', '50%', '75%', '100%'])
+    a2.set_ylabel(f'{home} win probability')
+    a2.set_title(f'Win probability as the game went (starts at the pregame forecast: DUNCAN {sm["pregame"]["duncan_p"]:.0%}, DARKO {sm["pregame"]["darko_p"]:.0%})')
+    a2.legend(loc='upper left', bbox_to_anchor=(0, -0.13), ncol=2, fontsize=8)
+    P = sorted(sm['players'], key=lambda q: -q['minutes'])[:14]
+    P = sorted(P, key=lambda q: q['duncan'])
+    y = np.arange(len(P))
+    a3.axvline(0, color=SL, lw=0.6)
+    a3.barh(y + 0.2, [q['duncan'] for q in P], 0.38, color=HL_, label='DUNCAN expected')
+    a3.barh(y - 0.2, [q['darko'] for q in P], 0.38, color=SLL, label='DARKO expected')
+    a3.scatter([q['on_court_pm'] for q in P], y, s=22, color=WARM, zorder=3, label=f'actual score margin while on court (toward {home})')
+    a3.set_yticks(y); a3.set_yticklabels([f"{q['player']} ({home if q['side'] == 'home' else away}, {q['minutes']:.0f} min)" for q in P], fontsize=8)
+    a3.set_xlabel(f'points toward {home}')
+    a3.set_title('Who moved the expected line: each player\'s rating x possessions played (14 most minutes)')
+    a3.legend(loc='upper left', bbox_to_anchor=(0, -0.17), ncol=3, fontsize=8)
+    fig.text(0.01, 0.015, 'Expected lines use the ratings published that morning and the real lineups, so they are what each model '
+             'would have predicted had it known the rotations. Win probability uses only the pregame forecast and the score.',
+             fontsize=7, color=SL)
+    fig.savefig(fd / f'ingame_{day}{run}_{code}.png'); plt.close(fig)
+    print('  figure', fd / f'ingame_{day}{run}_{code}.png')
+
+
 if __name__ == '__main__':
     cmd, *args = sys.argv[1:]
-    {'fit': lambda: fit(args), 'diff': lambda: diff(*args), 'games': lambda: games(*args), 'figs': lambda: figs(*args)}[cmd]()
+    {'fit': lambda: fit(args), 'diff': lambda: diff(*args), 'games': lambda: games(*args), 'figs': lambda: figs(*args), 'ingame': lambda: ingame(*args)}[cmd]()
