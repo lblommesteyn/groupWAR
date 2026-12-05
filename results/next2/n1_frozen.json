@@ -1,0 +1,116 @@
+{
+ "protocol": "DUNCAN_NEXT2.md N1 (0c803d0)",
+ "criterion": "pooled calibrated game log loss, tuning blocks 2020-21 + 2021-22",
+ "search": "coordinate descent over ms_spm.BOX order, all 20 (half-life, K) pairs per stat, start comp_params.json, max 3 sweeps",
+ "sweeps_run": 3,
+ "params": {
+  "pts": [
+   60,
+   1000
+  ],
+  "fga": [
+   30,
+   400
+  ],
+  "fg3a": [
+   30,
+   1000
+  ],
+  "fta": [
+   60,
+   50
+  ],
+  "oreb": [
+   480,
+   1000
+  ],
+  "dreb": [
+   30,
+   50
+  ],
+  "ast": [
+   60,
+   50
+  ],
+  "stl": [
+   60,
+   1000
+  ],
+  "blk": [
+   60,
+   1000
+  ],
+  "tov": [
+   60,
+   50
+  ],
+  "pf": [
+   480,
+   150
+  ]
+ },
+ "tuning_log_loss": 0.6224369110473474,
+ "start_params": {
+  "pts": [
+   60,
+   50
+  ],
+  "fga": [
+   60,
+   50
+  ],
+  "fg3a": [
+   120,
+   50
+  ],
+  "fta": [
+   60,
+   50
+  ],
+  "oreb": [
+   480,
+   50
+  ],
+  "dreb": [
+   60,
+   50
+  ],
+  "ast": [
+   60,
+   50
+  ],
+  "stl": [
+   480,
+   400
+  ],
+  "blk": [
+   120,
+   50
+  ],
+  "tov": [
+   60,
+   50
+  ],
+  "pf": [
+   480,
+   150
+  ]
+ },
+ "start_tuning_log_loss": 0.6238970844704621,
+ "duncan2_tuning_log_loss": 0.6251151528216501,
+ "grid": {
+  "half_life": [
+   30,
+   60,
+   120,
+   240,
+   480
+  ],
+  "K": [
+   50,
+   150,
+   400,
+   1000
+  ]
+ }
+}
