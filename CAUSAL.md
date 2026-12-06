@@ -374,3 +374,36 @@ Caveats:
 - The two DUNCAN versions are statistically level with each other.
 - A slope of about 0.35 means the market moves about a third of a point per rating point. Part of that is because some
   news was already in the opening line.
+
+## C8. Switches and matchup value (pre-registered)
+
+**Data.** The 27,860 ball screens in `results/pnr/events.pkl` (2025-26 tracking games, January to June 2026). Of
+these, 4,117 are labelled switch.
+
+**Caveat, frozen in advance.** A switch is not random. The offense picks the screener to hunt a weak defender, and the
+defense picks the scheme. So this is a matchup-value test conditional on the screen happening, not a clean natural
+experiment.
+
+**Measure.** For each screen, D_M = the defensive gap between the screener's defender (DS) and the handler's defender
+(DH):
+
+- c3: θ_d[DS] − θ_d[DH] from the latest 2025-26 test block with b0 ≤ the game date. Positive means DS is the worse
+  defender.
+- DARKO: −(d_dpm[DS] − d_dpm[DH]) at the game date.
+
+Players with no rating get the unrated default (c3 −1 net is not used; their defense rating is 0, the prior mean, and
+DARKO uses −1 as in `darko_vec`).
+
+**Outcomes.** Possession points (`pts`), and EPV 2 s after the screen (`epv2`).
+
+**Primary.** WLS (equal weights) of pts on D_c3 separately for switch and non-switch screens (drop, show, soft,
+blitz), plus the difference β_switch − β_non. If ratings carry matchup value, switching onto a worse defender should
+pay off more than a screen in which the original defender stays. Game-bootstrap CI (2,000 draws, seed 0).
+
+**Secondary.**
+
+- The same with epv2.
+- The same with D_DARKO.
+- Mismatch hunting (descriptive): the mean D_c3 on switch screens against the mean D_c3 a random teammate-screener
+  would have produced in the same possession. A positive gap means offenses screen with the player whose defender is
+  weaker.
