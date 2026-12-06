@@ -1,0 +1,142 @@
+{
+ "A": {
+  "fouls_on_court": 279792,
+  "by_quarter": {
+   "1": {
+    "trouble_n": 10367,
+    "trouble_bench30": 0.495,
+    "other_n": 56349,
+    "other_bench30": 0.107,
+    "trouble_off_min_when_benched": 8.5,
+    "other_off_min_when_benched": 8.11,
+    "trouble_no_return": 0.011
+   },
+   "2": {
+    "trouble_n": 8858,
+    "trouble_bench30": 0.703,
+    "other_n": 73387,
+    "other_bench30": 0.152,
+    "trouble_off_min_when_benched": 6.92,
+    "other_off_min_when_benched": 9.13,
+    "trouble_no_return": 0.015
+   },
+   "3": {
+    "trouble_n": 8525,
+    "trouble_bench30": 0.535,
+    "other_n": 72908,
+    "other_bench30": 0.116,
+    "trouble_off_min_when_benched": 8.45,
+    "other_off_min_when_benched": 7.46,
+    "trouble_no_return": 0.119
+   },
+   "4": {
+    "trouble_n": 4880,
+    "trouble_bench30": 0.465,
+    "other_n": 44518,
+    "other_bench30": 0.238,
+    "trouble_off_min_when_benched": 4.2,
+    "other_off_min_when_benched": 4.3,
+    "trouble_no_return": 0.514
+   }
+  },
+  "games": 8333,
+  "trouble_events": 32630,
+  "trouble_benched": 18182,
+  "benched_per_team_game": 1.091,
+  "bench_minutes_total": 134790,
+  "players_with_20_benchings": 304,
+  "players_with_50_benchings": 98,
+  "per_season": {
+   "2020": 2766,
+   "2021": 2202,
+   "2022": 2672,
+   "2023": 2628,
+   "2024": 2636,
+   "2025": 2420,
+   "2026": 2858
+  }
+ },
+ "B": {
+  "regular_absence_spells": 4343,
+  "missed_games": 15477,
+  "spells_1_to_2_games": 3132,
+  "per_season": {
+   "2020": 375,
+   "2021": 565,
+   "2022": 641,
+   "2023": 660,
+   "2024": 627,
+   "2025": 782,
+   "2026": 693
+  }
+ },
+ "C": {
+  "all": {
+   "n": 152365,
+   "games": 8333,
+   "net_mean": -0.785,
+   "net_se": 0.008,
+   "last120_mean": -0.661,
+   "last120_se": 0.008
+  },
+  "on_template": {
+   "n": 16030,
+   "games": 6948,
+   "net_mean": -0.595,
+   "net_se": 0.023,
+   "last120_mean": -0.499,
+   "last120_se": 0.025
+  },
+  "off_template": {
+   "n": 118431,
+   "games": 8185,
+   "net_mean": -0.809,
+   "net_se": 0.009,
+   "last120_mean": -0.67,
+   "last120_se": 0.009
+  },
+  "template_share": 0.119,
+  "by_quarter": {
+   "1": {
+    "n": 28798,
+    "games": 8084,
+    "net_mean": -0.416,
+    "net_se": 0.02,
+    "last120_mean": -0.236,
+    "last120_se": 0.017
+   },
+   "2": {
+    "n": 44230,
+    "games": 8305,
+    "net_mean": -0.742,
+    "net_se": 0.014,
+    "last120_mean": -0.669,
+    "last120_se": 0.015
+   },
+   "3": {
+    "n": 34466,
+    "games": 8199,
+    "net_mean": -0.868,
+    "net_se": 0.018,
+    "last120_mean": -0.651,
+    "last120_se": 0.016
+   },
+   "4": {
+    "n": 43936,
+    "games": 8302,
+    "net_mean": -1.011,
+    "net_se": 0.014,
+    "last120_mean": -0.946,
+    "last120_se": 0.016
+   }
+  },
+  "q4_close": {
+   "n": 43936,
+   "games": 8302,
+   "net_mean": -1.011,
+   "net_se": 0.014,
+   "last120_mean": -0.946,
+   "last120_se": 0.016
+  }
+ }
+}

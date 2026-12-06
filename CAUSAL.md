@@ -1,0 +1,95 @@
+# Causal inference for player ratings
+
+Started 2026-12-06. A plus-minus rating such as DUNCAN or DARKO is read as a causal quantity: the change in a team's
+margin when a player plays instead of a replacement. That reading assumes who plays is as good as random given the
+other nine players. Coaches do not pick lineups at random (IGGY Part II: they pick for fit and pull units after runs),
+so ordinary held-out stint prediction cannot tell a causally right rating from one that has learned coach behaviour.
+This file records the feasibility pass (descriptive) and the pre-registered tests that follow it.
+
+## Feasibility pass (descriptive, 2026-12-06)
+
+Code: `causal_feas.py`, `causal_feas2.py` (PC). Output: `results/causal/feas.json`, `feas2.json`,
+`foul_shocks.parquet`, `subs.parquet`. Data: the fixed 2020-26 stint files and their play-by-play, 8,333 games, all
+before 2026-11-27. No rating model was fit, and no outcome inside a foul-shock window was looked at.
+
+### A. Foul trouble is a strong, frequent lineup shock
+
+Trouble foul = the foul that takes a player to q+1 personal fouls in quarter q (2 in Q1, 3 in Q2, 4 in Q3, 5 in Q4).
+Technical, delay, taunt and defensive-3-seconds fouls are excluded. "Benched" = the player leaves the floor within 30 s
+of game clock. The comparison is every other personal foul in the same quarter, which gives the coach the same
+dead-ball chance to substitute.
+
+| quarter | trouble fouls | benched ≤30 s | other fouls benched ≤30 s | bench time when benched (min) |
+|---|---|---|---|---|
+| Q1 | 10,367 | 49.5% | 10.7% | 8.5 |
+| Q2 | 8,858 | 70.3% | 15.2% | 6.9 |
+| Q3 | 8,525 | 53.5% | 11.6% | 8.5 |
+| Q4 | 4,880 | 46.5% | 23.8% | 4.2 (51% never return) |
+
+18,182 trouble benchings in 8,333 games (1.09 per team-game, 2,200–2,860 per season), about 134,800 player-minutes
+moved by the shock. 304 players have at least 20 benchings and 98 have at least 50. A trouble foul raises the chance of
+an immediate benching by 35–55 points over an ordinary foul, so it is a strong first stage.
+
+### B. Absences of regulars
+
+4,343 spells in which a player with ≥20 minutes in each of his previous 5 games missed games his teammates played
+(15,477 missed games), 3,132 of them lasting 1–2 games. Without historical injury reports, a late scratch cannot be
+told apart from a planned absence, so this source is parked until the live injury-report archive (from 2026-11-26) is
+long enough.
+
+### C. Substitutions follow runs
+
+At each within-period substitution made by one team only (156,336), the subbing team's net points just before the
+sub (game-clustered SE in brackets):
+
+| window before the sub | subbing team's net points |
+|---|---|
+| last 15 s | −0.27 (0.004) |
+| 135 s to 15 s before | −0.43 (0.009) |
+| 600 s to 15 s before | −0.09 (0.014) |
+
+The last-15-s part is partly mechanical: subs come in at the opponent's free throws after the subbing team's foul.
+The 2-minute window before that is not mechanical, and it is negative for every type of stoppage except the opponent's
+timeout. Before the team's own timeouts it is −1.24 (0.02). Over 10 minutes the effect mostly disappears. So coaches
+react to short runs. Whether this biases ratings is not settled by these numbers. If runs are pure noise, stopping a
+lineup after a bad run leaves its total unbiased (optional stopping of a martingale). Ratings are biased only if runs
+carry information that the model does not have (fatigue, a hot opposing unit, a matchup), or if the response is
+selective by player. Test C1 below answers the practical question directly.
+
+Only 12% of exits fall within 90 s of the player's usual time for that exit (median of his previous 10 games). That
+template is too crude to use as an instrument for "planned" substitutions, so IV-RAPM is deferred until IGGY's
+rotation model can provide the predicted lineup.
+
+## C1. Causal test set: rating accuracy on foul-shock lineups (pre-registered)
+
+Frozen in this commit, before any foul-shock outcome is computed.
+
+**Question.** Is DUNCAN (duncan2) as accurate as DARKO on lineups created by a near-random shock, compared with
+ordinary lineups? A rating that partly encodes coach selection should lose accuracy, relative to its ordinary-stint
+accuracy, on shock lineups.
+
+**Shock rows.** For each trouble benching in Q1–Q3 in `foul_shocks.parquet` (Q4 is excluded because endgame
+substitution and fouling rules differ), the shock window runs from the player's exit to the earlier of his return and
+the end of the period. Shock rows are the stint rows (both offense and defense sides) of the game in which the
+benched player's team is on the floor and the stint lies wholly inside the window. Ordinary rows are all other rows of
+the same test games. A stint that straddles the window edge belongs to neither set.
+
+**Harness.** This is the DUNCAN_NEXT harness unchanged (`next_common.py`): the 29 test blocks 2022-23 to 2025-26.
+Ratings are refit at each block's b0: duncan2 (λ 3000, half luck, 0.5 mover pull) and DARKO (`darko_vec` at b0). The
+linear stint map is fit on the validation-window stints, as in `Block.score` and `Block.darko`. Blend = the average of
+the two mapped predictions. No parameter is tuned and the tuning blocks are not used.
+
+**Metrics.** These are possession-weighted, with y = points per 100 (raw), and pooled over test blocks.
+
+1. **Primary.** Shock-row MSE, DUNCAN minus DARKO, with a paired game-bootstrap CI (2,000 draws, seed 0, 95%). The
+   same quantity on ordinary rows is reported alongside.
+2. **Primary contrast (selection test).** (DUNCAN − DARKO MSE on shock rows) minus (DUNCAN − DARKO MSE on ordinary
+   rows), with the same bootstrap. Positive = DUNCAN loses ground on shock lineups.
+3. **Secondary.** Calibration slope of y on each model's mapped prediction, on shock rows and on ordinary rows. A
+   causally right rating has the same slope on both sets.
+4. **Secondary, placebo.** The same contrasts for benchings within 30 s of a non-trouble foul. Those are mostly
+   ordinary planned or reactive substitutions, so the contrast should be about 0 if the shock design works.
+
+**Reading.** The verdict follows the primary contrast CI. Below 0: DUNCAN is relatively more accurate on shock
+lineups. Above 0: DUNCAN's ordinary-stint accuracy partly comes from selection. Spanning 0: no detectable difference.
+Shock rows are about 5% of possessions, so a null result is plausible and will be kept.
