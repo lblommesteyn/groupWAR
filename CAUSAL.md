@@ -289,3 +289,27 @@ possessions. This estimate is biased by selection, because coaches pull players 
 so it is reported only to compare against the primary.
 
 CIs come from a game bootstrap (2,000 draws, seed 0). There are no free parameters.
+
+### C7 results (2026-12-06): back-to-backs cost about 2 points per 100, front-loaded; the observational fatigue gradient has the wrong sign
+
+Code: `causal_c7.py` (RATINGS_DIR=c3_ratings). Output: `results/causal/c7.json`. There are 4,204 test games, 949 of
+them with one team on a back-to-back and the other not.
+
+| quarter | back-to-back effect on net residual, points per 100 (95% CI) |
+|---|---|
+| Q1 | −3.3 (−5.4 to −1.3) |
+| Q2 | −2.7 (−4.8 to −0.7) |
+| Q3 | −1.2 (−3.4 to +0.9) |
+| Q4/OT | −0.5 (−2.6 to +1.6) |
+| mean | −2.0 (−2.9 to −1.1) |
+
+- **Primary, Q4 − Q1:** +2.9 (−0.3 to +6.1). The CI spans 0, so there is no evidence that back-to-back fatigue builds
+  up through the game. The point estimate goes the other way: the deficit is largest early and fades. That pattern
+  looks like a slow start (stiffness, travel) more than fatigue that accumulates. Q4 is also mixed with garbage time
+  and rested starters, so a fading pattern is partly expected.
+- **Secondary, stint fatigue (observational):** +0.66 points per 100 per extra minute of the offense's mean continuous
+  time (0.53 to 0.80). This is positive, i.e. players who have been on longer score more. That is the selection
+  pattern: coaches leave in units that are playing well and pull units that are not (see feasibility part C). So
+  within-game fatigue cannot be read from observational stint data. A design based on shocks (rest length after a
+  foul-trouble benching) would be needed. It was not run, because C2 showed how little power windows of this size
+  give.
