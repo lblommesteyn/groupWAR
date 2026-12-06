@@ -118,3 +118,52 @@ as on ordinary lineups. Neither model's slope falls on shock lineups: DUNCAN 0.9
 there is no sign that either rating's accuracy depends on coach selection. Power is limited. The contrast CI is ±4.4
 against model gaps of about 4, so a selection effect as large as the whole DUNCAN–DARKO gap cannot be ruled out. Small
 effects certainly cannot be.
+
+## Programme after C1 (2026-12-06, user: "look into all of these sequentially")
+
+The tests run in this order. Each one is frozen in a commit before its outcomes are computed.
+
+- **C2:** a player-level causal benchmark.
+- **C3:** propensity-weighted DUNCAN.
+- **C4:** causal usage–efficiency curves.
+- **C5:** referee crews as an instrument.
+- **C6:** market-implied player value.
+- **C7:** fatigue and rest dose-response.
+- **C8:** switches as matchup shocks.
+
+Every test uses the same base: the next_common test blocks (2022-23 to 2025-26, 4,204 games), the paired game
+bootstrap (2,000 draws, seed 0, 95%), and only games before 2026-11-27. The one exception is C6, which can only use the
+live archive.
+
+## C2. Player-level causal benchmark (pre-registered)
+
+**Events.** Q1–Q3 trouble benchings in test-block games where exactly one player entered for the benched player X at
+his exit (this is R, the replacement; code `causal_common.bench_events`). The window runs from the exit to the earlier
+of X's return and the end of the period. The event rows are that game's stint rows inside the window in which R is
+still on the floor for X's team, on both offense and defense.
+
+**Per event and model M** (DUNCAN = duncan2, DARKO, blend), on the mapped stint scale of C1:
+
+- y: X's team net points over the event rows, i.e. Σ offense rows w·y/100 − Σ defense rows w·y/100.
+- P_act: the same sum of M's predictions for the lineups as played.
+- D_M: what M says X would have added in place of R over those rows. That is Σ_off w·(off_M[X] − off_M[R])/100 −
+  Σ_def w·(def_M[X] − def_M[R])/100.
+- P_cf = P_act + D_M, the prediction with X back in.
+
+**Primary.** The slope β_M in a weighted least squares of (y − P_cf) on (P_act − P_cf) = −D_M, with an intercept and
+weights 1/(event possessions). If M's player values are causally right, β_M = 1. Report β_M with its CI for each
+model, and β_DUNCAN − β_DARKO with its CI.
+
+**Secondary.**
+
+- The same slope without the intercept.
+- The mean of −D_M and the mean of (y − P_cf).
+- A placebo: the same slopes for non-trouble benchings, which are mostly planned or reactive substitutions.
+
+**Reading.**
+
+- A CI below 1 means M overstates the gap between X and his replacement, i.e. its values are too spread out to be
+  causal.
+- A CI above 1 means M understates it.
+- For the comparison, the model with β nearer 1 wins only if the CI of the difference in |β − 1| excludes 0. That
+  difference is reported too.
