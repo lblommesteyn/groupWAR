@@ -1,0 +1,52 @@
+{
+ "games": 7701,
+ "officials": 90,
+ "mean_trouble_per_game": 1.804,
+ "mean_fouls_per_game": 38.85,
+ "first_stage_F": 50.6,
+ "c2_events": 4641,
+ "point": {
+  "fs_slope": 0.1313,
+  "fouls_slope": 0.9659,
+  "gap_slope": -0.0282,
+  "total_slope": 0.6837,
+  "home_margin_slope": 0.134,
+  "beta_strict": 0.5673,
+  "beta_lenient": 0.4969,
+  "beta_diff": 0.0704
+ },
+ "ci95": {
+  "fs_slope": [
+   0.0951,
+   0.1685
+  ],
+  "fouls_slope": [
+   0.8098,
+   1.111
+  ],
+  "gap_slope": [
+   -0.1341,
+   0.0745
+  ],
+  "total_slope": [
+   0.2505,
+   1.1424
+  ],
+  "home_margin_slope": [
+   -0.2257,
+   0.4835
+  ],
+  "beta_strict": [
+   -0.266,
+   1.4433
+  ],
+  "beta_lenient": [
+   -0.3156,
+   1.2562
+  ],
+  "beta_diff": [
+   -1.0094,
+   1.2294
+  ]
+ }
+}

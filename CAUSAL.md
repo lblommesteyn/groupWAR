@@ -450,3 +450,31 @@ made by the league, not by the teams, so s_g is as-good-as-random with respect t
    home-margin coefficient tests whether stricter crews help the home team.
 4. **C2 robustness (secondary):** C2's β for DUNCAN (duncan2 ratings) on trouble events in games with s_g above vs
    below the median. If foul trouble is near-random, β should not depend on why it happened.
+
+### C5 results (2026-12-06): referee crews are a valid but modest instrument
+
+Code: `causal_c5.py` (PC). Crews come from `fetch_officials_espn.py`: 8,777 of 8,918 ESPN games have officials. Output:
+`results/causal/c5.json`. The sample is 7,701 regular-season stint games with a matched crew, and 90 officials with ≥21
+games. On average there are 38.9 personal fouls and 1.80 Q1–Q3 trouble benchings per game.
+
+| estimate (per 1 SD of crew strictness, season FE) | value (95% CI) |
+|---|---|
+| personal fouls per game | +0.97 (+0.81 to +1.11) |
+| **trouble benchings per game (first stage)** | **+0.13 (+0.10 to +0.17), F = 50.6** |
+| pregame strength gap (exogeneity check) | −0.03 (−0.13 to +0.07) |
+| total points | +0.68 (+0.25 to +1.14) |
+| home margin | +0.13 (−0.23 to +0.48) |
+| C2 β, strict-crew games | 0.57 (−0.27 to +1.44) |
+| C2 β, lenient-crew games | 0.50 (−0.32 to +1.26) |
+| difference | +0.07 (−1.01 to +1.23) |
+
+**Verdict:**
+
+- The instrument is usable: F is 51 against a threshold of 10, and crew strictness does not predict how mismatched
+  the two teams are.
+- It is modest: a 1-SD stricter crew adds about 7% more foul-trouble benchings.
+- Stricter crews raise scoring (+0.7 points per game) but do not detectably favour the home team.
+- C2's slope is the same whether the foul trouble came from a strict crew or not. That is consistent with foul trouble
+  being near-random, but the CI is very wide.
+- Because the first stage is about 0.13 benchings per game, an IV estimate of what a foul-trouble benching costs would
+  be far too imprecise to use. The crews are best kept as a validity check, as here.
