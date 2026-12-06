@@ -1,0 +1,91 @@
+{
+ "protocol": "DUNCAN_NEXT3.md A1 (dfd5254)",
+ "criterion": "pooled calibrated game log loss, tuning blocks 2020-21 + 2021-22",
+ "grid": [
+  0.25,
+  1.0,
+  4.0,
+  16.0
+ ],
+ "chosen": {
+  "kappa": 1.0
+ },
+ "tuning": {
+  "a1_k0": {
+   "log_loss": 0.6250997881692196,
+   "ref_log_loss": 0.6251151528216501,
+   "d_log_loss": -1.536465243056584e-05,
+   "d_log_loss_ci": [
+    -0.00014809398609986086,
+    0.00011815829244482559
+   ],
+   "stint_r2": 0.0050514391909921574,
+   "d_stint_r2": 7.304076898544935e-06,
+   "margin_rmse": 13.931384133531209
+  },
+  "a1_k0.25": {
+   "log_loss": 0.6248260537491945,
+   "ref_log_loss": 0.6251151528216501,
+   "d_log_loss": -0.0002890990724556462,
+   "d_log_loss_ci": [
+    -0.0008088926120963277,
+    0.00021081405237845973
+   ],
+   "stint_r2": 0.005053521247560311,
+   "d_stint_r2": 9.386133466656492e-06,
+   "margin_rmse": 13.92555890645227
+  },
+  "a1_k1": {
+   "log_loss": 0.6245920660788811,
+   "ref_log_loss": 0.6251151528216501,
+   "d_log_loss": -0.0005230867427690856,
+   "d_log_loss_ci": [
+    -0.0023076898624763377,
+    0.001110563631303596
+   ],
+   "stint_r2": 0.005034053948521078,
+   "d_stint_r2": -1.0081165572603795e-05,
+   "margin_rmse": 13.916982956364908
+  },
+  "a1_k4": {
+   "log_loss": 0.6276285470367624,
+   "ref_log_loss": 0.6251151528216501,
+   "d_log_loss": 0.00251339421511228,
+   "d_log_loss_ci": [
+    -0.00267798717010706,
+    0.007186808071671287
+   ],
+   "stint_r2": 0.004723240430755782,
+   "d_stint_r2": -0.00032089468333787794,
+   "margin_rmse": 13.941271612911999
+  },
+  "a1_k16": {
+   "log_loss": 0.6439319588678418,
+   "ref_log_loss": 0.6251151528216501,
+   "d_log_loss": 0.0188168060461916,
+   "d_log_loss_ci": [
+    0.008537578418837198,
+    0.028912321988971895
+   ],
+   "stint_r2": 0.002951470954596358,
+   "d_stint_r2": -0.0020926641594972966,
+   "margin_rmse": 14.17707725485686
+  }
+ },
+ "lam": 3000.0,
+ "k_mv": 0.5,
+ "hl": 365.0,
+ "solver": {
+  "ftol": 1e-15,
+  "gtol": 1e-07,
+  "maxiter": 20000,
+  "maxcor": 30
+ },
+ "interpretation": [
+  "whole duncan2 objective (squared error + ridge penalty) divided by s2, so kappa = 0 is exactly duncan2",
+  "s2 = mean over rows before the cutoff of w_r e_r^2 at the exact duncan2 solution (average row = 1 unit)",
+  "w_g = 0.5^(age/365) per game, no possession factor; games = all games with rows before the cutoff",
+  "L-BFGS-B started from duncan2 lsqr solution, preconditioned by the ridge Cholesky factor (reparametrisation)",
+  "a1_k0 (kappa = 0 solved tightly) is a secondary reference, not a candidate; primary reference duncan2 as registered"
+ ]
+}
