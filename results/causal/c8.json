@@ -1,0 +1,81 @@
+{
+ "screens": 27860,
+ "switches": 4117,
+ "games": 644,
+ "sd_D": {
+  "c3": 1.968,
+  "darko": 1.422
+ },
+ "mean_D_switch": {
+  "c3": -0.346,
+  "darko": -0.455
+ },
+ "mean_D_non": {
+  "c3": -0.76,
+  "darko": -0.821
+ },
+ "point": {
+  "c3_pts_switch": 0.0258,
+  "c3_pts_non": 0.0015,
+  "c3_pts_diff": 0.0243,
+  "c3_epv2_switch": -0.0006,
+  "c3_epv2_non": -0.0,
+  "c3_epv2_diff": -0.0005,
+  "darko_pts_switch": 0.0243,
+  "darko_pts_non": -0.0006,
+  "darko_pts_diff": 0.0249,
+  "darko_epv2_switch": -0.0015,
+  "darko_epv2_non": -0.0001,
+  "darko_epv2_diff": -0.0014
+ },
+ "ci95": {
+  "c3_pts_switch": [
+   0.0091,
+   0.0427
+  ],
+  "c3_pts_non": [
+   -0.0062,
+   0.0088
+  ],
+  "c3_pts_diff": [
+   0.0046,
+   0.0431
+  ],
+  "c3_epv2_switch": [
+   -0.0015,
+   0.0004
+  ],
+  "c3_epv2_non": [
+   -0.0007,
+   0.0005
+  ],
+  "c3_epv2_diff": [
+   -0.0017,
+   0.0006
+  ],
+  "darko_pts_switch": [
+   -0.0022,
+   0.0497
+  ],
+  "darko_pts_non": [
+   -0.0113,
+   0.0093
+  ],
+  "darko_pts_diff": [
+   -0.0032,
+   0.0516
+  ],
+  "darko_epv2_switch": [
+   -0.0029,
+   -0.0
+  ],
+  "darko_epv2_non": [
+   -0.0009,
+   0.0008
+  ],
+  "darko_epv2_diff": [
+   -0.003,
+   0.0003
+  ]
+ }
+}

@@ -407,3 +407,46 @@ pay off more than a screen in which the original defender stays. Game-bootstrap 
 - Mismatch hunting (descriptive): the mean D_c3 on switch screens against the mean D_c3 a random teammate-screener
   would have produced in the same possession. A positive gap means offenses screen with the player whose defender is
   weaker.
+
+### C8 results (2026-12-06): DUNCAN's defensive ratings carry matchup value on switches
+
+Code: `causal_c8.py` (Mac). Output: `results/causal/c8.json`. There are 27,860 screens (4,117 switches) in 644 games.
+The SD of D is 1.97 for c3 and 1.42 for DARKO, in points per 100.
+
+| model | outcome | β switch (95% CI) | β non-switch | difference (95% CI) |
+|---|---|---|---|---|
+| c3 | possession points | +0.026 (+0.009 to +0.043) | +0.002 (−0.006 to +0.009) | **+0.024 (+0.005 to +0.043)** |
+| DARKO | possession points | +0.024 (−0.002 to +0.050) | −0.001 | +0.025 (−0.003 to +0.052) |
+| c3 | EPV at +2 s | −0.001 | 0.000 | −0.001 (−0.002 to +0.001) |
+| DARKO | EPV at +2 s | −0.002 | 0.000 | −0.001 (−0.003 to +0.000) |
+
+**Verdict (primary, c3 pts):** CI above 0. When a switch puts a defender DUNCAN rates 1 point per 100 worse onto the
+ball handler, the possession yields 0.026 more points. A 1-SD worse switch is worth about +0.05 points. When the
+original defender stays, the same gap does nothing. DARKO's estimate is the same size, but its CI touches 0.
+
+EPV does not respond at all. That is expected rather than contradictory: the EPV model does not know defender
+identity, so it cannot price the mismatch. This also shows that matchup value is missing from our EPV model.
+
+**Deviation.** The mismatch-hunting baseline (a random teammate as screener) needs frame-level matchups and was not
+computed. Descriptively, the mean D is less favourable to the defense on switches (c3 −0.35) than on other screens
+(−0.76).
+
+## C5. Referee crews as an instrument (pre-registered)
+
+**Data.** Referee crews come from ESPN game summaries (`fetch_officials_espn.py` → `results/causal/officials_espn.jsonl`).
+They are matched to stint games by date and home team.
+
+**Strictness.** s_g = the mean, over game g's officials, of each official's leave-one-game-out mean of total personal
+fouls per game (both teams; personal fouls as in `causal_feas`). It is standardised over games. Crew assignment is
+made by the league, not by the teams, so s_g is as-good-as-random with respect to the matchup.
+
+**Analyses.** All seven seasons are used, with a game bootstrap (2,000 draws, seed 0).
+
+1. **First stage (primary):** OLS of trouble benchings per game (both teams, Q1–Q3) on s_g, with season fixed effects.
+   Report the slope, its CI and the F statistic. The instrument is called usable if F > 10.
+2. **Exogeneity check (primary):** does s_g predict the pregame quality of the two teams? The outcome is the absolute
+   pregame strength gap |Σ prior-season minutes-weighted net| from the stint data. It should be about 0.
+3. **Reduced form (secondary):** OLS of game total points and of home margin on s_g, with season fixed effects. The
+   home-margin coefficient tests whether stricter crews help the home team.
+4. **C2 robustness (secondary):** C2's β for DUNCAN (duncan2 ratings) on trouble events in games with s_g above vs
+   below the median. If foul trouble is near-random, β should not depend on why it happened.
