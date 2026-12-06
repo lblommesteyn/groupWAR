@@ -260,3 +260,32 @@ the split-half correlation of Δeff has a CI above 0.
 **Caveat, frozen in advance.** X's absence changes more than his teammates' usage: spacing, passing and matchups all
 change too. So the Wald ratio is the efficiency cost of a teammate's absence per unit of shifted usage. It is not a
 pure usage curve.
+
+### C1/C2 rerun with c3 ratings (secondary to C3)
+
+- **C1 contrast:** −1.4 (−5.6 to +2.9). Shock-row DUNCAN − DARKO is −4.8 (−8.7 to −1.0).
+- **C2 slope:** β_c3 0.64 (0.07 to 1.19), against 0.58 for duncan2. The difference from DARKO is +0.03 (−0.39 to
+  +0.45).
+
+Neither benchmark separates c3 from duncan2. On these underpowered tests, c3's player gaps are no worse scaled.
+
+## C7. Fatigue (pre-registered; run before C5/C6, whose data is still being collected)
+
+**Primary: back-to-backs, by quarter.** The schedule is fixed months in advance, so whether a team is on the second
+night of a back-to-back is exogenous. Per test-block game and quarter (Q1–Q4), the outcome is the home team's net
+residual per 100 possessions. A row's residual is y minus the c3 mapped prediction (`causal_common.Models` with
+`RATINGS_DIR=c3_ratings`, `pred_duncan`), and the residual is possession-weighted over that quarter's rows.
+
+b2b_diff = 1[home played the day before] − 1[away played the day before], with dates from `next_common.games_table`.
+The model is a WLS of residual on four quarter intercepts plus b2b_diff × quarter dummies, weighted by possessions.
+
+- **Primary:** β_Q4 − β_Q1, where negative means fatigue accumulates through the game.
+- **Secondary:** the possession-weighted mean of the four β_q (the overall back-to-back effect).
+
+**Secondary: stint fatigue (observational).** Per row, F = (mean over the offense five of continuous seconds on the
+floor at stint start) − (the same for the defense five), in minutes. The continuous time counts from the player's last
+entry and is reset at halftime. The model is a WLS of the row residual on F with quarter intercepts, weighted by
+possessions. This estimate is biased by selection, because coaches pull players who look tired or are playing badly,
+so it is reported only to compare against the primary.
+
+CIs come from a game bootstrap (2,000 draws, seed 0). There are no free parameters.
