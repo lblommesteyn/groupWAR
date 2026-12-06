@@ -1,0 +1,56 @@
+{
+ "protocol": "DUNCAN_NEXT3.md A4 (dfd5254)",
+ "criterion": "pooled calibrated game log loss, tuning blocks 2020-21 + 2021-22",
+ "grid": [
+  1.0,
+  5.0,
+  25.0
+ ],
+ "chosen": {
+  "K": 25.0
+ },
+ "tuning": {
+  "a4_1": {
+   "log_loss": 0.6272485010127404,
+   "ref_log_loss": 0.6251151528216501,
+   "d_log_loss": 0.002133348191090376,
+   "d_log_loss_ci": [
+    0.0008297736858520973,
+    0.003427285010585886
+   ],
+   "stint_r2": 0.00491273209947396,
+   "ref_stint_r2": 0.005044135114093629
+  },
+  "a4_5": {
+   "log_loss": 0.6268008534728372,
+   "ref_log_loss": 0.6251151528216501,
+   "d_log_loss": 0.0016857006511870683,
+   "d_log_loss_ci": [
+    0.000581738986782106,
+    0.0027988223057169716
+   ],
+   "stint_r2": 0.004922637694643184,
+   "ref_stint_r2": 0.005044135114093629
+  },
+  "a4_25": {
+   "log_loss": 0.6261174709945442,
+   "ref_log_loss": 0.6251151528216501,
+   "d_log_loss": 0.0010023181728940672,
+   "d_log_loss_ci": [
+    0.00030511214173142316,
+    0.0016926456276034234
+   ],
+   "stint_r2": 0.004959749932679558,
+   "ref_stint_r2": 0.005044135114093629
+  }
+ },
+ "lam": 3000.0,
+ "k_mv": 0.5,
+ "readings": {
+  "kmeans": "sklearn KMeans(n_clusters=10, random_state=0, n_init=10) on box features standardised over players with >= 300 decayed minutes; others by KMeans.predict",
+  "age_bands": "<23, [23,28), [28,32), >=32, unknown (next2_n2 ages, season-level)",
+  "n_c": "sum over the cell of each player's side possessions in rows before the cutoff, weighted by the ridge recency decay (HL 365 d), / 1000; per side",
+  "mean_c": "possession-weighted (same weights) mean of theta_target - box prior over the cell, per side (raw o and d units)",
+  "applies_to": "every player's prior m (final fit); the RAPM target ridge is unchanged"
+ }
+}
