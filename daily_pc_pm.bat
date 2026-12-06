@@ -28,4 +28,6 @@ rem alerts: trigger the cloud health check now (GitHub's own schedule is unrelia
 echo ---- pm exit %FAIL% %time% >> C:\Users\LukeB\dev\court-model\logs\daily.log
 rem shadow IGGY (iggy-b2-shadow-1): separate task started only after the forecast is pushed; returns at once, never changes FAIL
 if "%FAIL%"=="0" schtasks /run /tn IggyShadowPm >nul 2>&1
+rem shadow duncan-state (duncan-state-shadow-1, DSTATE_SHADOW.md): same rule, separate task
+if "%FAIL%"=="0" schtasks /run /tn DStateShadowPm >nul 2>&1
 exit /b %FAIL%

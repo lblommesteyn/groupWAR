@@ -560,3 +560,7 @@ prior trained on the state-adjusted RAPM target. No combination run is needed.
 - The **duncan-3 + DARKO blend direction is the strongest product result to date**: c3 + DARKO 50/50 beats DARKO by
   0.0035 log loss in every test season.
 - Next step: put duncan-3, and the duncan-3 + DARKO 50/50 blend, into the live test on games after 2026-11-27.
+
+**Naming (2026-12-06, after the results above).** court-live HOLDOUT.md already reserves "duncan-3" for the
+movers rule (2026-11-27). The model frozen above is therefore called **duncan-state**. Its live shadow is
+`duncan-state-shadow-1` (`DSTATE_SHADOW.md`).
