@@ -1,6 +1,6 @@
 """CAUSAL.md C2 (protocol 621e999): player-level causal benchmark on foul benchings.  python causal_c2.py  (PC)
 Also caches events and per-event model quantities to results/causal/c2_events.pkl for later tests."""
-import json, pickle
+import json, os, pickle
 from collections import defaultdict
 
 import numpy as np
@@ -59,7 +59,7 @@ def main():
                 if rec['poss'] > 0:
                     out_ev.append(rec)
         print(season, b0, len(out_ev), flush=True)
-    pickle.dump(out_ev, open(cf.OUTD / 'c2_events.pkl', 'wb'))
+    pickle.dump(out_ev, open(cf.OUTD / os.environ.get('C2_OUT', 'c2').replace('.json', '') .__add__('_events.pkl'), 'wb'))
 
     gids = sorted({e['gid'] for e in out_ev}); gix = {g: i for i, g in enumerate(gids)}
     res = {}
@@ -94,7 +94,7 @@ def main():
                         mean_y_minus_Pcf={m: round(float(Yc[m].mean()), 3) for m in MODELS},
                         sd_D={m: round(float(X[m].std()), 3) for m in MODELS})
     print(json.dumps(res, indent=1))
-    json.dump(res, open(cf.OUTD / 'c2.json', 'w'), indent=1)
+    json.dump(res, open(cf.OUTD / (os.environ.get('C2_OUT', 'c2') + '.json'), 'w'), indent=1)
 
 
 if __name__ == '__main__':

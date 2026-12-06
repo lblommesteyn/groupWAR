@@ -1,7 +1,7 @@
 """Shared pieces for the CAUSAL.md tests: foul-benching events with the replacement player, the Data row index
 (gid, t0, t1, offense side), and per-block mapped predictions for DUNCAN (duncan2) and DARKO on the test rows.
 """
-import pickle
+import os, pickle
 from collections import defaultdict
 
 import numpy as np
@@ -63,7 +63,7 @@ class Models:
     off_M[p], def_M[p] are the per-player contributions on the points-per-100 scale after the map."""
 
     def __init__(self, Dt, Dk, B, z=None):
-        z = z if z is not None else np.load(nc.NEXT / 'duncan2_ratings' / f'{B.b0}.npz')
+        z = z if z is not None else np.load(nc.NEXT / os.environ.get('RATINGS_DIR', 'duncan2_ratings') / f'{B.b0}.npz')
         n = Dt.n
         pv = Dt.pred_rows(z['thv'], z['bv'], B.vr)
         cd = se.lin_fit([pv, Dt.H[B.vr]], Dt.Y[B.vr], Dt.W[B.vr])           # y = c0 + c1 pred + c2 H

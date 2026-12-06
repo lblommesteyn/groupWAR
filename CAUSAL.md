@@ -222,3 +222,41 @@ known only in game and would leak, so it is not used.
 
 **Prior expectation.** Most likely null. Within-game state is roughly balanced across players over a season. The
 exception is garbage-time and blowout specialists, whose ratings should move most.
+
+## C4. Causal usage–efficiency (pre-registered)
+
+**Question.** When player X is removed by foul trouble, how much more do his teammates use, and how much less
+efficiently? Is that tradeoff different from the one seen when X sits for ordinary reasons (planned rest), which are
+chosen by the coach?
+
+**Units.** Teammate-stints: a teammate T of X (same side, T ≠ X) in a Q1–Q3 stint of a game with at least one trouble
+benching of X. Within each (T, X, game) cell there are three conditions:
+
+- **shock:** stints wholly inside X's trouble-benching window.
+- **with:** stints in which X is on the floor.
+- **rest:** stints in which X is off the floor and not in any foul-benching window. These are ordinary, chosen rests.
+
+Per stint T has usage u = FGA + 0.44 FTA + TOV and points = made FG (2/3) + FTM (from the stint's shot list and the
+shooter's FTM). The team's possessions are p. Within a cell, by ratio of sums:
+
+- usage rate = Σu/Σp
+- efficiency = Σpoints/Σu (points per used possession)
+
+**Estimates.** These are pooled over cells with weight min(possessions in the two conditions compared), and use all
+seven seasons 2019-20 to 2025-26, before 2026-11-27. No rating model is involved.
+
+1. **Shock vs with:** Δ usage rate, Δ efficiency, and the Wald ratio Δeff/Δusage (efficiency change per +10 points of
+   usage rate).
+2. **Rest vs with:** the same three.
+3. **Primary:** the difference between the two Wald ratios. Selection shows up here: if coaches rest X when it costs
+   least, the rest ratio is flatter than the shock ratio.
+
+CIs come from a game bootstrap (2,000 draws, seed 0) over all games.
+
+**Per-player curves (secondary).** For teammates T with at least 25 shock cells, the per-T shock Δusage and Δeff
+over odd games vs even games, and the correlation of the two halves. Per-player curves are called measurable only if
+the split-half correlation of Δeff has a CI above 0.
+
+**Caveat, frozen in advance.** X's absence changes more than his teammates' usage: spacing, passing and matchups all
+change too. So the Wald ratio is the efficiency cost of a teammate's absence per unit of shifted usage. It is not a
+pure usage curve.

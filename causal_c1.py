@@ -5,7 +5,7 @@ DARKO at b0 / validation cut via darko_vec, linear stint maps fit on the validat
 Block.darko), blend = mean of the two mapped predictions. Rows are labelled shock / placebo / ordinary from the
 foul-benching windows. Output: results/causal/c1.json.   python causal_c1.py   (PC)
 """
-import json, pickle
+import json, os, pickle
 from collections import defaultdict
 
 import numpy as np
@@ -68,7 +68,7 @@ def main():
     rec = defaultdict(list)  # per test game: arrays to bootstrap
     for f, season, b0 in nc.blocks('test'):
         B = nc.Block(Dt, f, season, b0)
-        z = np.load(nc.NEXT / 'duncan2_ratings' / f'{b0}.npz')
+        z = np.load(nc.NEXT / os.environ.get('RATINGS_DIR', 'duncan2_ratings') / f'{b0}.npz')
         assert list(z['pids']) == list(Dt.pids)
         pv_d, pt_d = Dt.pred_rows(z['thv'], z['bv'], B.vr), Dt.pred_rows(z['th'], z['b'], B.tr)
         o, d = se.darko_vec(Dk, Dt.pids, B.vcut_s); o2, d2 = se.darko_vec(Dk, Dt.pids, B.b0)
@@ -129,7 +129,7 @@ def main():
                point={k: round(float(v), 3) for k, v in point.items()}, ci95={k: [round(a, 3), round(b, 3)] for k, (a, b) in ci.items()},
                slopes=slopes)
     print(json.dumps(out, indent=1))
-    json.dump(out, open(cf.OUTD / 'c1.json', 'w'), indent=1)
+    json.dump(out, open(cf.OUTD / os.environ.get('C1_OUT', 'c1.json'), 'w'), indent=1)
 
 
 if __name__ == '__main__':
