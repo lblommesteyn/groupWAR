@@ -518,3 +518,45 @@ choices are made from it. duncan-3 is then the model entered in the live test ag
 
 **Multiplicity.** There are five arms. With at most one false pass expected at a 5% level per arm, a single pass whose
 CI only just clears 0 is reported as weak.
+
+### C3b results (2026-12-06)
+
+Code: `causal_c3b.py` (PC). Outputs: `results/causal/c3b.json`, `c3b_ablation.json`. Test blocks: 29, 4,204 games.
+Δ is arm minus reference, with the 95% paired-bootstrap CI.
+
+| arm | Δ log loss vs `c3_state` | Δ log loss vs darko_cal | verdict |
+|---|---|---|---|
+| **1. `c3_prior`** (box prior on state-adjusted target) | **−0.0009 (−0.0011 to −0.0006)**, all 4 seasons | +0.0002 (−0.0052 to +0.0054) | **improves** |
+| 2. `c3_plus` (bonus, endgame, back-to-back controls) | +0.0003 (−0.0001 to +0.0007) | +0.0013 | does not improve |
+| 3. `c3_plus_b2b` (back-to-back used pregame) | −0.0014 (−0.0029 to +0.0002) | −0.0003 | does not improve |
+| 4. `c3_gw` (g = 0.5 picked on tuning blocks, by 0.000003) | +0.0003 (−0.0000 to +0.0007) | +0.0014 | does not improve |
+| **5. `c3_darko_blend`** | **−0.0045 (−0.0072 to −0.0018)**, all 4 seasons | **−0.0035 (−0.0062 to −0.0008)**, all 4 seasons | **improves on both** |
+
+Stint R² vs `c3_state` is unchanged for every arm. Against DARKO, `c3_prior` has better stint R² (+0.0008, CI
++0.0004 to +0.0012) and better margin RMSE (−0.24).
+
+The back-to-back coefficients (offense / defense team on a back-to-back) average about −0.3 / +1.3 per 100. The
+defense side carries most of the fatigue effect.
+
+**Ablation (diagnostic, no verdict).** Δ log loss vs `c3_state` from dropping each column:
+
+| dropped | Δ log loss (95% CI) |
+|---|---|
+| m (margin) | **+0.0009 (+0.0003 to +0.0014)** |
+| m × Q4 | +0.0002 (+0.0001 to +0.0003) |
+| run120 | +0.0001 (−0.0000 to +0.0002) |
+| q4, t in period, garbage | ≈ 0 |
+| m² | −0.0003 (−0.0005 to −0.0001) |
+
+The gain comes from score-margin effects: teams play differently ahead and behind, and lineups are chosen by the
+score. Garbage time, the clock and Q4 by themselves add nothing once margin is in. Dropping m² helps slightly. That is
+recorded here but not acted on: the protocol makes no choice from the ablation.
+
+**duncan-3 (frozen by the rule).** Only arm 1 passed, so **duncan-3 = `c3_prior`**. It is c3_state with the SPM box
+prior trained on the state-adjusted RAPM target. No combination run is needed.
+
+- On log loss it ties DARKO (+0.0002, CI ±0.005).
+- It beats DARKO on stint R² and margin RMSE.
+- The **duncan-3 + DARKO blend direction is the strongest product result to date**: c3 + DARKO 50/50 beats DARKO by
+  0.0035 log loss in every test season.
+- Next step: put duncan-3, and the duncan-3 + DARKO 50/50 blend, into the live test on games after 2026-11-27.
