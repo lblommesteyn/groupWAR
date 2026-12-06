@@ -347,3 +347,30 @@ CIs (2,000 draws, seed 0).
 **Reading.** The market's open-to-close move is its estimate of what the reported absences are worth. A rating whose
 valuations track it more closely is closer to the market's causal valuation of players. That does not make it right,
 but the market is the strongest outside benchmark there is.
+
+### C6 results (2026-12-06): the market's reaction to injury news tracks DUNCAN's valuations more closely than DARKO's
+
+Code: `court-edge/causal_c6.py`. Output: `court-edge/results/causal_c6.json`. There are 549 regular-season games
+(2026-01-19 to the end of the 2025-26 regular season).
+
+| model | corr(x, open→close move) (95% CI) | slope (line points per rating point) |
+|---|---|---|
+| DARKO | 0.247 (0.107 to 0.384) | 0.33 |
+| duncan2 | 0.308 (0.165 to 0.445) | 0.37 |
+| c3 | 0.298 (0.152 to 0.439) | 0.33 |
+
+- **Primary:** c3 − DARKO is +0.051 (+0.009 to +0.092), and duncan2 − DARKO is +0.061 (+0.022 to +0.101). Both CIs are
+  above 0.
+- **News subset** (443 games, a listed player who played the previous game): c3 − DARKO +0.044 (+0.001 to +0.087),
+  duncan2 − DARKO +0.054 (+0.012 to +0.098).
+
+**Verdict:** when injury news moves the line, the size of the move agrees better with what DUNCAN says the missing
+players are worth than with what DARKO says. This is the first test here on which DUNCAN beats DARKO against an outside
+causal benchmark, the betting market.
+
+Caveats:
+
+- It covers one half-season only.
+- The two DUNCAN versions are statistically level with each other.
+- A slope of about 0.35 means the market moves about a third of a point per rating point. Part of that is because some
+  news was already in the opening line.
