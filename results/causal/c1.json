@@ -1,0 +1,103 @@
+{
+ "games": 4204,
+ "rows": {
+  "shock": 41197,
+  "ordinary": 155230,
+  "placebo": 38521
+ },
+ "poss": {
+  "shock": 115825,
+  "ordinary": 594738,
+  "placebo": 107428
+ },
+ "point": {
+  "shock_mse_duncan": 5141.658,
+  "shock_mse_darko": 5145.985,
+  "shock_mse_blend": 5141.705,
+  "shock_duncan_minus_darko": -4.327,
+  "ordinary_mse_duncan": 3729.955,
+  "ordinary_mse_darko": 3733.521,
+  "ordinary_mse_blend": 3729.565,
+  "ordinary_duncan_minus_darko": -3.566,
+  "placebo_mse_duncan": 5050.564,
+  "placebo_mse_darko": 5051.321,
+  "placebo_mse_blend": 5048.808,
+  "placebo_duncan_minus_darko": -0.757,
+  "contrast_shock": -0.761,
+  "contrast_placebo": 2.809,
+  "contrast_shock_blend": -0.324
+ },
+ "ci95": {
+  "shock_mse_duncan": [
+   4919.924,
+   5392.374
+  ],
+  "shock_mse_darko": [
+   4923.73,
+   5395.603
+  ],
+  "shock_mse_blend": [
+   4920.051,
+   5391.939
+  ],
+  "shock_duncan_minus_darko": [
+   -8.312,
+   -0.419
+  ],
+  "ordinary_mse_duncan": [
+   3659.749,
+   3810.161
+  ],
+  "ordinary_mse_darko": [
+   3663.925,
+   3813.298
+  ],
+  "ordinary_mse_blend": [
+   3659.747,
+   3809.496
+  ],
+  "ordinary_duncan_minus_darko": [
+   -5.307,
+   -1.736
+  ],
+  "placebo_mse_duncan": [
+   4795.283,
+   5420.052
+  ],
+  "placebo_mse_darko": [
+   4794.834,
+   5420.636
+  ],
+  "placebo_mse_blend": [
+   4793.021,
+   5419.493
+  ],
+  "placebo_duncan_minus_darko": [
+   -4.806,
+   3.312
+  ],
+  "contrast_shock": [
+   -5.147,
+   3.646
+  ],
+  "contrast_placebo": [
+   -1.706,
+   7.462
+  ],
+  "contrast_shock_blend": [
+   -2.504,
+   1.849
+  ]
+ },
+ "slopes": {
+  "shock_duncan": 0.933,
+  "shock_darko": 0.941,
+  "shock_blend": 1.005,
+  "ordinary_duncan": 0.92,
+  "ordinary_darko": 0.873,
+  "ordinary_blend": 0.961,
+  "placebo_duncan": 1.029,
+  "placebo_darko": 1.073,
+  "placebo_blend": 1.126
+ }
+}

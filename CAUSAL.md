@@ -93,3 +93,28 @@ the two mapped predictions. No parameter is tuned and the tuning blocks are not 
 **Reading.** The verdict follows the primary contrast CI. Below 0: DUNCAN is relatively more accurate on shock
 lineups. Above 0: DUNCAN's ordinary-stint accuracy partly comes from selection. Spanning 0: no detectable difference.
 Shock rows are about 5% of possessions, so a null result is plausible and will be kept.
+
+## C1 results (2026-12-06): no sign that either rating relies on selection
+
+Code: `causal_c1.py` (run on the PC). Output: `results/causal/c1.json`. The test blocks are 4,204 games. The
+foul-benching windows in Q1–Q3 number 38,418, of which 15,385 come from trouble fouls.
+
+| rows | possessions | DUNCAN − DARKO MSE (95% CI) | slope DUNCAN | slope DARKO | slope blend |
+|---|---|---|---|---|---|
+| shock (trouble benchings) | 115,825 | −4.3 (−8.3 to −0.4) | 0.93 | 0.94 | 1.01 |
+| ordinary | 594,738 | −3.6 (−5.3 to −1.7) | 0.92 | 0.87 | 0.96 |
+| placebo (other benchings) | 107,428 | −0.8 (−4.8 to +3.3) | 1.03 | 1.07 | 1.13 |
+
+Shock rows are 14% of test possessions, not the 5% the protocol guessed. Pooled MSEs are about 5,140 (shock) and 3,730
+(ordinary) in (points per 100)².
+
+- **Primary contrast** (shock minus ordinary DUNCAN − DARKO gap): −0.8 (−5.1 to +3.6). The CI spans 0, so there is
+  no detectable difference.
+- **Blend vs DARKO contrast:** −0.3 (−2.5 to +1.8).
+- **Placebo contrast:** +2.8 (−1.7 to +7.5), also spanning 0.
+
+**Verdict:** spans 0. DUNCAN's small stint-level edge over DARKO is just as large on lineups created by foul trouble
+as on ordinary lineups. Neither model's slope falls on shock lineups: DUNCAN 0.93 vs 0.92, DARKO 0.94 vs 0.87. So
+there is no sign that either rating's accuracy depends on coach selection. Power is limited. The contrast CI is ±4.4
+against model gaps of about 4, so a selection effect as large as the whole DUNCAN–DARKO gap cannot be ruled out. Small
+effects certainly cannot be.
