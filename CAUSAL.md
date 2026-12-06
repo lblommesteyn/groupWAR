@@ -167,3 +167,25 @@ model, and β_DUNCAN − β_DARKO with its CI.
 - A CI above 1 means M understates it.
 - For the comparison, the model with β nearer 1 wins only if the CI of the difference in |β − 1| excludes 0. That
   difference is reported too.
+
+### C2 results (2026-12-06): inconclusive, with both point slopes near 0.6
+
+Code: `causal_c2.py`. Output: `results/causal/c2.json`, plus the per-event cache `c2_events.pkl` (PC). The trouble
+events number 5,237 (96,558 possessions); the placebo events number 6,440.
+
+| model | β (intercept) | 95% CI | β (no intercept) | 95% CI |
+|---|---|---|---|---|
+| DUNCAN | 0.58 | 0.06 to 1.10 | 0.83 | 0.31 to 1.34 |
+| DARKO | 0.61 | −0.04 to 1.24 | 0.90 | 0.24 to 1.54 |
+| blend | 0.60 | −0.01 to 1.21 | 0.90 | 0.30 to 1.51 |
+
+- β_DUNCAN − β_DARKO = −0.03 (−0.43 to +0.38).
+- |β − 1| difference: +0.03 (−0.38 to +0.39).
+- The placebo slopes are similar: DUNCAN 0.68, DARKO 0.73, with CIs of about ±0.5.
+
+**Verdict:** every CI includes 1, so the test cannot say either model's player gaps are mis-scaled. The difference
+between the models is far inside its CI. The point estimates of about 0.6 point the same way as the HAPM slope of 0.71,
+i.e. player gaps somewhat too spread out, but the test is weak. The predicted swap effect per event has an SD of only
+about 0.25–0.3 points, because windows last about 18 possessions, while the outcome noise is about 6 points. To halve
+the CI would take about four times as many events. That means pooling all seven seasons with point-in-time ratings,
+plus the live season.

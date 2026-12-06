@@ -1,0 +1,128 @@
+{
+ "trouble": {
+  "events": 5237,
+  "poss": 96558,
+  "point": {
+   "beta_duncan": 0.578,
+   "beta0_duncan": 0.831,
+   "beta_darko": 0.607,
+   "beta0_darko": 0.897,
+   "beta_blend": 0.597,
+   "beta0_blend": 0.898,
+   "diff_beta": -0.029,
+   "diff_abs": 0.029
+  },
+  "ci95": {
+   "beta_duncan": [
+    0.057,
+    1.096
+   ],
+   "beta0_duncan": [
+    0.312,
+    1.339
+   ],
+   "beta_darko": [
+    -0.041,
+    1.24
+   ],
+   "beta0_darko": [
+    0.241,
+    1.538
+   ],
+   "beta_blend": [
+    -0.013,
+    1.207
+   ],
+   "beta0_blend": [
+    0.297,
+    1.507
+   ],
+   "diff_beta": [
+    -0.426,
+    0.378
+   ],
+   "diff_abs": [
+    -0.381,
+    0.386
+   ]
+  },
+  "mean_minus_D": {
+   "duncan": -0.068,
+   "darko": -0.049,
+   "blend": -0.058
+  },
+  "mean_y_minus_Pcf": {
+   "duncan": -0.154,
+   "darko": -0.162,
+   "blend": -0.158
+  },
+  "sd_D": {
+   "duncan": 0.291,
+   "darko": 0.237,
+   "blend": 0.25
+  }
+ },
+ "placebo": {
+  "events": 6440,
+  "poss": 102951,
+  "point": {
+   "beta_duncan": 0.683,
+   "beta0_duncan": 0.765,
+   "beta_darko": 0.728,
+   "beta0_darko": 0.814,
+   "beta_blend": 0.726,
+   "beta0_blend": 0.82,
+   "diff_beta": -0.045,
+   "diff_abs": 0.045
+  },
+  "ci95": {
+   "beta_duncan": [
+    0.197,
+    1.157
+   ],
+   "beta0_duncan": [
+    0.281,
+    1.247
+   ],
+   "beta_darko": [
+    0.127,
+    1.298
+   ],
+   "beta0_darko": [
+    0.216,
+    1.381
+   ],
+   "beta_blend": [
+    0.175,
+    1.268
+   ],
+   "beta0_blend": [
+    0.275,
+    1.375
+   ],
+   "diff_beta": [
+    -0.4,
+    0.325
+   ],
+   "diff_abs": [
+    -0.344,
+    0.333
+   ]
+  },
+  "mean_minus_D": {
+   "duncan": -0.011,
+   "darko": -0.005,
+   "blend": -0.008
+  },
+  "mean_y_minus_Pcf": {
+   "duncan": -0.23,
+   "darko": -0.238,
+   "blend": -0.234
+  },
+  "sd_D": {
+   "duncan": 0.273,
+   "darko": 0.223,
+   "blend": 0.236
+  }
+ }
+}
