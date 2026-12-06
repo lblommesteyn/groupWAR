@@ -1,0 +1,60 @@
+{
+ "cells": 110644,
+ "games": 6482,
+ "point": {
+  "shock_dusage": 0.0158,
+  "shock_deff": -0.0101,
+  "shock_wald10": -0.0637,
+  "rest_dusage": 0.0099,
+  "rest_deff": -0.0055,
+  "rest_wald10": -0.0553,
+  "wald_diff": -0.0084
+ },
+ "ci95": {
+  "shock_dusage": [
+   0.0148,
+   0.0168
+  ],
+  "shock_deff": [
+   -0.0197,
+   -0.0008
+  ],
+  "shock_wald10": [
+   -0.1249,
+   -0.0051
+  ],
+  "rest_dusage": [
+   0.0089,
+   0.0108
+  ],
+  "rest_deff": [
+   -0.0134,
+   0.0025
+  ],
+  "rest_wald10": [
+   -0.1355,
+   0.0255
+  ],
+  "wald_diff": [
+   -0.1002,
+   0.0848
+  ]
+ },
+ "per_player": {
+  "players": 480,
+  "split_r_deff": 0.036,
+  "split_r_deff_ci": [
+   -0.079,
+   0.148
+  ],
+  "split_r_dusage": 0.24,
+  "split_r_dusage_ci": [
+   0.148,
+   0.327
+  ]
+ },
+ "poss": {
+  "shock": 535412,
+  "rest": 725226
+ }
+}
