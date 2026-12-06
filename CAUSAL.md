@@ -313,3 +313,37 @@ them with one team on a back-to-back and the other not.
   within-game fatigue cannot be read from observational stint data. A design based on shocks (rest length after a
   foul-trouble benching) would be needed. It was not run, because C2 showed how little power windows of this size
   give.
+
+## C6. Market-implied player value (pre-registered)
+
+**Data limit.** ESPN carries DraftKings opening lines only from 2026-01-19. The usable set is therefore the 2025-26
+regular-season games from 2026-01-19 on that have a valid 5:30 PM pregame injury report
+(`court-edge/data/ext/verified.json`). All of them fall in the 2025-26 test blocks.
+
+**Measure.** Impact is computed as in `court-edge/injury_test.py`:
+
+- Players listed out, doubtful or questionable are matched by name to those who played for the team in the previous 30
+  days.
+- Each counts as share × (1 − availability) × net rating. Share is mean minutes over the team's last 10 games / 48.
+  Availability is 0 for out, 0.15 for doubtful, 0.6 for questionable.
+- x = away impact − home impact, i.e. what the absences are worth to the home team in rating points.
+- The line move is open − close home spread, where + means the home team became more favoured.
+
+Net rating comes from each model:
+
+- **DARKO:** `dpm` at the game date, point in time.
+- **duncan2 and c3:** offense minus defense rating (θ_o − θ_d) from the latest test block with b0 ≤ the game date. Those
+  ratings are fit only on games before b0.
+
+**Primary.** corr(x_M, move) for each model, and corr_c3 − corr_DARKO and corr_duncan2 − corr_DARKO with game-bootstrap
+CIs (2,000 draws, seed 0).
+
+**Secondary.**
+
+- The slope of move on x_M: line points per rating point of lost value.
+- The same on the games where at least one player who played the team's previous game is listed. That is news more
+  likely to have arrived after the open.
+
+**Reading.** The market's open-to-close move is its estimate of what the reported absences are worth. A rating whose
+valuations track it more closely is closer to the market's causal valuation of players. That does not make it right,
+but the market is the strongest outside benchmark there is.
