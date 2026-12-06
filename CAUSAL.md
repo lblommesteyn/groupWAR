@@ -189,3 +189,36 @@ i.e. player gaps somewhat too spread out, but the test is weak. The predicted sw
 about 0.25–0.3 points, because windows last about 18 possessions, while the outcome noise is about 6 points. To halve
 the CI would take about four times as many events. That means pooling all seven seasons with point-in-time ratings,
 plus the live season.
+
+## C3. Game-state-adjusted DUNCAN (pre-registered)
+
+**Idea.** Plain RAPM treats each stint as if its lineup were assigned at random. In fact coaches choose lineups in
+response to the game state: the score, a run just suffered, the time, garbage time. Those states also move scoring
+directly. Trailing teams play faster and shoot more threes, and leading teams slow down. Adding the pre-stint state as
+unpenalised control columns (Frisch–Waugh partialling-out) removes that path, so player effects are identified from
+lineup variation within a game state.
+
+**Arm `c3_state`.** This is duncan2 (λ 3000, half luck target, SPM prior, 0.5 mover pull) with extra columns in the
+final ridge, for the validation fit and the b0 fit alike. They are scaled by `sp.SC` like the intercept, so they are
+effectively unpenalised. Every column is offense-perspective and is centred at its all-row mean:
+
+- m = clip(offense margin at stint start, −25, 25)/10, and m²
+- Q4/OT indicator, and m × Q4
+- seconds into the period / 720
+- the offense team's net points in the 120 s before the stint start (within the period), clip ±12, /5
+- garbage flag (Q4/OT and |margin| ≥ 20)
+
+The SPM prior's plain-RAPM target is left unchanged. Predictions for test rows use the player part, the intercept and
+the home flag, with the state columns at their means (0). This is the counterfactual "average state". The state is
+known only in game and would leak, so it is not used.
+
+**There are no free parameters,** so the tuning blocks are not used.
+
+**Metrics.**
+
+- The DUNCAN_NEXT verdict rule, against duncan2, on the 29 test blocks: log loss Δ CI below 0, and stint R² not
+  worse.
+- Secondary: margin RMSE, and the C1 contrast and C2 slope recomputed with the c3 ratings.
+
+**Prior expectation.** Most likely null. Within-game state is roughly balanced across players over a season. The
+exception is garbage-time and blowout specialists, whose ratings should move most.
