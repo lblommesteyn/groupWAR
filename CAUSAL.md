@@ -478,3 +478,43 @@ games. On average there are 38.9 personal fouls and 1.80 Q1–Q3 trouble benchin
   being near-random, but the CI is very wide.
 - Because the first stage is about 0.13 benchings per game, an IV estimate of what a foul-trouble benching costs would
   be far too imprecise to use. The crews are best kept as a validity check, as here.
+
+## C3b. Building on C3 (pre-registered 2026-12-06, before any result)
+
+C3 (`c3_state`) is the new reference: it beat duncan2 on log loss in all four test seasons. C3b asks which parts of it
+carry the gain, and whether nearby changes add more. Every arm uses the same harness as C3: the 29 test blocks, the
+DUNCAN_NEXT verdict rule, and the paired game bootstrap (2,000 draws, seed 0). **Each arm's verdict is against
+`c3_state`, not duncan2.** Code: `causal_c3b.py` (PC).
+
+**Main arms (each judged on its own):**
+
+1. **`c3_prior`: the box prior learns from the state-adjusted target.** The SPM prior's internal plain-RAPM fit gets
+   the same seven state columns, unpenalised, so the box-score regression maps onto state-adjusted ratings. Everything
+   else is as `c3_state`.
+2. **`c3_plus`: more exogenous controls.** `c3_state` plus four offense-perspective columns, centred like the others:
+   - `bonus`: the defense is in the penalty at stint start (its non-offensive personal fouls in the period are ≥ 4, or
+     ≥ 3 in OT, or it has at least one in the period's last 2 minutes). Offensive fouls (action types 4, 26) and
+     technicals are excluded. This is approximate: the source has no team-foul counter.
+   - `endgame`: Q4/OT, inside the period's last 120 s, |margin| ≤ 6 (intentional fouling, clock management).
+   - `b2b_off`, `b2b_def`: the offense / defense team played the previous day.
+   Predictions use the state columns at their means, as in C3.
+3. **`c3_plus_b2b`: the same fit as `c3_plus`, but test predictions add the two back-to-back terms.** These are known
+   before the game, so they do not leak. This tests whether schedule fatigue (C7: −2.0 per 100) is a usable pregame
+   signal.
+4. **`c3_gw`: down-weighting garbage time.** Rows with the garbage flag get weight × g in the final ridge. g is picked
+   from {1, 0.5, 0.25, 0.1} by pooled log loss on the 15 tuning blocks (2020-21, 2021-22), then frozen and run once on
+   the test blocks. If g = 1 is picked, the arm equals `c3_state` and is null by construction.
+5. **`c3_darko_blend`: p = 0.5 × (p of `c3_state`) + 0.5 × (darko_cal p).** No fitting. Its verdict is against both
+   `c3_state` and darko_cal. This is a product option, not a model change.
+
+**Diagnostic (no verdict): column ablation.** Seven refits of `c3_state`, each dropping one of its seven columns. We
+report Δ log loss against `c3_state`, to say which columns carry the gain.
+
+**Freezing duncan-3.** duncan-3 = `c3_state` plus every main arm from 1, 2 and 4 that passes its verdict (arm 3
+counts as passing only if arm 2 also passes, since it shares that fit). If no arm passes, duncan-3 = `c3_state`. If
+more than one passes, the combination is run once on the test blocks and reported as confirmation only: no further
+choices are made from it. duncan-3 is then the model entered in the live test against DARKO on games after
+2026-11-27.
+
+**Multiplicity.** There are five arms. With at most one false pass expected at a 5% level per arm, a single pass whose
+CI only just clears 0 is reported as weak.
