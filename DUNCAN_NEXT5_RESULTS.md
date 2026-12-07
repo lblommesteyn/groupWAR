@@ -16,9 +16,9 @@ Numbers: `results/next5/summary.json`. 44 ms_bench blocks; Part A pools all 44.
 | the rest | 1.10 (1.02, 1.18) | 1.10 (1.01, 1.17) |
 
 - **duncan-2's ratings are slightly too bunched, not too spread.** The "slopes 0.6 to 0.8, too extreme" claim in
-  earlier write-ups came from an earlier analysis, most likely of an older model (I could not trace its exact source). It does not describe duncan-2.
+  earlier write-ups is DUNCAN-1's (λ 1000; paper Table `tab:slopes`, movers 0.61, stayers 0.72). It does not describe duncan-2, which has three times the penalty plus the mover pull.
 - **For movers they are the most bunched (1.49).** The 0.5 pull toward the box prior shrinks movers' ratings
-  more than their new-team results warrant. The earlier "0.62 for movers" has the same untraced source.
+  more than their new-team results warrant. The earlier "0.62 for movers" is the same DUNCAN-1 table.
 - **On a forecast this matters little.** The validation map rescales the whole rating sum, so a common scale factor
   costs nothing. Only relative scale between groups matters (movers vs others, high usage vs the rest).
 
