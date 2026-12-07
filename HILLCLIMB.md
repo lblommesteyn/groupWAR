@@ -56,3 +56,33 @@ models is not counted as a DUNCAN gain.
   construction. Only the test-block number counts.
 - **Minutes:** the pregame minutes in the backtest use players who actually played (as all pregame backtests here).
   Live minutes come from DARKO's projection, so the minutes option only transfers in part.
+
+## Results (2026-12-07; frozen 7012e20; `results/hill/confirm.json`, `results/fresh1516/hill.json`)
+
+**Search (tuning blocks, 2 passes):** moves in order:
+1. calibration pool 90d;
+2. λ 8000;
+3. luck α 0;
+4. mover pull off (k = 1);
+5. last-5 minutes.
+
+Tuning log loss went from 0.6234 to 0.6144. DARKO's best tuning option (90d, last 5) scored 0.6168.
+
+**Confirmation: does not pass.**
+
+| | games | climbed − duncan-2 | climbed − DARKO (best options) | duncan-2 − DARKO (duncan-2 options) |
+|---|---|---|---|---|
+| **test blocks 2022-26 (primary)** | 4,204 | **+0.0001 (−0.0041, +0.0044)** | −0.0039 (−0.0073, −0.0005) | −0.0044 (−0.0086, +0.0000) |
+| 2015-16 | 1,090 | −0.0002 (−0.0028, +0.0041) | −0.0010 (−0.0073, +0.0040) | |
+| 2014-15 | 1,089 | +0.0031 (−0.0006, +0.0073) | +0.0086 (−0.0006, +0.0183) | |
+
+- **The tuning gain of 0.009 was selection noise.** On fresh games the climbed settings equal duncan-2 (+0.0001).
+  Nothing is registered, and duncan-2 stays as it is.
+- **The 90-day calibration pool** looked like the biggest lever on tuning (−0.005 for both models). It does not carry
+  over: duncan-2 with its 30-day pool scores the same on the test blocks.
+- **Luck removal and the mover pull** were switched off by the climb at no cost on the test blocks either. So
+  pregame, neither of duncan-2's two signature features measurably matters; both still help at the stint level
+  (NEXT5).
+- **Settings are flat.** About 70 configurations, from λ 3000 to 8000 and with or without luck removal, land within
+  noise of each other on fresh games. duncan-2 sits on a plateau, and further climbing on these knobs is not worth
+  it.

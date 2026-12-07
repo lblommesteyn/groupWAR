@@ -1,0 +1,62 @@
+{
+ "2015": {
+  "games": 1089,
+  "log_loss": {
+   "frozen": 0.5891,
+   "d2": 0.58603,
+   "darko_best": 0.58055,
+   "darko_frozenopts": 0.58055
+  },
+  "frozen_minus_d2": {
+   "d": 0.00307,
+   "ci": [
+    -0.0006,
+    0.00734
+   ]
+  },
+  "frozen_minus_darko_best": {
+   "d": 0.00855,
+   "ci": [
+    -0.0006,
+    0.01825
+   ]
+  },
+  "frozen_minus_darko_frozenopts": {
+   "d": 0.00855,
+   "ci": [
+    -0.0006,
+    0.01825
+   ]
+  }
+ },
+ "2016": {
+  "games": 1090,
+  "log_loss": {
+   "frozen": 0.56352,
+   "d2": 0.56368,
+   "darko_best": 0.56456,
+   "darko_frozenopts": 0.56456
+  },
+  "frozen_minus_d2": {
+   "d": -0.00017,
+   "ci": [
+    -0.00283,
+    0.00413
+   ]
+  },
+  "frozen_minus_darko_best": {
+   "d": -0.00104,
+   "ci": [
+    -0.00727,
+    0.00402
+   ]
+  },
+  "frozen_minus_darko_frozenopts": {
+   "d": -0.00104,
+   "ci": [
+    -0.00727,
+    0.00402
+   ]
+  }
+ }
+}

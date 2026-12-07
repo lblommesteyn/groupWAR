@@ -1,0 +1,47 @@
+{
+ "games": 4204,
+ "log_loss": {
+  "frozen": 0.60614,
+  "d2": 0.60601,
+  "darko_best": 0.60998,
+  "darko_d2opts": 0.61038,
+  "darko_frozenopts": 0.60998,
+  "blend_frozen": 0.60644
+ },
+ "primary_frozen_minus_d2": {
+  "d": 0.00013,
+  "ci": [
+   -0.00407,
+   0.00437
+  ]
+ },
+ "frozen_minus_darko_best": {
+  "d": -0.00385,
+  "ci": [
+   -0.00733,
+   -0.00053
+  ]
+ },
+ "d2_minus_darko_d2opts": {
+  "d": -0.00437,
+  "ci": [
+   -0.00858,
+   2e-05
+  ]
+ },
+ "blend_frozen_minus_darko_frozenopts": {
+  "d": -0.00354,
+  "ci": [
+   -0.00524,
+   -0.00196
+  ]
+ },
+ "frozen_minus_darko_frozenopts": {
+  "d": -0.00385,
+  "ci": [
+   -0.00733,
+   -0.00053
+  ]
+ },
+ "primary_pass": false
+}
