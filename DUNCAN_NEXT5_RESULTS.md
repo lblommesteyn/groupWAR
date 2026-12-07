@@ -78,3 +78,30 @@ Tuning blocks: Δ stint R² ×10⁻³ vs duncan2, block CIs, Holm over 5 arms (H
 **Possible next test (not run, not pre-registered yet):** a weaker mover pull. A1 suggests k = 0.5 is too strong.
 But the transaction-time evaluation (`results/corrected/movers.json`) found the pull improves stint R² over no pull.
 A k ∈ {0.75, 1.0} screen on the pregame harness would settle which matters.
+
+## H1: longer history (2026-12-07, after the 2016-19 fetch; `results/next5_h1/summary.json`)
+
+**Data:** 2016-19 play-by-play fetched and scores rebuilt as FRESH1516 (3,923 of 3,933 games reconstruct).
+`stint_checks.py` passes: 109.9 points per 100, no negative stints, minutes r 0.993. duncan-2 is unchanged except
+that it is fit on stints and box scores from 2013-14 onward.
+
+| | Δ stint R² ×10⁻³ vs duncan2 | Holm p (5 arms) | Δ pregame log loss | movers stratum | short-history stratum |
+|---|---|---|---|---|---|
+| **tuning 2020-22** | **+0.54 (+0.24, +0.93)** | **0.005** | −0.0011 (−0.0049, +0.0027) | +0.47 (+0.06, +0.84) | +0.59 (+0.25, +1.00) |
+| test 2022-26 (diagnostic) | +0.05 (+0.01, +0.10) | 0.068 | +0.0000 (−0.0003, +0.0003) | +0.05 (−0.00, +0.12) | +0.06 (+0.02, +0.12) |
+
+**H1 passes the pre-registered screen.**
+- Its tuning stint gain is clear, Holm p 0.005.
+- The pregame log loss point estimate is ≤ 0.
+- It is the only one of the five arms that passes.
+
+**The gain shrinks as duncan-2's own history grows:**
+- In 2020-22, duncan-2 had only one to three seasons of data, and six more seasons help, most for short-history
+  players and movers.
+- By 2022-26 the extra seasons carry little weight under the one-year half-life. The stint gain is a tenth the size
+  (still above 0), and pregame it is exactly level.
+- Live in 2026-27 the extra seasons sit six or more half-lives back, so the expected live difference is close to 0.
+
+Per the protocol, H1 is the candidate to register as a live shadow. Because its expected live effect is near zero, a
+shadow would take many seasons to say anything. Registration waits for the owner's decision (court-live is not
+changed here).
