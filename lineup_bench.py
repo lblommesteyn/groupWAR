@@ -20,7 +20,8 @@ def main():
         for s in pickle.load(open(nc.LAT / f, 'rb'))['stints']:
             by_game[s['game_id']].append(s)
     rows, blk_meta = [], []
-    for bi, (f, season, b0) in enumerate([x for w in ('tune', 'test') for x in nc.blocks(w)]):
+    BL = [x for w in ('tune', 'test') for x in nc.blocks(w)]
+    for bi, (f, season, b0) in enumerate(BL):
         B = nc.Block(Dt, f, season, b0)
         Rt = np.load(nc.NEXT / 'duncan2_ratings' / f'{b0}.npz'); assert (Rt['pids'] == np.array(Dt.pids)).all()
         th = Rt['th']; oD, dD = th[:n], th[n:]
@@ -52,7 +53,7 @@ def main():
         print(season, b0, len([r for r in rows if r[0] == bi]), 'units', flush=True)
     R = np.array(rows, float)
     OUT.mkdir(parents=True, exist_ok=True); np.save(OUT / 'units.npy', R)
-    nb = int(R[:, 0].max()) + 1
+    nb = len(BL)
 
     def pairs(mask):
         """Per block: weighted correct for D and K, total weight."""
@@ -70,10 +71,10 @@ def main():
                         acc[bi] += [w * (np.sign(q[i, 4] - q[j, 4]) == np.sign(da)), w * (np.sign(q[i, 5] - q[j, 5]) == np.sign(da)), w, 1]
         return acc
     bb = np.random.default_rng(0).integers(0, nb, (2000, nb))
-    tune_b = np.array([s in nc.TUNE_SEASONS for s in [R[R[:, 0] == b, 1][0] for b in range(nb)]])
+    tune_b = np.array([s in nc.TUNE_SEASONS for _, s, _ in BL])
 
     def summ(acc, sel):
-        a = acc[sel]; k = len(a); i = np.random.default_rng(0).integers(0, k, (2000, k))
+        a = acc[sel]; a = a[a[:, 2] > 0]; k = len(a); i = np.random.default_rng(0).integers(0, k, (2000, k))
         bd = (a[i, 0].sum(1) - a[i, 1].sum(1)) / a[i, 2].sum(1)
         return dict(pairs=int(a[:, 3].sum()), pairs_weight=float(a[:, 2].sum()), duncan=round(float(a[:, 0].sum() / a[:, 2].sum()), 4),
                     darko=round(float(a[:, 1].sum() / a[:, 2].sum()), 4),
@@ -88,6 +89,7 @@ def main():
         mx, my = np.average(x, weights=w), np.average(y, weights=w)
         return np.sum(w * (x - mx) * (y - my)) / np.sqrt(np.sum(w * (x - mx) ** 2) * np.sum(w * (y - my) ** 2))
     idx = [np.flatnonzero(R[:, 0] == b) for b in range(nb)]
+    bb = np.random.default_rng(0).integers(0, nb, (2000, nb))
     cd = [wcorr(R[np.concatenate([idx[b] for b in d]), 4], R[np.concatenate([idx[b] for b in d]), 3], R[np.concatenate([idx[b] for b in d]), 6])
           - wcorr(R[np.concatenate([idx[b] for b in d]), 5], R[np.concatenate([idx[b] for b in d]), 3], R[np.concatenate([idx[b] for b in d]), 6]) for d in bb[:500]]
     res['corr'] = dict(duncan=round(float(wcorr(R[:, 4], R[:, 3], R[:, 6])), 4), darko=round(float(wcorr(R[:, 5], R[:, 3], R[:, 6])), 4),
