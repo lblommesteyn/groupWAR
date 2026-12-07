@@ -39,3 +39,23 @@ forecast; otherwise the result is recorded in IGGY_MINUTES.md and nothing change
 
 Second use of the test seasons; report posting lag and DARKO history caveats as AVAIL_BENCH.md; F3's rest share is
 only as good as game-log DNP detection (a player with no row is treated as not playing).
+
+## Results (2026-12-07, after the protocol above, 78a8a6e; `results/avail_pt/avail_pt.json`)
+
+Test 1,127 games (validation 1,013). Log loss, DARKO ratings, calibration on 2024-25.
+
+| arm | minutes MAE | log loss | vs L2 (95% CI) |
+|---|---|---|---|
+| P_none | 7.97 | 0.59764 | |
+| P0 (fixed shares) | 5.18 | 0.58915 | |
+| L2 | 4.78 | 0.59044 | |
+| L2 + F1 return ramp | 4.74 | 0.59026 | −0.0002 (−0.0012, +0.0008) |
+| L2 + F2 foul limits | 4.79 | 0.59011 | −0.0003 (−0.0009, +0.0002) |
+| L2 + F3 rest | 4.80 | 0.58954 | −0.0009 (−0.0019, +0.0000) |
+| L2 + F4 blowout risk | 4.78 | 0.59040 | −0.0000 (−0.0006, +0.0004) |
+| **L3 (all four)** | 4.75 | 0.58949 | −0.0010 (−0.0023, +0.0003) |
+
+**Primary: L3 − P0 = +0.0003 (−0.0029 to +0.0035). Does not pass.** Every upgrade points the right way against L2,
+rest the most, but none is distinguishable from zero, and no learned minutes model beats the fixed-share rule on
+log loss. Better minutes (MAE 5.18 → 4.75) do not show up in win probabilities at this sample size: the extra minutes
+mostly move between bench players whose ratings are close. Nothing is registered.
