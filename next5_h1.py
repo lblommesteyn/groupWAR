@@ -78,7 +78,7 @@ def run():
             save['H1_1_pre'] = p
             np.savez(OUT / f'{b0}.npz', **save)
             print(which, b0, f"H1 {(R['d2_sse'].sum() - save['H1_1_sse'].sum()) / B.sst.sum() * 1e3:+.3f}",
-                  f"sst strata check {save['sst_mover_check'] / float(R['sst_mover']):.4f} {save['sst_short_check'] / float(R['sst_short']):.4f}",
+                  f"sst strata check {save['sst_mover_check'] - float(R['sst_mover']):.3g} {save['sst_short_check'] - float(R['sst_short']):.3g}",
                   f'{time.time() - t0:.0f}s', flush=True)
 
 
