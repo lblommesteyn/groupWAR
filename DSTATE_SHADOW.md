@@ -49,3 +49,24 @@ fixed version. That decision is taken then, not now.
 games is low for that size (per-game log-loss differences have SD ≈ 0.03 to 0.05). A pass at 400 games is evidence, and
 a null is expected more often than not. The blend's backtest gain over DARKO (0.0035) is similar. The look stays at 400
 regardless.
+
+## Amendment 1 (2026-12-07, before the first shadow forecast; prompted by AUDIT.md)
+
+AUDIT.md found that most of duncan-state's backtest gain came from the scoring harness: scored pregame, the way these
+forecasts are made, its gain over duncan-2 is −0.0007 log loss (CI −0.0018 to +0.0003). A single look at 400 games
+has almost no power for that. Two changes, made before any shadow forecast exists:
+
+1. **Group-sequential looks for the primary metric.** Looks at 400 and 800 scored games and a final look at the
+   last scored game of the 2026-27 regular season (planned ≈ 1,000). Lan-DeMets O'Brien-Fleming spending, two-sided α
+   0.05, information fraction = scored games / planned final count. With fractions 0.4, 0.8, 1.0 the |z| boundaries are
+   3.10, 2.20 and 2.06; at each look they are recomputed from the actual fractions (`next` from the spending function,
+   simulation as in AUDIT.md). z = mean per-game log-loss difference / its game-bootstrap SE (4,000 draws, seed 0).
+   The series stops at the first look whose |z| crosses the boundary; otherwise the final look decides. Metrics 2 and 3
+   are reported at the same looks, descriptively.
+2. **Stint-level secondary metric** (`dstate_stint.py`, frozen with this amendment): on the live stints of the
+   counted games, possession-weighted MSE of stint points per 100 and of the luck-adjusted target, duncan-state minus
+   duncan-2, each model's own ratings and intercepts from that date's files, paired game bootstrap 95% CI. Reported at
+   every look; it never decides the version.
+
+Expectation, revised: a gain near 0.0007 log loss will most likely end as a null at season end. A null means "no
+gain large enough to see", not "worse".
