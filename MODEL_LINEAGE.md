@@ -43,3 +43,6 @@ The backtest test blocks have been used by four rounds. They are now **for diagn
 still be screened on the tuning blocks, but it only counts once it has been frozen and has passed a live shadow.
 Pending NEXT3 round 4 (combining W4, W2 and A1 with C1) should take duncan-state as its base, and its result can only
 lead to a new shadow version, not to a backtest claim.
+
+**Scoring (from 2026-12-07, AUDIT.md):** any new backtest is scored pregame (`next_common.score_pregame`), not by
+`game_margins` on realised stints, and its CIs are block-clustered with a Holm correction over the arms in its round.

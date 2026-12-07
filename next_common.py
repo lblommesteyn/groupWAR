@@ -87,7 +87,10 @@ class NData(sp.Data):
         return b[0] + b[1] * self.H[rows] + th[self.O[rows]].sum(1) + th[self.n + self.D[rows]].sum(1)
 
     def game_margins(self, yhat, rows, gs):
-        """sum over each game's stint sides of +-possessions x predicted points per 100 / 100 (as sp.Data.margins)."""
+        """sum over each game's stint sides of +-possessions x predicted points per 100 / 100 (as sp.Data.margins).
+        WARNING (AUDIT.md, 2026-12-07): yhat includes the intercept b0 (~112), so this margin carries
+        b0 x (home - away possessions), noise that DARKO's realised margin lacks. Rounds 1-3 and CAUSAL were scored this
+        way. New work: score with score_pregame() below (as live forecasts), or pass yhat - b[0]."""
         s = np.bincount(self.GI[rows], np.where(self.H[rows] == 1, 1, -1) * self.W[rows] * yhat / 100, len(self.gids))
         return s[[self.gix[g] for g in gs]]
 
@@ -239,3 +242,17 @@ def compare(arm, ref='duncan2', which='test', arm_key='p', ref_key='p', arm_dir=
 def jdump(obj, path):
     path.parent.mkdir(parents=True, exist_ok=True)
     json.dump(obj, open(path, 'w'), indent=1, default=lambda o: o.tolist() if hasattr(o, 'tolist') else str(o))
+
+
+def score_pregame(B, PG, fv, ft):
+    """Pregame scoring (AUDIT.md; the standard from 2026-12-07). fv / ft: (theta, b) at the validation and test
+    cutoffs. Margin = b1 + share-weighted ratings with shares from ms_fit.Pregame (players who played, minutes = mean of
+    previous 10 games); the block's logistic map is fit on the validation games. Returns (p over B.test, NaN where
+    Pregame has no teams; mask)."""
+    from sklearn.linear_model import LogisticRegression
+    iv = np.array([PG.teams(g) is not None for g in B.val]); it = np.array([PG.teams(g) is not None for g in B.test])
+    xv = np.array([PG.ours(*fv, g) for g, ok in zip(B.val, iv) if ok]); xt = np.array([PG.ours(*ft, g) for g, ok in zip(B.test, it) if ok])
+    p = np.full(len(B.test), np.nan)
+    p[it] = LogisticRegression(C=1e4).fit(xv[:, None], B.yv[iv]).predict_proba(xt[:, None])[:, 1]
+    return p, it
+
