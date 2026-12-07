@@ -12,6 +12,7 @@ from sklearn.linear_model import LogisticRegression
 import ms_spm as sp
 import ms_stint_eval as se
 import next_common as nc
+import next4 as n4
 from ms_fit import Pregame
 
 OUT = nc.ROOT / 'results/fresh1516'
@@ -121,5 +122,51 @@ def summary():
     nc.jdump(res, OUT / 'summary.json'); print(json.dumps(res, indent=1))
 
 
+def hill():
+    """HILLCLIMB.md secondary: the frozen hill-climb config vs duncan-2 and DARKO on 2014-15 / 2015-16 (same blocks and
+    games as run(); calibration pools and minutes options as hill.py, history within this file's seasons)."""
+    import hill as hc
+    fr = json.load(open(hc.OUT / 'frozen.json')); cf = fr['frozen']; dkc = dict(hc.D2, **fr['darko_best'])
+    Dt = FData(); Dk = load_darko()
+    PGs = {m: hc.PG2(Dt, m, gamelogs='gamelogs_1316.parquet') for m in {cf['mins'], dkc['mins'], 'l10'}}
+    win = lambda gs: np.array([int(Dt.GM[g].pts_home > Dt.GM[g].pts_away) for g in gs])
+    res = {}
+    for season in SEASONS:
+        hist = {k: [] for k in ('frozen', 'd2', 'darko_best', 'darko_frozenopts')}; L = {k: [] for k in hist}
+        for b0, b1 in blocks(Dt, season):
+            vcut_s = str(date.fromisoformat(b0) - timedelta(days=sp.VAL_DAYS))
+            ok = PGs['l10']
+            val = [g for g in games_between(Dt, vcut_s, b0) if ok.teams(g) is not None]
+            test = [g for g in games_between(Dt, b0, b1) if ok.teams(g) is not None]
+            yv, yt = win(val), win(test); cut, vcut = sp.dnum(b0), sp.dnum(vcut_s)
+
+            def fitc(c, ct):
+                sp.HL = c['hl']; rows = np.flatnonzero((Dt.DAY < ct) & (Dt.DAY >= ct - 10))
+                y = Dt.luck_target(ct, c['alpha']); m = Dt._spm_prior(ct, y)
+                th, b, _ = n4.gridge(Dt, ct, y, m, lam=c['lam']); mv = nc.movers(Dt, ct, rows)
+                sp.HL = 365.0
+                return m + np.where(np.r_[mv, mv], c['k'], 1.0) * (th - m), b
+            for arm, c, dk in (('frozen', cf, False), ('d2', hc.D2, False), ('darko_best', dkc, True), ('darko_frozenopts', cf, True)):
+                PG = PGs[c['mins']]
+                if dk:
+                    xv = np.array([PG.darko(Dk, vcut_s, g) for g in val]); xt = np.array([PG.darko(Dk, b0, g) for g in test])
+                else:
+                    fv, ft = fitc(c, vcut), fitc(c, cut)
+                    xv = np.array([PG.ours(*fv, g) for g in val]); xt = np.array([PG.ours(*ft, g) for g in test])
+                hist[arm].append((xv, yv))
+                pool = hist[arm][-1:] if c['cal'] == 'block' else hist[arm][-3:] if c['cal'] == '90d' else hist[arm]
+                X = np.concatenate([h[0] for h in pool]); Y = np.concatenate([h[1] for h in pool])
+                L[arm].append(nc.ll(LogisticRegression(C=1e4).fit(X[:, None], Y).predict_proba(xt[:, None])[:, 1], yt))
+        nb = len(L['d2']); bb = np.random.default_rng(0).integers(0, nb, (2000, nb)); ns = np.array([len(x) for x in L['d2']])
+
+        def diff(a, b):
+            s = np.array([(x - y).sum() for x, y in zip(L[a], L[b])]); bd = s[bb].sum(1) / ns[bb].sum(1)
+            return dict(d=round(float(s.sum() / ns.sum()), 5), ci=[round(float(x), 5) for x in np.percentile(bd, [2.5, 97.5])])
+        res[str(season)] = dict(games=int(ns.sum()), log_loss={k: round(float(np.mean(np.concatenate(v))), 5) for k, v in L.items()},
+                                frozen_minus_d2=diff('frozen', 'd2'), frozen_minus_darko_best=diff('frozen', 'darko_best'),
+                                frozen_minus_darko_frozenopts=diff('frozen', 'darko_frozenopts'))
+    nc.jdump(res, OUT / 'hill.json'); print(json.dumps(res, indent=1))
+
+
 if __name__ == '__main__':
-    {'run': run, 'summary': summary}[sys.argv[1]]()
+    {'run': run, 'summary': summary, 'hill': hill}[sys.argv[1]]()
