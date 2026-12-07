@@ -6,8 +6,9 @@ with negative points). Here the score is recomputed per game in (period, eventnu
 = 3 if '3PT' in its description else 2, made free throw (type 3, no 'MISS') = 1, side from player1_team_id; written
 as "visitor - home" on scoring events and None elsewhere (as the 2023-26 files). ms_stints.py still drops any game
 whose stint points do not add up to the official final.
-  python clean_pbp_1316.py   -> results/latent/pbp_1316c.parquet
+  python clean_pbp_1316.py [TAG]   -> results/latent/pbp_<TAG>c.parquet (default 1316)
 """
+import sys
 import pandas as pd
 from masked_paths import ROOT
 
@@ -15,8 +16,9 @@ LAT = ROOT / 'results/latent'
 
 
 def main():
-    p = pd.read_parquet(LAT / 'pbp_1316.parquet')
-    g = pd.read_parquet(LAT / 'games_1316.parquet').drop_duplicates('game_id').set_index('game_id')
+    tag = sys.argv[1] if len(sys.argv) > 1 else '1316'
+    p = pd.read_parquet(LAT / f'pbp_{tag}.parquet')
+    g = pd.read_parquet(LAT / f'games_{tag}.parquet').drop_duplicates('game_id').set_index('game_id')
     p = p.sort_values(['game_id', 'period', 'eventnum'], kind='stable').reset_index(drop=True)
     home = p.game_id.map(g.team_id_home).astype(int); away = p.game_id.map(g.team_id_away).astype(int)
     desc = p.homedescription.fillna('') + ' ' + p.visitordescription.fillna('')
@@ -29,7 +31,7 @@ def main():
     fin = pd.DataFrame(dict(h=ch, a=ca, gid=p.game_id)).groupby('gid').last()
     ok = (fin.h == g.loc[fin.index, 'pts_home']) & (fin.a == g.loc[fin.index, 'pts_away'])
     print(f'scoring events without a team: {lost}; games whose rebuilt final matches: {int(ok.sum())} of {len(ok)}')
-    p.to_parquet(LAT / 'pbp_1316c.parquet')
+    p.to_parquet(LAT / f'pbp_{tag}c.parquet')
 
 
 if __name__ == '__main__':
