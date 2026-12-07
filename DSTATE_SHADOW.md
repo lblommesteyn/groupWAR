@@ -1,5 +1,7 @@
 # duncan-state live shadow (`duncan-state-shadow-1`), registered 2026-12-06 before its first forecast
 
+> **Audit note (2026-12-07, AUDIT.md):** the realised-stint harness added b0 × (home − away possessions) to DUNCAN margins only. Without it, or scored pregame, duncan2 beats DARKO (−0.0044 to −0.0049 log loss) and most realised gains shrink (NEXT3-C1 −0.0037 → −0.0007 pregame, CI includes 0). Verdicts marked not robust in AUDIT.md (block-clustered CI or Holm across 42 arms): W4, M1a, A1, N1, W2.
+
 **Name.** CAUSAL.md C3b called this model "duncan-3". court-live HOLDOUT.md already reserves that name for the
 movers rule (pre-registered 2026-11-27, test at the 2027 trade deadline), so this model is **duncan-state**.
 

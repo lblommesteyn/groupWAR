@@ -1,5 +1,7 @@
 # DUNCAN next, round 3: results
 
+> **Audit note (2026-12-07, AUDIT.md):** the realised-stint harness added b0 × (home − away possessions) to DUNCAN margins only. Without it, or scored pregame, duncan2 beats DARKO (−0.0044 to −0.0049 log loss) and most realised gains shrink (NEXT3-C1 −0.0037 → −0.0007 pregame, CI includes 0). Verdicts marked not robust in AUDIT.md (block-clustered CI or Holm across 42 arms): W4, M1a, A1, N1, W2.
+
 Protocol: `DUNCAN_NEXT3.md` (dfd5254), recorded before any of these results. Harness as rounds 1–2: 15 tuning blocks
 (2020-21, 2021-22), 29 test blocks (2022-23 to 2025-26, 4,204 games), reference duncan2 (test log loss 0.61494),
 darko_cal 0.61111. Every frozen parameter and every no-parameter script was committed and pushed before its test

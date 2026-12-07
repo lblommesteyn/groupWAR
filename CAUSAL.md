@@ -1,5 +1,7 @@
 # Causal inference for player ratings
 
+> **Audit note (2026-12-07, AUDIT.md):** the realised-stint harness added b0 × (home − away possessions) to DUNCAN margins only. Without it, or scored pregame, duncan2 beats DARKO (−0.0044 to −0.0049 log loss) and most realised gains shrink (NEXT3-C1 −0.0037 → −0.0007 pregame, CI includes 0). Verdicts marked not robust in AUDIT.md (block-clustered CI or Holm across 42 arms): W4, M1a, A1, N1, W2.
+
 Started 2026-12-06. A plus-minus rating such as DUNCAN or DARKO is read as a causal quantity: the change in a team's
 margin when a player plays instead of a replacement. That reading assumes who plays is as good as random given the
 other nine players. Coaches do not pick lineups at random (IGGY Part II: they pick for fit and pull units after runs),

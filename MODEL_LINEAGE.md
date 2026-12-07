@@ -1,5 +1,7 @@
 # DUNCAN model lineage and names (2026-12-06)
 
+> **Audit note (2026-12-07, AUDIT.md):** the realised-stint harness added b0 × (home − away possessions) to DUNCAN margins only. Without it, or scored pregame, duncan2 beats DARKO (−0.0044 to −0.0049 log loss) and most realised gains shrink (NEXT3-C1 −0.0037 → −0.0007 pregame, CI includes 0). Verdicts marked not robust in AUDIT.md (block-clustered CI or Holm across 42 arms): W4, M1a, A1, N1, W2.
+
 Several sessions ran overlapping model rounds on the same harness. This file is the single map of names. Each result
 file stays where it is. **When citing a test, use its prefix** (CAUSAL-C3, NEXT3-C1), because bare "C1" and "C2"
 mean different things in different files.
