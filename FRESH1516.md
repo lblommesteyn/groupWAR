@@ -4,7 +4,7 @@
 
 Every DUNCAN design choice (λ, half-life, box prior, luck target, mover pull) was made on 2020-22 and checked on
 2022-26. After the audit (AUDIT.md), the six-season pregame comparison has duncan-2 slightly ahead of DARKO:
-−0.0032 log loss (block CI −0.0066 to +0.0002, 5,859 games). That estimate comes from seasons we looked at many times.
+−0.0032 log loss (block CI −0.0066 to +0.0002, 6,057 games). That estimate comes from seasons we looked at many times.
 2013-16 has never been loaded by any DUNCAN script, so it is a clean check of whether the lead holds.
 
 ## Data (fixed now)
