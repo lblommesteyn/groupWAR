@@ -39,3 +39,26 @@ where a stint-level edge should show. This is the first test of DUNCAN as a line
 
 Realised unit nets over 50 to 300 possessions are very noisy (about 15 points per 100 of noise at 200 possessions), so
 accuracies will sit near 55%. A difference of one or two points is the plausible size.
+
+## Results (2026-12-07; `results/lineup/summary.json`)
+
+2,946 eligible units; 3,909 within-team pairs.
+
+| | pairs | duncan-2 | DARKO | difference (95% CI) |
+|---|---|---|---|---|
+| **all 44 blocks (primary)** | 3,909 | 54.1% | 53.5% | **+0.6 pts (−1.0, +2.4)** |
+| tuning blocks | 1,324 | 55.7% | 52.5% | +3.2 (−0.4, +7.1) |
+| test blocks | 2,585 | 53.3% | 54.0% | −0.7 (−2.2, +0.9) |
+
+Weighted correlation of predicted and opponent-adjusted unit net: duncan-2 0.346, DARKO 0.339 (difference CI
+−0.005 to +0.021).
+
+- **Inconclusive.** At the unit level the two order lineups about equally well: 54% against 53.5% of within-team
+  pairs.
+- **Noise sets the ceiling.** Over a 30-day block a unit plays 50 to 300 possessions, so even a perfect rating would
+  order only about 60% of pairs correctly.
+- **Closing units:** only 5 units reach the 50-possession bar in late close games within a block, so this comparison
+  is not reported. It would need whole seasons, not 30-day blocks.
+- **The stint-level edge (NEXT5 Part A) does not show up as a measurable lineup-ranking edge at this sample size.**
+  DUNCAN's lineup value is untested rather than refuted: a season-long version (units pooled over a season, ratings
+  frozen at its start) would roughly double the possessions per unit.

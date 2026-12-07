@@ -1,0 +1,47 @@
+{
+ "all_units": {
+  "pooled": {
+   "pairs": 3909,
+   "pairs_weight": 553103.88,
+   "duncan": 0.5411,
+   "darko": 0.535,
+   "d": 0.0061,
+   "ci": [
+    -0.0101,
+    0.0238
+   ]
+  },
+  "tune": {
+   "pairs": 1324,
+   "pairs_weight": 189680.2,
+   "duncan": 0.5565,
+   "darko": 0.5246,
+   "d": 0.0319,
+   "ci": [
+    -0.0041,
+    0.0707
+   ]
+  },
+  "test": {
+   "pairs": 2585,
+   "pairs_weight": 363423.68,
+   "duncan": 0.533,
+   "darko": 0.5404,
+   "d": -0.0074,
+   "ci": [
+    -0.0224,
+    0.0092
+   ]
+  }
+ },
+ "closing_units": 5,
+ "corr": {
+  "duncan": 0.3464,
+  "darko": 0.3389,
+  "ci_diff_500draws": [
+   -0.0054,
+   0.021
+  ]
+ },
+ "units": 2946
+}
