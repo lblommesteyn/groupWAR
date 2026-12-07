@@ -79,8 +79,8 @@ def calibrated(xv, wv, xt):
 class Pregame:
     """Availability-only team strength: projected minutes from each player's previous 10 games."""
 
-    def __init__(self, Dt):
-        gl = pd.read_parquet(OUT / 'gamelogs.parquet')
+    def __init__(self, Dt, gamelogs='gamelogs.parquet'):
+        gl = pd.read_parquet(OUT / gamelogs)
         gl = gl[gl['min'] > 0].sort_values('game_date')
         gl['proj'] = gl.groupby('player_id')['min'].transform(lambda s: s.shift(1).rolling(10, min_periods=1).mean())
         gl['proj'] = gl['proj'].fillna(12.0)

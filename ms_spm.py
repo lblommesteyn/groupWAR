@@ -47,11 +47,13 @@ def dnum(s):
 
 
 class Data:
-    def __init__(self, live=False):
+    def __init__(self, live=False, files=None, gamelogs='gamelogs.parquet'):
         S, G = [], {}
         # live=True adds the current season (live_forecast.py); backtests keep the fixed 2020-26 set so their
-        # on-disk caches (indexed by player order) stay valid
-        files = ('ms2_stints.pkl', 'ms2_stints_2325.pkl', 'ms2_stints_2526.pkl') + (('ms2_stints_2627.pkl',) if live else ())
+        # on-disk caches (indexed by player order) stay valid. files / gamelogs: other stint and box files
+        # (FRESH1516.md: the 2013-16 seasons); the defaults are unchanged.
+        if files is None:
+            files = ('ms2_stints.pkl', 'ms2_stints_2325.pkl', 'ms2_stints_2526.pkl') + (('ms2_stints_2627.pkl',) if live else ())
         for f in files:
             d = pickle.load(open(OUT / f, 'rb')); S += d['stints']; G.update(d['games'])
         self.G = G
@@ -121,7 +123,7 @@ class Data:
             self.rows_of[gi].append(i)
         print(f'{len(G)} games, {m} rows, {n} players; league 3P% {self.L3:.3f} FT% {self.LFT:.3f}; '
               f'luck sd {np.std(self.Y - self.YL):.1f} vs y sd {np.std(self.Y):.1f}', flush=True)
-        gl = pd.read_parquet(OUT / 'gamelogs.parquet')
+        gl = pd.read_parquet(OUT / gamelogs)
         gl = gl[gl.player_id.isin(self.pix) & (gl['min'] > 0)]
         self.gl_p = gl.player_id.map(self.pix).values; self.gl_day = gl.game_date.map(dnum).values
         self.gl_min = gl['min'].values.astype(float); self.gl = {c: gl[c].values.astype(float) for c in BOX}
