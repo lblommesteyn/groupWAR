@@ -55,3 +55,22 @@ Every DUNCAN design choice (λ, half-life, box prior, luck target, mover pull) w
   and neither has seen these games in its ratings.
 
 Results go in this file under "Results"; the script is `fresh1516.py`.
+
+## Amendment 1 (2026-12-07, after a first run that was invalid; before the valid run)
+
+The first run (11:23 ET) scored duncan-2 at 0.648 log loss on 2015-16 against DARKO's 0.565, with stint R² of 0.02.
+The sanity checks showed this was a data bug, not a result:
+- Points per 100 possessions averaged 78 (the real 2015-16 league figure is about 105).
+- 15,700 stints had negative points.
+
+**Cause:** for 2013-16 the playbyplayv3 endpoint returns "0" scores on 82% of non-scoring events and on 8% of made
+shots, and `ms_stints.py` reads "0 - 0" as the score. Lineups were fine: stint minutes match box minutes (r 0.996).
+
+**Fix:** `clean_pbp_1316.py` rebuilds the running score from the events (made FG 2 or 3, made FT 1) →
+`pbp_1316c.parquet`.
+- 3,914 of 3,946 rebuilt finals match the official score.
+- Stints were rebuilt from the cleaned file: 3,912 games, 34 dropped.
+- Points per 100 possessions is now 105.4, and no stint has negative points.
+
+Nothing else changes: same arms, blocks, games and comparisons. The invalid run's output is overwritten; its numbers
+are recorded here.
