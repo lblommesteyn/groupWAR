@@ -55,8 +55,8 @@ Weighted correlation of predicted and opponent-adjusted unit net: duncan-2 0.346
 
 - **Inconclusive.** At the unit level the two order lineups about equally well: 54% against 53.5% of within-team
   pairs.
-- **Noise sets the ceiling.** Over a 30-day block a unit plays 50 to 300 possessions, so even a perfect rating would
-  order only about 60% of pairs correctly.
+- **Noise sets the ceiling.** Over a 30-day block a unit plays 50 to 300 possessions, so even a perfect rating would probably
+  order not much more than 60% of pairs correctly (a rough estimate, not computed).
 - **Closing units:** only 5 units reach the 50-possession bar in late close games within a block, so this comparison
   is not reported. It would need whole seasons, not 30-day blocks.
 - **The stint-level edge (NEXT5 Part A) does not show up as a measurable lineup-ranking edge at this sample size.**
