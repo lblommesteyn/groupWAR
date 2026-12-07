@@ -74,3 +74,24 @@ shots, and `ms_stints.py` reads "0 - 0" as the score. Lineups were fine: stint m
 
 Nothing else changes: same arms, blocks, games and comparisons. The invalid run's output is overwritten; its numbers
 are recorded here.
+
+## Results (2026-12-07, valid run after Amendment 1; `results/fresh1516/summary.json`)
+
+Pregame log loss, block-cluster bootstrap 95% CIs (2,000 draws, seed 0).
+
+| | games | duncan-2 | DARKO | blend | d2 − DARKO | blend − DARKO | blend − d2 |
+|---|---|---|---|---|---|---|---|
+| **2015-16 (primary)** | 1,090 | 0.5637 | 0.5653 | 0.5615 | −0.0016 (−0.0077, +0.0031) | −0.0038 (−0.0073, −0.0010) | −0.0022 (−0.0045, +0.0006) |
+| 2014-15 (one season of history) | 1,089 | 0.5860 | 0.5812 | 0.5801 | +0.0049 (−0.0027, +0.0091) | −0.0010 (−0.0047, +0.0007) | −0.0059 (−0.0089, −0.0016) |
+
+Held-out stint R²: 2015-16 duncan-2 0.0093, DARKO 0.0091; 2014-15 duncan-2 0.0093, DARKO 0.0096.
+
+**Primary: inconclusive.** On the clean 2015-16 season, duncan-2 is 0.0016 ahead of DARKO, the same sign as the
+six-season estimate (−0.0032), but the CI includes 0.
+- **2014-15:** with only one season of history, duncan-2 trails DARKO by 0.0049 (CI includes 0). This fits
+  history length being one of its weak spots.
+- **Blend:** the d2 + DARKO blend is the only arm that clears zero against DARKO on 2015-16 (−0.0038), as it did on
+  the six seasons (−0.0042).
+- **Stint level:** the two models are tied in both seasons.
+
+Nothing is refit or changed because of this.
