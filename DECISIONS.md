@@ -61,3 +61,32 @@ games.
 before release (`d1_prev`). The second-defender distance 0.4 s before release is not stored in `features.jsonl`, so it
 is left out of g. Pass options are scored with each teammate's current nearest-defender distance, playing the role of
 "0.4 s before his catch-and-shoot".
+
+## Part 1 results (2026-12-08; `results/decisions/shot_summary.json`)
+
+**Data:** 76,305 tracked shots with full-model xFG; 33,192 catch-and-shoot shots train g; 61,452 teammate options had
+an open lane.
+
+**G1, passes.** g's calibration slope on held-out games is 0.99.
+
+**G2, passes, strongly.** Split-half reliability, 283 players with ≥ 100 shots:
+
+| measure | r |
+|---|---|
+| **shot-selection DQ** | **0.77** |
+| "a better pass existed by ≥ 0.2" rate | 0.66 |
+| shot-making (made − expected) | 0.21 |
+| the chosen shot's own expected value | 0.87 |
+
+**G3, passes narrowly.** Partial correlation with DUNCAN-2 offense, given FGA/36, AST/36, TOV/36 and eFG%, is +0.135
+(CI +0.003 to +0.253) over 274 players.
+
+**What DQ mostly measures: role.**
+- On average 5.7% of shots had a pass better by ≥ 0.2 points, and the mean DQ is −0.03 points per shot.
+- DQ correlates −0.61 with FGA/36 and −0.41 with AST/36. The raw correlation with DUNCAN offense is *negative* (−0.22).
+- The "worst" list is the league's lead creators: Gilgeous-Alexander, Dončić, Leonard, Embiid, Brown. They take the
+  contested shots an offense is built to give them.
+- The "best" list is bigs and finishers: Gobert, Mobley, Poeltl.
+- **Only after box role is removed** do better decisions go with more offensive impact, and that link is modest.
+- The raw list must not be read as "bad decision-makers". A role-relative version (DQ against players of the same
+  usage) is the usable one.

@@ -1,0 +1,173 @@
+{
+ "shots": 76305,
+ "cs_shots": 33192,
+ "G1": {
+  "slope": 0.988,
+  "pass_": true,
+  "deciles": {
+   "p": [
+    0.301,
+    0.35,
+    0.37,
+    0.382,
+    0.393,
+    0.407,
+    0.437,
+    0.537,
+    0.747,
+    0.893
+   ],
+   "y": [
+    0.32,
+    0.365,
+    0.367,
+    0.393,
+    0.384,
+    0.394,
+    0.419,
+    0.529,
+    0.758,
+    0.886
+   ]
+  }
+ },
+ "options_with_open_lane": 61452,
+ "share_with_better_pass_0_2": 0.0569,
+ "mean_dq": -0.0295,
+ "G2": {
+  "reliability": {
+   "dq": [
+    0.771,
+    283
+   ],
+   "passed_up": [
+    0.662,
+    283
+   ],
+   "making": [
+    0.207,
+    283
+   ],
+   "shoot": [
+    0.874,
+    283
+   ]
+  },
+  "pass_": true
+ },
+ "G3": {
+  "players": 274,
+  "partial_r": 0.135,
+  "ci": [
+   0.003,
+   0.253
+  ],
+  "raw_r": -0.222
+ },
+ "worst_selection": [
+  {
+   "name": "Bub Carrington",
+   "n": 268,
+   "dq_s": -0.077
+  },
+  {
+   "name": "Kawhi Leonard",
+   "n": 424,
+   "dq_s": -0.068
+  },
+  {
+   "name": "Shai Gilgeous-Alexander",
+   "n": 599,
+   "dq_s": -0.067
+  },
+  {
+   "name": "Kyshawn George",
+   "n": 112,
+   "dq_s": -0.061
+  },
+  {
+   "name": "Khris Middleton",
+   "n": 162,
+   "dq_s": -0.059
+  },
+  {
+   "name": "Joel Embiid",
+   "n": 261,
+   "dq_s": -0.058
+  },
+  {
+   "name": "Luka Doncic",
+   "n": 419,
+   "dq_s": -0.057
+  },
+  {
+   "name": "Andrew Nembhard",
+   "n": 186,
+   "dq_s": -0.056
+  },
+  {
+   "name": "Ty Jerome",
+   "n": 111,
+   "dq_s": -0.056
+  },
+  {
+   "name": "Jaylen Brown",
+   "n": 580,
+   "dq_s": -0.056
+  }
+ ],
+ "best_selection": [
+  {
+   "name": "Oso Ighodaro",
+   "n": 153,
+   "dq_s": -0.009
+  },
+  {
+   "name": "Rudy Gobert",
+   "n": 149,
+   "dq_s": -0.009
+  },
+  {
+   "name": "Evan Mobley",
+   "n": 404,
+   "dq_s": -0.01
+  },
+  {
+   "name": "Jaxson Hayes",
+   "n": 108,
+   "dq_s": -0.011
+  },
+  {
+   "name": "Gary Payton II",
+   "n": 193,
+   "dq_s": -0.011
+  },
+  {
+   "name": "Kelly Oubre Jr.",
+   "n": 323,
+   "dq_s": -0.012
+  },
+  {
+   "name": "Keldon Johnson",
+   "n": 379,
+   "dq_s": -0.012
+  },
+  {
+   "name": "Zion Williamson",
+   "n": 222,
+   "dq_s": -0.012
+  },
+  {
+   "name": "Jahmai Mashack",
+   "n": 117,
+   "dq_s": -0.012
+  },
+  {
+   "name": "Jakob Poeltl",
+   "n": 143,
+   "dq_s": -0.013
+  }
+ ],
+ "dq_vs_fga36_r": -0.607,
+ "dq_vs_ast36_r": -0.411
+}
