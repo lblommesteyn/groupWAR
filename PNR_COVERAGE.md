@@ -255,3 +255,102 @@ game-clustered SEs.
 - The protocol's expected size (1–3) was at the edge of what this sample can detect, so this does not show that the
   effects are absent.
 - The replications are not run yet.
+
+---
+
+# Version 3: confounding fixes + short-horizon outcome, and Product 1 (the league's policy) — protocol (recorded 2026-12-07, before any v3 result)
+
+## Why
+
+v2's estimates were open to confounding:
+- the two defenders were not controlled (depth is largely who the big is);
+- the geometry at 0.4 s partly reacts to the handler;
+- game state and spacing were not controlled;
+- screens counted only if the handler kept the ball.
+
+The outcome (possession points) carried everything after the screen. Coaches also choose coverages on purpose, so the
+observed payoffs mostly compare good choices.
+
+v3 fixes what can be fixed. Product 1 learns the choices themselves.
+
+## Data (pnr_v3.py → results/pnr_cov/v3_screens.parquet)
+
+- **Screens:** every ball screen by pnr.py's geometric rules, without its "handler keeps the ball" requirement.
+- **Geometry:** depth, attach, under and tag at t0 − 0.4 s (pre), t0 (contact) and t0 + 0.4 s.
+- **Context:** handler rim distance and speed before the screen; shot clock; period; seconds left; score margin for the
+  offense; spacers (the other three offensive players ≥ 22 ft from the rim) and their ids.
+- **Outcome `short`:** the value of what the screen produced within 4 s.
+  - The first offensive shot released in the window scores its expected points (cross-fitted xFG × 2 or 3).
+  - Otherwise, if the possession ends in the window, its points (free throws, turnovers).
+  - Otherwise, the calibrated cross-fit EPV nearest t0 + 4 s.
+- `pts` (possession points) is kept as a secondary outcome.
+- **Input checks before any outcome model:** screens per game; the share of each `short` kind; the share with a pre
+  frame; agreement of contact geometry with pnr.py's labels on the screens both detect.
+
+## Part A: the coverage × skill interactions, fixed
+
+**Model:**
+- Y = `short`.
+- Key regressors:
+  - contact geometry D1 depth_c, D2 attach_c, D3 tag_c (standardised);
+  - the 15 D × O products, with O1–O5 as v2 (box scores before 2026-01-19, the same rules).
+- Absorbed by fixed effects:
+  - handler, screener, on-ball defender, screener's defender;
+  - **defense team × game** (scheme, personnel available that night, opponent game plan);
+  - offense team.
+- Controls:
+  - handler rim distance and speed before the screen (capped at 30 ft/s);
+  - shot clock;
+  - period;
+  - clutch (≤ 120 s left in the 4th or OT);
+  - score margin (capped at ±20);
+  - spacers;
+  - the spacers' mean three threat.
+- Estimated by Frisch–Waugh: the regressors and Y are residualised on the fixed effects with sparse least squares,
+  then OLS on the residuals with SEs clustered by game.
+
+**Hypotheses:** H1–H4 as v2, the same signs, with depth_c.
+- Pass = Holm (over four) p < 0.05 with the predicted sign.
+
+**Secondary:**
+- the same with pre-contact geometry (_p);
+- the same with `pts`;
+- all 15 interactions;
+- 5-fold game cross-validation of the interaction block on the residualised data. The fixed effects are fit on all
+  data, which is stated.
+
+**Reading:** this is still an adjusted association. A pass means the payoff of depth changes with the skill when
+comparing the same defenders, the same team on the same night, and the same handler and screener.
+
+## Part B: Product 1, the league's coverage policy (descriptive)
+
+**What it asks:** how does the league set its coverage geometry by the offensive players' skills? And which handlers
+get guarded differently from what their skills predict?
+
+**Model:**
+- For each of depth_c, attach_c and tag_c: OLS on O1–O5, spacers and their three threat, the context controls, and
+  screener's-defender and defense-team fixed effects. SEs are clustered by game.
+- The coefficients are the policy. For example, "feet of extra drop per SD of handler three threat, for the same big
+  on the same team".
+
+**Off-model handlers:**
+- Each handler's mean residual depth over his screens, shrunk with k = 50 screens.
+- Split-half reliability: correlation of the residual on odd- against even-numbered games, for handlers with ≥ 100
+  screens.
+- If the reliability is ≥ 0.5, the list of the most over- and under-dropped handlers is reported as a real,
+  stable pattern. Below 0.5 it is reported as noise.
+
+**Predicted signs (stated now):**
+- handler three threat → less depth;
+- handler rim pressure → more depth;
+- handler passing → no strong prediction;
+- screener pop threat → less depth.
+
+## Part C: Product 2 (not run yet)
+
+Payoffs from variation the defence did not choose:
+- injuries and foul trouble to the starting big;
+- rigid-scheme teams;
+- cross-matches.
+
+It gets its own protocol after A and B.
