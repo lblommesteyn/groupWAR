@@ -1,0 +1,174 @@
+{
+ "event": {
+  "cut": "2016-02-18",
+  "tx_movers": 22,
+  "eligible": 17,
+  "with_scheme": 22,
+  "with_role": 21,
+  "pred_possessions": 111548,
+  "teams_with_scheme": 30,
+  "lam_pit": 3000.0
+ },
+ "strata": {
+  "tx": {
+   "flat_3000": {
+    "r2": 0.008178,
+    "gain_vs_darko": -0.001221,
+    "gain_vs_darko_ci": [
+     -0.003265,
+     0.000769
+    ]
+   },
+   "trk_3000": {
+    "r2": 0.008213,
+    "gain_vs_flat_3000": 3.5e-05,
+    "gain_vs_flat_3000_ci": [
+     -6.5e-05,
+     0.000142
+    ],
+    "gain_vs_darko": -0.001186,
+    "gain_vs_darko_ci": [
+     -0.003172,
+     0.000811
+    ]
+   },
+   "placebo_3000": {
+    "r2": 0.008129,
+    "gain_vs_flat_3000": -4.9e-05,
+    "gain_vs_flat_3000_ci": [
+     -0.000156,
+     5.2e-05
+    ],
+    "gain_vs_darko": -0.00127,
+    "gain_vs_darko_ci": [
+     -0.003318,
+     0.000702
+    ]
+   },
+   "flat_pit": {
+    "r2": 0.008178,
+    "gain_vs_darko": -0.001221,
+    "gain_vs_darko_ci": [
+     -0.003265,
+     0.000769
+    ]
+   },
+   "trk_pit": {
+    "r2": 0.008213,
+    "gain_vs_flat_pit": 3.5e-05,
+    "gain_vs_flat_pit_ci": [
+     -6.5e-05,
+     0.000142
+    ],
+    "gain_vs_darko": -0.001186,
+    "gain_vs_darko_ci": [
+     -0.003172,
+     0.000811
+    ]
+   },
+   "placebo_pit": {
+    "r2": 0.008129,
+    "gain_vs_flat_pit": -4.9e-05,
+    "gain_vs_flat_pit_ci": [
+     -0.000156,
+     5.2e-05
+    ],
+    "gain_vs_darko": -0.00127,
+    "gain_vs_darko_ci": [
+     -0.003318,
+     0.000702
+    ]
+   },
+   "darko": {
+    "r2": 0.009399
+   }
+  },
+  "eligible": {
+   "flat_3000": {
+    "r2": 0.007815,
+    "gain_vs_darko": -0.001468,
+    "gain_vs_darko_ci": [
+     -0.003433,
+     0.000628
+    ]
+   },
+   "trk_3000": {
+    "r2": 0.007815,
+    "gain_vs_flat_3000": 1e-06,
+    "gain_vs_flat_3000_ci": [
+     -0.000102,
+     0.000105
+    ],
+    "gain_vs_darko": -0.001467,
+    "gain_vs_darko_ci": [
+     -0.003427,
+     0.00065
+    ]
+   },
+   "placebo_3000": {
+    "r2": 0.007801,
+    "gain_vs_flat_3000": -1.4e-05,
+    "gain_vs_flat_3000_ci": [
+     -0.000117,
+     8.8e-05
+    ],
+    "gain_vs_darko": -0.001481,
+    "gain_vs_darko_ci": [
+     -0.003482,
+     0.000571
+    ]
+   },
+   "flat_pit": {
+    "r2": 0.007815,
+    "gain_vs_darko": -0.001468,
+    "gain_vs_darko_ci": [
+     -0.003433,
+     0.000628
+    ]
+   },
+   "trk_pit": {
+    "r2": 0.007815,
+    "gain_vs_flat_pit": 1e-06,
+    "gain_vs_flat_pit_ci": [
+     -0.000102,
+     0.000105
+    ],
+    "gain_vs_darko": -0.001467,
+    "gain_vs_darko_ci": [
+     -0.003427,
+     0.00065
+    ]
+   },
+   "placebo_pit": {
+    "r2": 0.007801,
+    "gain_vs_flat_pit": -1.4e-05,
+    "gain_vs_flat_pit_ci": [
+     -0.000117,
+     8.8e-05
+    ],
+    "gain_vs_darko": -0.001481,
+    "gain_vs_darko_ci": [
+     -0.003482,
+     0.000571
+    ]
+   },
+   "darko": {
+    "r2": 0.009282
+   }
+  }
+ },
+ "primary_trk_minus_flat_3000_tx": {
+  "r2": 0.008213,
+  "gain_vs_flat_3000": 3.5e-05,
+  "gain_vs_flat_3000_ci": [
+   -6.5e-05,
+   0.000142
+  ],
+  "gain_vs_darko": -0.001186,
+  "gain_vs_darko_ci": [
+   -0.003172,
+   0.000811
+  ]
+ },
+ "primary_pass": false
+}
