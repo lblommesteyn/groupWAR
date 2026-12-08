@@ -73,3 +73,37 @@ There are three parts:
 **Implementation note (before results):** "a, b, c unpenalised" is done in two steps. y is first residualised on
 [1, pred, home] by weighted least squares, then the slope terms are fit by ridge on that residual. The lineup sums
 used for Q are the block-start duncan-2 ratings of the five on the floor.
+
+## Results (2026-12-08; `results/floor_ceiling/summary.json`)
+
+The data were 337,619 stint-sides across 44 blocks. λ chose the largest value in the grid (30,000), i.e. the most
+shrinkage.
+
+### Part A: player slopes are not measurable
+
+- **Split-half reliability of net slopes: 0.08 (CI −0.02 to +0.17)**, over 490 players with ≥ 3,000 possessions in
+  each half. Offense alone is 0.13 and defense alone 0.11. **Gate A fails.**
+- Held-out, the slope terms change weighted MSE by −0.04 (CI −0.47 to +0.40) on a base of 4,190: nothing.
+- The slope SD across players is 0.36 points per 100 per SD of teammate quality, shrunk heavily.
+- The floor and ceiling lists (e.g. Franz Wagner and LaVine as "floor", Vassell and Nembhard as "ceiling") are noise
+  by the gate and are not findings.
+- Part C (skills of each type) was not run, as the protocol requires.
+
+### Part B: the league-wide shape
+
+Points per 100 per SD²:
+
+| model | offensive talent² (γ_O) | defensive talent² (γ_D) | offense × defense quality |
+|---|---|---|---|
+| **protocol** | **−0.23 (−0.41, −0.05)** | −0.04 (−0.21, +0.12) | |
+| + linear terms | −0.24 (−0.42, −0.06) | −0.04 (−0.22, +0.11) | |
+| + opponent interaction | −0.12 (−0.29, +0.05) | +0.07 (−0.10, +0.23) | **−0.51 (−0.74, −0.28)** |
+
+- **Offensive talent shows mild diminishing returns.** A lineup 2 SD above average scores about 0.9 points per 100
+  fewer than additive.
+- Most of that is explained by **who they play against**. The offense × defense term is clearly negative, with
+  Q_D = the *defending* lineup's net quality.
+  - A strong lineup against a weak one does *better* than additive, and evenly matched strong-vs-strong or
+    weak-vs-weak does worse. Talent gaps compound.
+  - With that term in, the offense's own concavity is no longer clear.
+- The effects are small next to the stint-level noise.

@@ -1,0 +1,339 @@
+{
+ "rows": 337619,
+ "lam": 30000,
+ "heldout": {
+  "diff_wmse": -0.04152197695399182,
+  "ci": [
+   -0.4682559022272946,
+   0.3966378678551537
+  ],
+  "base_wmse": 4190.083323872458
+ },
+ "A": {
+  "players": 490,
+  "split_half_net": 0.076,
+  "ci": [
+   -0.015,
+   0.168
+  ],
+  "split_half_off": 0.127,
+  "split_half_def": 0.111,
+  "gate_pass": false
+ },
+ "B": {
+  "protocol": {
+   "gamma_O": {
+    "est": -0.225,
+    "ci": [
+     -0.405,
+     -0.046
+    ]
+   },
+   "gamma_D": {
+    "est": -0.037,
+    "ci": [
+     -0.208,
+     0.124
+    ]
+   }
+  },
+  "with_linear": {
+   "lin_O": {
+    "est": 0.604,
+    "ci": [
+     0.191,
+     1.01
+    ]
+   },
+   "lin_D": {
+    "est": -0.447,
+    "ci": [
+     -0.828,
+     -0.026
+    ]
+   },
+   "gamma_O": {
+    "est": -0.238,
+    "ci": [
+     -0.421,
+     -0.062
+    ]
+   },
+   "gamma_D": {
+    "est": -0.042,
+    "ci": [
+     -0.217,
+     0.113
+    ]
+   }
+  },
+  "opponent_interaction": {
+   "gamma_O": {
+    "est": -0.117,
+    "ci": [
+     -0.287,
+     0.052
+    ]
+   },
+   "gamma_D": {
+    "est": 0.071,
+    "ci": [
+     -0.097,
+     0.225
+    ]
+   },
+   "O_x_D": {
+    "est": -0.513,
+    "ci": [
+     -0.742,
+     -0.283
+    ]
+   }
+  }
+ },
+ "floor_raisers": [
+  {
+   "pid": 1630532,
+   "s_net": -1.111,
+   "s_off": -0.54,
+   "s_def": -0.572,
+   "poss": 31528.48,
+   "name": "Franz Wagner"
+  },
+  {
+   "pid": 203897,
+   "s_net": -1.04,
+   "s_off": -0.676,
+   "s_def": -0.364,
+   "poss": 32850.16,
+   "name": "Zach LaVine"
+  },
+  {
+   "pid": 1628374,
+   "s_net": -0.988,
+   "s_off": -0.52,
+   "s_def": -0.468,
+   "poss": 31052.8,
+   "name": "Lauri Markkanen"
+  },
+  {
+   "pid": 1630197,
+   "s_net": -0.911,
+   "s_off": -0.616,
+   "s_def": -0.294,
+   "poss": 10365.72,
+   "name": "1630197"
+  },
+  {
+   "pid": 1641705,
+   "s_net": -0.872,
+   "s_off": -0.263,
+   "s_def": -0.609,
+   "poss": 19921.28,
+   "name": "Victor Wembanyama"
+  },
+  {
+   "pid": 1630230,
+   "s_net": -0.867,
+   "s_off": -0.693,
+   "s_def": -0.174,
+   "poss": 29141.44,
+   "name": "Naji Marshall"
+  },
+  {
+   "pid": 1630560,
+   "s_net": -0.86,
+   "s_off": -0.816,
+   "s_def": -0.043,
+   "poss": 16820.4,
+   "name": "Cam Thomas"
+  },
+  {
+   "pid": 204001,
+   "s_net": -0.847,
+   "s_off": -0.261,
+   "s_def": -0.586,
+   "poss": 29136.48,
+   "name": "Kristaps Porzingis"
+  },
+  {
+   "pid": 1630228,
+   "s_net": -0.847,
+   "s_off": -0.672,
+   "s_def": -0.175,
+   "poss": 22351.28,
+   "name": "Jonathan Kuminga"
+  },
+  {
+   "pid": 1630198,
+   "s_net": -0.766,
+   "s_off": -0.356,
+   "s_def": -0.41,
+   "poss": 24283.28,
+   "name": "Isaiah Joe"
+  },
+  {
+   "pid": 1630173,
+   "s_net": -0.761,
+   "s_off": -0.678,
+   "s_def": -0.082,
+   "poss": 27830.96,
+   "name": "Precious Achiuwa"
+  },
+  {
+   "pid": 1630549,
+   "s_net": -0.76,
+   "s_off": -0.032,
+   "s_def": -0.728,
+   "poss": 12739.52,
+   "name": "Day'Ron Sharpe"
+  },
+  {
+   "pid": 1630596,
+   "s_net": -0.753,
+   "s_off": -0.371,
+   "s_def": -0.382,
+   "poss": 37023.52,
+   "name": "Evan Mobley"
+  },
+  {
+   "pid": 1630541,
+   "s_net": -0.746,
+   "s_off": -0.191,
+   "s_def": -0.555,
+   "poss": 19097.48,
+   "name": "Moses Moody"
+  },
+  {
+   "pid": 1628978,
+   "s_net": -0.744,
+   "s_off": -0.185,
+   "s_def": -0.559,
+   "poss": 41427.52,
+   "name": "Donte DiVincenzo"
+  }
+ ],
+ "ceiling_raisers": [
+  {
+   "pid": 1630170,
+   "s_net": 1.24,
+   "s_off": 0.338,
+   "s_def": 0.902,
+   "poss": 36619.8,
+   "name": "Devin Vassell"
+  },
+  {
+   "pid": 1629614,
+   "s_net": 1.04,
+   "s_off": 0.398,
+   "s_def": 0.641,
+   "poss": 30383.68,
+   "name": "Andrew Nembhard"
+  },
+  {
+   "pid": 1631260,
+   "s_net": 1.024,
+   "s_off": 0.195,
+   "s_def": 0.829,
+   "poss": 16408.24,
+   "name": "AJ Green"
+  },
+  {
+   "pid": 1631119,
+   "s_net": 0.989,
+   "s_off": 0.546,
+   "s_def": 0.442,
+   "poss": 15387.72,
+   "name": "Jaylin Williams"
+  },
+  {
+   "pid": 1630540,
+   "s_net": 0.926,
+   "s_off": 0.771,
+   "s_def": 0.155,
+   "poss": 20917.72,
+   "name": "Miles McBride"
+  },
+  {
+   "pid": 1627884,
+   "s_net": 0.919,
+   "s_off": 0.557,
+   "s_def": 0.362,
+   "poss": 27295.2,
+   "name": "Derrick Jones Jr."
+  },
+  {
+   "pid": 1630182,
+   "s_net": 0.875,
+   "s_off": 0.97,
+   "s_def": -0.095,
+   "poss": 25916.72,
+   "name": "Josh Green"
+  },
+  {
+   "pid": 201143,
+   "s_net": 0.874,
+   "s_off": 0.63,
+   "s_def": 0.244,
+   "poss": 35740.72,
+   "name": "Al Horford"
+  },
+  {
+   "pid": 1641706,
+   "s_net": 0.864,
+   "s_off": 0.834,
+   "s_def": 0.03,
+   "poss": 17800.08,
+   "name": "Brandon Miller"
+  },
+  {
+   "pid": 1626172,
+   "s_net": 0.864,
+   "s_off": -0.013,
+   "s_def": 0.877,
+   "poss": 25830.52,
+   "name": "Kevon Looney"
+  },
+  {
+   "pid": 1629638,
+   "s_net": 0.862,
+   "s_off": 0.574,
+   "s_def": 0.288,
+   "poss": 35576.16,
+   "name": "Nickeil Alexander-Walker"
+  },
+  {
+   "pid": 1629731,
+   "s_net": 0.841,
+   "s_off": 0.85,
+   "s_def": -0.01,
+   "poss": 22019.64,
+   "name": "Dean Wade"
+  },
+  {
+   "pid": 1630577,
+   "s_net": 0.818,
+   "s_off": 0.477,
+   "s_def": 0.341,
+   "poss": 23094.56,
+   "name": "Julian Champagnie"
+  },
+  {
+   "pid": 1626167,
+   "s_net": 0.791,
+   "s_off": 0.229,
+   "s_def": 0.562,
+   "poss": 36115.48,
+   "name": "Myles Turner"
+  },
+  {
+   "pid": 1630174,
+   "s_net": 0.788,
+   "s_off": 0.039,
+   "s_def": 0.749,
+   "poss": 29164.28,
+   "name": "Aaron Nesmith"
+  }
+ ],
+ "slope_sd": 0.357
+}
