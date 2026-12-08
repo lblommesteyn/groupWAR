@@ -147,3 +147,11 @@ Both get their own definitions before they run.
 
 **Limits:** every option value is an idealised "if he caught it here, now" value. Defender reactions, timing and
 skills other than catch-and-shoot are not modelled, so DQ is a decision index, not points lost.
+
+**Correction (recorded before any Part 2–4 result, after Part 1's results).** The lane test measured each defender's
+distance to the whole segment passer → receiver. That counts the passer's own defender (and, for shots, the
+contesting defender) and the receiver's defender, who are by definition near its ends. Almost every lane read as
+blocked: only 61,452 of 284,771 Part 1 options were "open", and contested shots looked as if they had no passing
+option. The lane is now the interior of the segment, excluding 4 ft at the passer and 3 ft at the receiver. Lanes
+shorter than 7.5 ft count as open. **Part 1 is re-run with the fix and reported as "Part 1 corrected" beside the
+original.** The original stays as recorded.

@@ -18,9 +18,15 @@ PASS_K = 0.93
 LANE = 3.0
 
 
-def seg_dist(p, a, b):
-    ab = b - a; t = np.clip(((p - a) @ ab) / (ab @ ab + 1e-9), 0, 1)
-    return np.linalg.norm(p - (a + t[:, None] * ab), axis=1)
+def seg_dist(D, a, b):
+    """Distance from defenders to the interior of the lane a -> b (excluding 4 ft at the passer, 3 ft at the receiver)."""
+    L = float(np.linalg.norm(b - a))
+    if L <= 7.5:
+        return np.full(len(D), np.inf)
+    u = (b - a) / L; a2, b2 = a + 4 * u, b - 3 * u; ab = b2 - a2
+    t = np.clip(((D - a2) @ ab) / (ab @ ab), 0, 1)
+    d = np.linalg.norm(D - (a2 + t[:, None] * ab), axis=1)
+    return d
 
 
 def game(task):
