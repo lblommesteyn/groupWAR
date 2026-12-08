@@ -183,3 +183,43 @@ Net γ (offense − defense), points per 100 per SD of skill per SD of teammate 
 - Passing and shooting lean towards ceiling (worth more with good teammates), as predicted, but are not established.
 - Together the terms are too small to improve stint prediction, so floor and ceiling stay a lean, not a usable player
   label.
+
+---
+
+# Part E: tracking skills for floor vs ceiling (2025-26 pilot) — protocol (recorded 2026-12-08, before any Part E result)
+
+**Why:** box skills are crude proxies. Tracking measures the likely mechanisms directly. This is a **pilot**: one
+tracked season gives about a sixth of Part D's rows, so the claims are reserved for a rerun when 2026-27 tracking is
+processed. BORIS roles are excluded at the user's request.
+
+**Tracking traits (2025-26 tracked games, per player, each with its measured split-half reliability):**
+- **gravity:** off-ball location-adjusted defensive lean (`results/epv/gravity.json`, `adj_off`; reliability 0.77);
+- **shot_dq:** shot-vs-pass decision quality, fixed version as registered (reliability 0.89);
+- **cut_dq:** cut-or-stay decision quality, learned values (0.81);
+- **pass_dq:** pass-target decision quality, learned values (0.65);
+- **respect:** residual coverage depth against him as a ball-screen handler (Part B / RESPECT model; 0.57), sign
+  flipped so higher = more respected.
+
+The per-player DQ means are taken from the same pipelines (`decisions_q.py`), with the per-decision tables now saved.
+Players with fewer than 100 decisions of a type, or no trait, get 0 for it (the mean after standardising over players
+who have it).
+
+**Data:** the 2025-26 blocks of Parts A–D (b0 2025-11-20 to 2026-05-19), the same rows, base model and residual as
+Part D. Traits are season-level, so they are measured partly over the same games as the stints. They are decision and
+positioning traits, not outcomes, and this is stated as a limit.
+
+**Model:** Part D's 10 box skills plus the 5 tracking traits, as offense and defense terms (30 terms), weighted least
+squares on the base residual.
+
+**Pilot primary:**
+- **Held-out:** game 5-fold cross-validation, box + tracking terms against box terms only (difference and per-game
+  bootstrap CI).
+- **Pass** = CI below 0. A pass is reported as a pilot result only.
+
+**Secondary:**
+- Each tracking trait's net γ (offense − defense) with a game-bootstrap 95% CI.
+- **Predicted directions:**
+  - gravity → ceiling (+);
+  - shot_dq, pass_dq → ceiling (+): better decisions fit good teammates;
+  - cut_dq → ceiling (+);
+  - respect → floor (−): defences key on a handler who carries a weak team.
