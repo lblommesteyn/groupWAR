@@ -230,7 +230,7 @@ A positive coefficient means more points for the offense.
 
 ## v2 results, 2025-26 (2026-12-07; `results/pnr_cov/v2_2526.json`)
 
-The data were 27,412 screens in 644 games. Every coefficient below is in points per 100 screens per SD × SD, with
+The data were 27,086 screens in 638 games (89% of handlers and 87% of screeners have box-score skills; the rest get league means). Every coefficient below is in points per 100 screens per SD × SD, with
 game-clustered SEs.
 
 | | term | predicted | estimate (SE) | Holm p |
