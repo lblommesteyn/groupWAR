@@ -155,3 +155,42 @@ blocked: only 61,452 of 284,771 Part 1 options were "open", and contested shots 
 option. The lane is now the interior of the segment, excluding 4 ft at the passer and 3 ft at the receiver. Lanes
 shorter than 7.5 ft count as open. **Part 1 is re-run with the fix and reported as "Part 1 corrected" beside the
 original.** The original stays as recorded.
+
+## Part 1 corrected (lane fix; 2026-12-08; `results/decisions/shot_summary.json`, original in `shot_summary_original.json`)
+
+| | original | corrected |
+|---|---|---|
+| options with an open lane | 61,452 | 94,974 |
+| shots with a pass better by ≥ 0.2 | 5.7% | 12.0% |
+| G2 DQ reliability (vs shot-making 0.21) | 0.77 | 0.75 |
+| G3 partial r with DUNCAN offense | +0.135 (+0.003, +0.253) | **+0.065 (−0.065, +0.188), fails** |
+| DQ vs FGA/36 | −0.61 | −0.70 |
+
+- Corrected, shot-selection DQ is still a stable trait but is not linked to offense beyond box role.
+- The worst corrected selectors are high-usage shot creators: Gilgeous-Alexander, DeRozan, Flagg, Booker, Ingram.
+- The best are low-usage wings and connectors: Draymond Green, Payton II, DiVincenzo, Anunoby.
+
+## Parts 2–4 results (2026-12-08; `results/decisions/moves_summary.json`)
+
+| | decisions | G2 reliability | G3 partial r (95% CI) | mean DQ | share not best |
+|---|---|---|---|---|---|
+| passes (target) | 159,361 | 0.63 ✅ | +0.03 (−0.08, +0.13) ❌ | −0.10 | 46% |
+| cuts | 1,488,858 points (cut rate 5.9%) | 0.79 ✅ | −0.13 (−0.23, −0.02) ❌, wrong sign | −0.44 | 83% |
+| screener action | 32,027 | 0.54 ✅ | −0.09 (−0.33, +0.15) ❌ | −0.41 | 76% |
+
+- **All four decision measures repeat strongly** (0.54–0.79), but **none is linked to offensive impact beyond box
+  role**.
+- **The cut and screen option values are not calibrated, so those DQs do not measure decision quality.**
+  - The idealised "rim" option (2 × catch-and-finish value 4 ft from the rim) is best in 89% of screens and most cut
+    points. Players actually roll on 21% of screens and cut at 5.9% of points.
+  - So those DQs mostly measure how often a player goes to the rim, a style, which is why they are stable.
+  - The protocol's assumption that Part 1's g calibration covers them was wrong. g is calibrated for catch-and-shoot
+    shots, not for "the value of cutting", which also needs the chance of receiving the ball, the defender's reaction
+    and the timing.
+- **Pass-target DQ** uses the same g as shots and is better grounded, but it also fails G3.
+
+**Reading.** Tracking-defined decisions are stable player traits. As defined here, with idealised option values, they
+do not carry offensive impact the box score lacks. The next version needs **learned action values**. For each action
+(cut, roll, pop, pass to j), estimate what actually happens when players take it from similar states: did the ball
+arrive, and the expected value of what followed. Then calibrate each against realised outcomes (G1 per option type)
+before scoring decisions.

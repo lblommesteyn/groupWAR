@@ -1,0 +1,331 @@
+{
+ "passes": {
+  "decisions": 159361,
+  "mean_dq": -0.0999,
+  "share_suboptimal": 0.458,
+  "players": 380,
+  "G2_reliability": 0.633,
+  "G2_pass": true,
+  "G3_players": 339,
+  "G3_partial_r": 0.025,
+  "G3_ci": [
+   -0.083,
+   0.13
+  ],
+  "G3_pass": false,
+  "raw_r_off": 0.065,
+  "role_links": {
+   "fga36": 0.201,
+   "ast36": 0.009,
+   "tov36": -0.013,
+   "efg": -0.212
+  },
+  "best_role_relative": [
+   {
+    "name": "Andrew Wiggins",
+    "n": 349,
+    "role_rel": 0.0378
+   },
+   {
+    "name": "Norman Powell",
+    "n": 212,
+    "role_rel": 0.0369
+   },
+   {
+    "name": "Zion Williamson",
+    "n": 353,
+    "role_rel": 0.0362
+   },
+   {
+    "name": "Kasparas Jakucionis",
+    "n": 356,
+    "role_rel": 0.0333
+   },
+   {
+    "name": "Simone Fontecchio",
+    "n": 216,
+    "role_rel": 0.0329
+   },
+   {
+    "name": "Josh Giddey",
+    "n": 653,
+    "role_rel": 0.032
+   },
+   {
+    "name": "Bobby Portis",
+    "n": 217,
+    "role_rel": 0.0312
+   },
+   {
+    "name": "Josh Green",
+    "n": 127,
+    "role_rel": 0.0309
+   }
+  ],
+  "worst_role_relative": [
+   {
+    "name": "Aaron Gordon",
+    "n": 234,
+    "role_rel": -0.0505
+   },
+   {
+    "name": "Luka Garza",
+    "n": 259,
+    "role_rel": -0.048
+   },
+   {
+    "name": "Marcus Smart",
+    "n": 692,
+    "role_rel": -0.0439
+   },
+   {
+    "name": "Thomas Bryant",
+    "n": 176,
+    "role_rel": -0.0392
+   },
+   {
+    "name": "Jarrett Allen",
+    "n": 446,
+    "role_rel": -0.0377
+   },
+   {
+    "name": "Clint Capela",
+    "n": 150,
+    "role_rel": -0.0356
+   },
+   {
+    "name": "Jonas Valanciunas",
+    "n": 197,
+    "role_rel": -0.034
+   },
+   {
+    "name": "Tyus Jones",
+    "n": 265,
+    "role_rel": -0.033
+   }
+  ]
+ },
+ "cuts": {
+  "decisions": 1488858,
+  "mean_dq": -0.4352,
+  "share_suboptimal": 0.8272,
+  "players": 522,
+  "G2_reliability": 0.787,
+  "G2_pass": true,
+  "G3_players": 375,
+  "G3_partial_r": -0.128,
+  "G3_ci": [
+   -0.23,
+   -0.015
+  ],
+  "G3_pass": false,
+  "raw_r_off": -0.269,
+  "role_links": {
+   "fga36": -0.107,
+   "ast36": 0.007,
+   "tov36": -0.161,
+   "efg": -0.459
+  },
+  "best_role_relative": [
+   {
+    "name": "Josh Green",
+    "n": 3305,
+    "role_rel": 0.1372
+   },
+   {
+    "name": "Leonard Miller",
+    "n": 2963,
+    "role_rel": 0.1177
+   },
+   {
+    "name": "Kasparas Jakucionis",
+    "n": 2880,
+    "role_rel": 0.1044
+   },
+   {
+    "name": "Matas Buzelis",
+    "n": 4689,
+    "role_rel": 0.1042
+   },
+   {
+    "name": "Jaime Jaquez Jr.",
+    "n": 3848,
+    "role_rel": 0.1028
+   },
+   {
+    "name": "Josh Minott",
+    "n": 2091,
+    "role_rel": 0.1027
+   },
+   {
+    "name": "Tidjane Salaun",
+    "n": 257,
+    "role_rel": 0.0991
+   },
+   {
+    "name": "Jamison Battle",
+    "n": 1839,
+    "role_rel": 0.0983
+   }
+  ],
+  "worst_role_relative": [
+   {
+    "name": "Clint Capela",
+    "n": 1834,
+    "role_rel": -0.1707
+   },
+   {
+    "name": "Nikola Vucevic",
+    "n": 2916,
+    "role_rel": -0.1377
+   },
+   {
+    "name": "Zeke Nnaji",
+    "n": 917,
+    "role_rel": -0.132
+   },
+   {
+    "name": "Neemias Queta",
+    "n": 4420,
+    "role_rel": -0.1216
+   },
+   {
+    "name": "Nic Claxton",
+    "n": 2444,
+    "role_rel": -0.1215
+   },
+   {
+    "name": "Kristaps Porzingis",
+    "n": 2067,
+    "role_rel": -0.1175
+   },
+   {
+    "name": "Ariel Hukporti",
+    "n": 1312,
+    "role_rel": -0.1162
+   },
+   {
+    "name": "Alperen Sengun",
+    "n": 4428,
+    "role_rel": -0.107
+   }
+  ],
+  "cut_rate": 0.0591
+ },
+ "screens": {
+  "decisions": 32027,
+  "mean_dq": -0.4129,
+  "share_suboptimal": 0.7569,
+  "players": 93,
+  "G2_reliability": 0.543,
+  "G2_pass": true,
+  "G3_players": 87,
+  "G3_partial_r": -0.09,
+  "G3_ci": [
+   -0.33,
+   0.153
+  ],
+  "G3_pass": false,
+  "raw_r_off": -0.165,
+  "role_links": {
+   "fga36": -0.122,
+   "ast36": -0.23,
+   "tov36": -0.096,
+   "efg": 0.152
+  },
+  "best_role_relative": [
+   {
+    "name": "Collin Murray-Boyles",
+    "n": 173,
+    "role_rel": 0.0964
+   },
+   {
+    "name": "Bam Adebayo",
+    "n": 150,
+    "role_rel": 0.0694
+   },
+   {
+    "name": "Alex Sarr",
+    "n": 181,
+    "role_rel": 0.0607
+   },
+   {
+    "name": "Nic Claxton",
+    "n": 356,
+    "role_rel": 0.0602
+   },
+   {
+    "name": "Evan Mobley",
+    "n": 504,
+    "role_rel": 0.0589
+   },
+   {
+    "name": "Jalen Duren",
+    "n": 604,
+    "role_rel": 0.0546
+   },
+   {
+    "name": "Day'Ron Sharpe",
+    "n": 188,
+    "role_rel": 0.0545
+   },
+   {
+    "name": "Jalen Smith",
+    "n": 102,
+    "role_rel": 0.049
+   }
+  ],
+  "worst_role_relative": [
+   {
+    "name": "Luka Garza",
+    "n": 273,
+    "role_rel": -0.1063
+   },
+   {
+    "name": "Royce O'Neale",
+    "n": 112,
+    "role_rel": -0.1019
+   },
+   {
+    "name": "Julian Champagnie",
+    "n": 101,
+    "role_rel": -0.0686
+   },
+   {
+    "name": "Deandre Ayton",
+    "n": 381,
+    "role_rel": -0.0612
+   },
+   {
+    "name": "Neemias Queta",
+    "n": 386,
+    "role_rel": -0.0558
+   },
+   {
+    "name": "Derik Queen",
+    "n": 205,
+    "role_rel": -0.0532
+   },
+   {
+    "name": "Myles Turner",
+    "n": 142,
+    "role_rel": -0.0483
+   },
+   {
+    "name": "Nikola Vucevic",
+    "n": 275,
+    "role_rel": -0.048
+   }
+  ],
+  "act_share": {
+   "pop": 0.564,
+   "stay": 0.226,
+   "roll": 0.21
+  },
+  "best_option_share": {
+   "v_roll": 0.89,
+   "v_pop": 0.107,
+   "v_stay": 0.004
+  }
+ }
+}

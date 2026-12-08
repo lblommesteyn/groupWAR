@@ -31,17 +31,17 @@
    ]
   }
  },
- "options_with_open_lane": 61452,
- "share_with_better_pass_0_2": 0.0569,
- "mean_dq": -0.0295,
+ "options_with_open_lane": 94974,
+ "share_with_better_pass_0_2": 0.1201,
+ "mean_dq": -0.058,
  "G2": {
   "reliability": {
    "dq": [
-    0.771,
+    0.749,
     283
    ],
    "passed_up": [
-    0.662,
+    0.694,
     283
    ],
    "making": [
@@ -57,117 +57,117 @@
  },
  "G3": {
   "players": 274,
-  "partial_r": 0.135,
+  "partial_r": 0.065,
   "ci": [
-   0.003,
-   0.253
+   -0.065,
+   0.188
   ],
-  "raw_r": -0.222
+  "raw_r": -0.289
  },
  "worst_selection": [
   {
-   "name": "Bub Carrington",
-   "n": 268,
-   "dq_s": -0.077
+   "name": "Shai Gilgeous-Alexander",
+   "n": 599,
+   "dq_s": -0.113
+  },
+  {
+   "name": "DeMar DeRozan",
+   "n": 289,
+   "dq_s": -0.112
+  },
+  {
+   "name": "Cooper Flagg",
+   "n": 346,
+   "dq_s": -0.11
+  },
+  {
+   "name": "Devin Booker",
+   "n": 414,
+   "dq_s": -0.106
+  },
+  {
+   "name": "Brandon Ingram",
+   "n": 452,
+   "dq_s": -0.105
   },
   {
    "name": "Kawhi Leonard",
    "n": 424,
-   "dq_s": -0.068
+   "dq_s": -0.101
   },
   {
-   "name": "Shai Gilgeous-Alexander",
-   "n": 599,
-   "dq_s": -0.067
-  },
-  {
-   "name": "Kyshawn George",
-   "n": 112,
-   "dq_s": -0.061
-  },
-  {
-   "name": "Khris Middleton",
-   "n": 162,
-   "dq_s": -0.059
-  },
-  {
-   "name": "Joel Embiid",
-   "n": 261,
-   "dq_s": -0.058
-  },
-  {
-   "name": "Luka Doncic",
-   "n": 419,
-   "dq_s": -0.057
-  },
-  {
-   "name": "Andrew Nembhard",
-   "n": 186,
-   "dq_s": -0.056
-  },
-  {
-   "name": "Ty Jerome",
-   "n": 111,
-   "dq_s": -0.056
+   "name": "Anthony Edwards",
+   "n": 452,
+   "dq_s": -0.098
   },
   {
    "name": "Jaylen Brown",
    "n": 580,
-   "dq_s": -0.056
+   "dq_s": -0.098
+  },
+  {
+   "name": "Bub Carrington",
+   "n": 268,
+   "dq_s": -0.097
+  },
+  {
+   "name": "Kevin Durant",
+   "n": 425,
+   "dq_s": -0.097
   }
  ],
  "best_selection": [
   {
-   "name": "Oso Ighodaro",
-   "n": 153,
-   "dq_s": -0.009
-  },
-  {
-   "name": "Rudy Gobert",
-   "n": 149,
-   "dq_s": -0.009
-  },
-  {
-   "name": "Evan Mobley",
-   "n": 404,
-   "dq_s": -0.01
-  },
-  {
-   "name": "Jaxson Hayes",
-   "n": 108,
-   "dq_s": -0.011
+   "name": "Draymond Green",
+   "n": 173,
+   "dq_s": -0.024
   },
   {
    "name": "Gary Payton II",
    "n": 193,
-   "dq_s": -0.011
+   "dq_s": -0.025
   },
   {
-   "name": "Kelly Oubre Jr.",
-   "n": 323,
-   "dq_s": -0.012
+   "name": "Donte DiVincenzo",
+   "n": 242,
+   "dq_s": -0.028
   },
   {
-   "name": "Keldon Johnson",
-   "n": 379,
-   "dq_s": -0.012
+   "name": "Sandro Mamukelashvili",
+   "n": 228,
+   "dq_s": -0.028
   },
   {
-   "name": "Zion Williamson",
-   "n": 222,
-   "dq_s": -0.012
-  },
-  {
-   "name": "Jahmai Mashack",
+   "name": "Dean Wade",
    "n": 117,
-   "dq_s": -0.012
+   "dq_s": -0.029
   },
   {
-   "name": "Jakob Poeltl",
-   "n": 143,
-   "dq_s": -0.013
+   "name": "OG Anunoby",
+   "n": 433,
+   "dq_s": -0.029
+  },
+  {
+   "name": "Christian Braun",
+   "n": 218,
+   "dq_s": -0.029
+  },
+  {
+   "name": "Max Strus",
+   "n": 192,
+   "dq_s": -0.032
+  },
+  {
+   "name": "Kris Dunn",
+   "n": 156,
+   "dq_s": -0.032
+  },
+  {
+   "name": "Zaccharie Risacher",
+   "n": 117,
+   "dq_s": -0.032
   }
  ],
- "dq_vs_fga36_r": -0.607,
- "dq_vs_ast36_r": -0.411
+ "dq_vs_fga36_r": -0.696,
+ "dq_vs_ast36_r": -0.415
 }
