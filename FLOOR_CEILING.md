@@ -107,3 +107,52 @@ Points per 100 per SD²:
     weak-vs-weak does worse. Talent gaps compound.
   - With that term in, the offense's own concavity is no longer clear.
 - The effects are small next to the stint-level noise.
+
+---
+
+# Part D: skill-implied floor vs ceiling — protocol (recorded 2026-12-08, before any Part D result)
+
+## Idea
+
+Free player slopes were noise (Part A). Instead, a player's slope is built from his skills: s_p = Σ_k γ_k · z_pk. The γ
+are a few league-wide numbers, so they can be estimated, tested held-out, and read as "which skills make a floor or
+ceiling raiser".
+
+## Data and base
+
+- The same rows as Parts A–B.
+- **Base model** (weighted least squares), whose residual r is used: y on 1, pred, home, zQ_O, zQ_D, zQ_O², zQ_D²,
+  zQ_O·zQ_D. Part B's opponent effects are removed first so they cannot pose as player skills.
+
+## Skills (before each block)
+
+- Box rates per 36 over regular-season games in the 3 seasons before the block's start: usage
+  (FGA + 0.44 FTA + TOV), AST, TOV, 3PA, shrunk 3P% (k = 150), FTA, OREB, DREB, BLK, STL.
+- They are standardised over players with ≥ 500 minutes in that window. Players under 500 minutes get 0 (the mean).
+
+## Terms
+
+- For each skill k:
+  - X_k^O = Σ_{p on offense} z_pk · zQ_mates(p);
+  - X_k^D = Σ_{p on defense} z_pk · zQ_mates(p).
+- That gives 20 terms. They are fit by weighted least squares on r.
+- **γ_k^O > 0:** that offensive skill is worth more with better teammates (ceiling).
+- **γ_k^D < 0:** that skill on defense allows fewer points with better teammates (ceiling on defense).
+- **Net ceiling direction of skill k** = γ_k^O − γ_k^D.
+
+## Primary
+
+- **Held-out:** 5-fold game cross-validation weighted squared error of r, with the 20 terms against without them.
+- The CI is from a bootstrap over games of the per-game differences.
+- **Pass** = CI entirely below 0 (the skill-implied slopes predict).
+
+## Secondary
+
+- Each γ with a block bootstrap (2,000 draws) 95% CI.
+- **Predicted signs (stated now):**
+  - ceiling (positive net): 3PA, 3P%, AST;
+  - floor (negative net): usage, FTA;
+  - no prediction for the rest.
+- **Skill-implied slope for each player** = Σ_k (γ_k^O − γ_k^D) · z_pk at the latest block, in points per 100 per SD of
+  teammate quality. The lists of the strongest floor and ceiling raisers are reported **only if the primary passes**.
+- **Stability:** the correlation of the γ vectors fit separately on tuning and test seasons.
