@@ -103,3 +103,34 @@ Two claims are tested:
 A typical screen-possession is worth about 0.98 points. Coverage averages differ by up to about 0.09 points before
 adjustment (blitz 0.91, switch 1.00). A real type-dependent gain of 2–4 points per 100 screens is plausible. The
 confirm stage (about 10,000 screens) can detect roughly 4 or more.
+
+## Dev-test results (2026-12-07; `results/pnr_cov/dev.json`)
+
+- **Data:** 27,444 screens had a matched possession. 343 play-in screens were dropped (the box-score file has no
+  play-in team ids).
+- **Train:** 17,125 screens. Thresholds: three threat 2.56, FTA/36 4.23, screener 3PA/36 1.48.
+- **Dev test:** 9,976 screens in 179 games.
+
+**Rule learnt on train:**
+- drop against shooters and shooter-drivers (both screener types) and against drivers with a roller;
+- blitz against drivers with a popper;
+- show against "neither" handlers with a roller;
+- switch against "neither" handlers with a popper.
+
+The best single coverage on train was blitz (0.93 points per screen against drop 0.99, show 0.99, switch 1.02).
+Blitz has under 100 training screens in most cells, so the rule could not choose it there.
+
+| | per 100 screens | 95% CI | Holm p |
+|---|---|---|---|
+| A: rule − what teams did | −1.5 | −7.3 to +4.5 | 0.68 |
+| B: rule − always blitz | +6.0 | −7.4 to +20.0 | 0.68 |
+
+Teams already played the rule's coverage on 33% of screens. The effective sample of matched screens is 1,182.
+
+- **Neither passes.** The intervals are about ±6 (A) and ±14 (B) points per 100 screens, wider than the 2–4 point
+  effect the protocol called plausible. The confirm stage, at about 10,000 screens, will be no more precise.
+  The protocol's "can detect roughly 4" was wrong: it ignored the weighting that matching to the recommended coverage
+  needs.
+- **Blitz looks better than everything in almost every cell** (−0.15 to −0.20 against drop for drivers and
+  shooter-drivers with rollers). Its label needs two defenders on a handler who keeps the ball, so it may partly
+  record possessions where the trap already worked. This is a label question, not yet a coaching finding.
