@@ -418,3 +418,59 @@ Feet per SD of each skill, same big and same team:
   - Dropped deeper: Jamal Shead (+0.7), Paolo Banchero (+0.7), Will Riley, Immanuel Quickley, Brandon Miller, Josh
     Giddey.
   - The offense team is not controlled here, so Leonard and George may partly share a Clippers effect.
+
+---
+
+# Part D: is the league right about who it dares? — protocol (recorded 2026-12-07, before any Part D result)
+
+## Question
+
+Part B found a stable list of handlers guarded higher or deeper than their box skills predict. This part asks whether
+those players' screens produce more or less than their box skills and the coverage they face predict. If the league
+knows something the box score does not, dared players should under-produce and respected players over-produce.
+
+## Data
+
+- **Screens:** the v3 table, rebuilt to add the shooter and the actual points of the first shot in the window. Nothing
+  else changes.
+- **Handlers:** those with ≥ 100 screens (as Part B).
+
+## Measures (each computed separately on odd- and even-numbered games, gid parity as Part B)
+
+- **Respect** = the handler's mean residual depth from Part B's depth model, refit within each half. Higher means
+  dropped deeper (dared).
+- **Realised value** of each screen: `short`, except that a shot by the handler himself in the window scores its
+  actual points instead of its expected points.
+- **Production** = the handler's mean residual realised value from an OLS that has:
+  - contact geometry (depth, attach, tag);
+  - O1–O5;
+  - the context controls;
+  - on-ball defender, screener's defender, screener and defense-team × game fixed effects;
+  - no handler fixed effect.
+
+  Production is what his screens yield beyond his box skills and the coverage he faced.
+
+## Primary
+
+- The cross-half Spearman correlation between respect and production: (respect in odd games vs production in even
+  games + the reverse) / 2. Using different halves keeps shared noise out.
+- Handler bootstrap (2,000, seed 0) 95% CI.
+- **Prediction if the league is informed:** negative (dared players under-produce).
+  - A CI entirely below 0 is evidence the league is right.
+  - A CI entirely above 0 means the league has it backwards.
+  - A CI spanning 0 is inconclusive.
+
+## Secondary
+
+- The same with production split into creation (`short` residual, expected points only) and shot-making (the handler's
+  own shots: actual minus expected points).
+- The split-half reliability of production.
+- A descriptive list of the largest disagreements: dared and over-producing, respected and under-producing, on full
+  data with production shrunk at k = 100 screens. It is shown only if production's split-half reliability is ≥ 0.2;
+  otherwise it is reported as noise.
+
+## Limits
+
+- One season.
+- Production is still adjusted association.
+- A handler's screen value depends on teammates beyond the screener and spacers.
