@@ -246,3 +246,38 @@ Q(state, action) = E[what the possession is worth 3 s later | state, action].
   *chose* it, which flatters rare actions.
 - Overlap trimming limits this but does not remove it.
 - DQ stays a decision index.
+
+## v2 results (2026-12-08; `results/decisions/q_summary.json`)
+
+**Data:**
+- 159,361 passes (637,444 options);
+- 1,488,858 cut decision points;
+- 32,065 screens.
+
+The realised outcome is present for 85% of cut points and 90% of screens, and for the chosen option of most passes.
+
+| decision | G1 calibration slope (per action) | scored? | G2 reliability | G3 partial r (95% CI) |
+|---|---|---|---|---|
+| cut / stay | cut 0.82, stay 0.91 ✅ | yes | 0.81 ✅ | −0.11 (−0.22, +0.01) ❌ |
+| screener roll / pop / stay | roll 0.62, pop 0.49, stay 0.67 ❌ | **no** (G1 fails) | — | — |
+| pass target | 1.01 ✅ | yes | 0.65 ✅ | −0.01 (−0.11, +0.09) ❌ |
+| shot vs pass | — | see below | 0.88 | −0.07 (−0.18, +0.03) ❌ |
+
+- **Cuts.** With learned values, cutting is worth +0.05 over staying on average. 47% of non-chosen actions are excluded
+  for overlap. Cut DQ is a stable trait but is not linked to offense beyond box role; the point estimate is negative.
+- **Screens.** The learned values are not calibrated for any action (slopes 0.5–0.7, too spread), so screener DQ is
+  not scored. That fits the PNR results: the short-horizon screen outcome is hard to predict at all.
+- **Passes.**
+  - Calibrated, stable, not beyond box.
+  - 83% of passes look "suboptimal" and the mean DQ is −0.16. Some of that is the max of four noisy option estimates
+    (winner's curse), so the size of DQ is overstated even though the ranking of players is not.
+- **Shot vs pass is not a valid comparison as designed** (a design error, recorded). The pass value is possession EPV
+  3 s later, which includes offensive rebounds and later actions. The shot value is the shot's expected points alone.
+  That makes passing look better on 77% of shots. Its gates are reported for completeness but not interpreted.
+
+**Overall reading (Parts 1–4, v1 and v2):**
+- Every decision measure that passed calibration is a strongly stable player trait (0.65–0.88).
+- None is linked to offensive impact beyond box role; all G3 CIs include 0, or the estimate is negative.
+- Tracking cleanly shows *how* players decide: shoot vs pass, cut vs stay, whom they pass to. Over a season those habits
+  do not add measurable offensive value that the box score lacks.
+- This matches every other test in this line (PNR_COVERAGE, RESPECT, STABILIZE, SHOT_DECOMP).
