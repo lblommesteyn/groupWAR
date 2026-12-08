@@ -247,3 +247,22 @@ Net γ, points per 100 per SD of trait per SD of teammate quality:
 - On the same 2025-26 rows the box terms are also inconclusive (usage −0.25, CI −1.07 to +0.58). One season is too
   little for these terms, as the protocol expected.
 - The claim waits for the rerun with 2026-27 tracking.
+
+## Correction to Part B's reading (2026-12-08; `results/floor_ceiling/partB2.json`)
+
+**The Part B reading above ("talent gaps compound … a strong lineup against a weak one does better than additive") is
+wrong.**
+- Every stint contributes two rows (each team's offense). The offense × defense term β·z_A·z_B appears in both rows
+  with the same value, so it **cancels in the scoring margin**. It changes how many points *both* teams score: fewer
+  when strong meets strong or weak meets weak, more in mismatches. It does not change who outscores whom.
+- Only the squared terms reach the margin: margin(A − B) − additive = (γ_O − γ_D)·(z_A² − z_B²).
+
+| model | γ_O − γ_D | 95% block-bootstrap CI |
+|---|---|---|
+| protocol | −0.19 | −0.39 to +0.02 |
+| + O × D term | −0.19 | −0.38 to +0.02 |
+
+- **The margin-relevant curvature is not established.** It leans towards lineups far from average, strong or weak,
+  doing slightly worse than additive. For a lineup 2 SD from average against an average one, that is about
+  −0.75 points per 100.
+- The "staggering stars is underrated" advice given earlier does not follow and is withdrawn.
