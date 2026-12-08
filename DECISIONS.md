@@ -56,3 +56,8 @@ games.
   0.93 allowance is a guess.
 - DQ will correlate with role: bigs at the rim rarely have a better pass. G3 controls for box role, and the role link
   will also be reported directly.
+
+**Part 1 implementation note (before results):** g uses distance, three/two and the nearest-defender distance 0.4 s
+before release (`d1_prev`). The second-defender distance 0.4 s before release is not stored in `features.jsonl`, so it
+is left out of g. Pass options are scored with each teammate's current nearest-defender distance, playing the role of
+"0.4 s before his catch-and-shoot".
