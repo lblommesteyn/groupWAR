@@ -140,9 +140,21 @@ def sheet(chart):
     fig.patch.set_facecolor('white'); fig.tight_layout(); fig.savefig(OUT / f'sheet_{chart}.png', dpi=110, facecolor='white'); plt.close(fig)
 
 
+def all_sheet():
+    C = ['reliability', 'skills', 'tracking', 'lineups']
+    fig, axes = plt.subplots(4, 4, figsize=(28, 24), gridspec_kw=dict(height_ratios=[1, 1.35, 0.95, 0.85]))
+    for i, c in enumerate(C):
+        for j, s in enumerate(STYLES):
+            ax = axes[i, j]; ax.imshow(plt.imread(OUT / f'{c}_{s}.png')); ax.axis('off')
+            if i == 0:
+                ax.set_title(s, fontsize=26, color='#444444', pad=14, fontfamily='DejaVu Sans')
+    fig.patch.set_facecolor('white'); fig.tight_layout(); fig.savefig(OUT / 'all_styles.png', dpi=90, facecolor='white'); plt.close(fig)
+
+
 if __name__ == '__main__':
     for st in STYLES:
         reliability(st); skills(st); tracking(st); lineups(st)
     for c in ('reliability', 'skills', 'tracking', 'lineups'):
         sheet(c)
+    all_sheet()
     print('wrote', sorted(p.name for p in OUT.glob('*.png')))
