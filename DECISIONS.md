@@ -281,3 +281,18 @@ The realised outcome is present for 85% of cut points and 90% of screens, and fo
 - Tracking cleanly shows *how* players decide: shoot vs pass, cut vs stay, whom they pass to. Over a season those habits
   do not add measurable offensive value that the box score lacks.
 - This matches every other test in this line (PNR_COVERAGE, RESPECT, STABILIZE, SHOT_DECOMP).
+
+## Shot vs pass, fixed — protocol (recorded 2026-12-08, before the fixed result)
+
+- **The error:** the shoot value was the shot's expected points. The pass value was the possession's value 3 s later,
+  which includes offensive rebounds and later actions.
+- **The fix:** both use the same outcome, Y = the possession's value 3 s after the decision (points if it ended, else
+  calibrated EPV at t + 3 s).
+- **Q(shoot):** learned like the other actions. It is a cross-fitted (by game) gradient-boosted regression of Y on the
+  shot model's expected points, three or two, distance and nearest-defender distance at release. It must pass G1
+  (slope 0.8–1.2).
+- **Pass options:** unchanged (the pass-target Q and its overlap rule).
+- **Mapping each shot to its possession and time:** the release time comes from the raw frame at `release_idx`. The
+  possession is the half-court frame within 400 ms with the shooter's team on offense. Shots that cannot be matched
+  are dropped, and the count is reported.
+- **Gates:** G1 for shoot, then G2 and G3 as before.
