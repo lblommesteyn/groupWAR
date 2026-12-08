@@ -92,5 +92,28 @@ def main():
     print(json.dumps(res, indent=1, default=float))
 
 
+
+def test2():
+    df = c3.load()
+    info = df[(df.date >= INFO0) & (df.date <= '2026-04-12') & df.gid.str.startswith('002') & df.depth_c.notna()].reset_index(drop=True)
+    rd, n = respect(info, 'depth_c'); ra, _ = respect(info, 'attach_c')
+    gl = pd.read_parquet(ROOT / 'results/latent/gamelogs.parquet'); gl = gl[gl.game_date < '2026-11-27']
+    pre = box(gl, '2025-10-01', '2026-04-12', False)
+    lg3 = pre.fg3m.sum() / pre.fg3a.sum(); lgft = pre.ftm.sum() / pre.fta.sum()
+    P = pd.DataFrame({'n_screens': n, 'resp_depth': rd, 'resp_attach': ra}); P = P[P.n_screens >= 50]
+    P['b3'] = P.index.map(((pre.fg3m + 150 * lg3) / (pre.fg3a + 150)).to_dict())
+    P['b3a36'] = P.index.map((36 * pre.fg3a / pre['min'].clip(lower=1)).to_dict())
+    P['bft'] = P.index.map(((pre.ftm + 50 * lgft) / (pre.fta + 50)).to_dict())
+    post = box(gl, '2026-10-20', '2026-11-26', True)
+    P['y3'] = P.index.map((post.fg3m / post.fg3a.replace(0, np.nan)).to_dict()); P['w3'] = P.index.map(post.fg3a.to_dict())
+    Q = P[P.w3 >= 40].dropna()
+    base = ['b3', 'b3a36', 'bft']
+    res = {'depth': test(Q, 'resp_depth', 'y3', 'w3', base), 'attach': test(Q, 'resp_attach', 'y3', 'w3', base)}
+    res['primary_pass'] = res['depth']['coef_ci'][1] < 0
+    json.dump(res, open(OUT / 'respect_test2.json', 'w'), indent=1, default=float)
+    print(json.dumps(res, indent=1, default=float))
+
+
 if __name__ == '__main__':
-    main()
+    import sys
+    (test2 if sys.argv[1:] == ['test2'] else main)()

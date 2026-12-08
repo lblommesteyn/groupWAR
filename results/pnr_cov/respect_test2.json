@@ -1,0 +1,35 @@
+{
+ "depth": {
+  "players": 120,
+  "coef": -0.017750487262643895,
+  "coef_ci": [
+   -0.05500460029249604,
+   0.02051340974462398
+  ],
+  "per_sd_respect_pct_points": -0.477,
+  "respect_sd": 0.269,
+  "loo_gain": 3.142487642055559e-05,
+  "loo_gain_ci": [
+   -7.228594743153472e-05,
+   0.00013393511625938676
+  ],
+  "note": "loo_gain < 0 = respect improves held-out prediction"
+ },
+ "attach": {
+  "players": 120,
+  "coef": -0.020787805629043105,
+  "coef_ci": [
+   -0.07228467593572822,
+   0.032248416457020625
+  ],
+  "per_sd_respect_pct_points": -0.397,
+  "respect_sd": 0.191,
+  "loo_gain": 3.310557854939189e-05,
+  "loo_gain_ci": [
+   -3.5971674566847244e-05,
+   0.00010394581803346963
+  ],
+  "note": "loo_gain < 0 = respect improves held-out prediction"
+ },
+ "primary_pass": false
+}

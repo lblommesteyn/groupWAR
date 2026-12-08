@@ -86,3 +86,17 @@ There are 56 players with ≥ 50 information-window screens and ≥ 50 outcome-w
 - **Secondary:** attachment respect, also predicted **negative** (looser = less respect = worse later shooting);
   leave-one-out error change.
 - The new season gives the box score a full season of the player's shooting, so this is a harder test than Test 1.
+
+## Test 2 results (2026-12-08; `results/pnr_cov/respect_test2.json`)
+
+120 players.
+
+| respect | 2026-27 3P%, percentage points per SD | 95% CI | held-out error change |
+|---|---|---|---|
+| **depth (primary)** | **−0.48** | −1.5 to +0.6 | +0.00003 (−0.00007 to +0.00013) |
+| attachment | −0.40 | −1.4 to +0.6 | +0.00003 (−0.00004 to +0.00010) |
+
+- **Fails.** The sign is right again, but the estimate is half Test 1's and does not improve held-out prediction.
+- **Both tests together:** how a player is guarded carries at most about 1 point of 3P% per SD beyond a full season of
+  box-score shooting, and probably less. The league's coverage judgement looks mostly like what the box score already
+  says.
