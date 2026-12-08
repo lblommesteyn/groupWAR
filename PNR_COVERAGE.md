@@ -227,3 +227,31 @@ A positive coefficient means more points for the offense.
 
 - The SE of each interaction is about 0.8 points per 100 screens per SD × SD.
 - Effects of 1–3 are plausible, so H1–H4 are testable on 2025-26 alone.
+
+## v2 results, 2025-26 (2026-12-07; `results/pnr_cov/v2_2526.json`)
+
+The data were 27,412 screens in 644 games. Every coefficient below is in points per 100 screens per SD × SD, with
+game-clustered SEs.
+
+| | term | predicted | estimate (SE) | Holm p |
+|---|---|---|---|---|
+| H1 | depth × handler three threat | + | +0.82 (0.77) | 1.00 |
+| H2 | depth × handler rim pressure | − | +0.27 (0.81) | 1.00 |
+| H3 | depth × handler passing | − | +0.57 (0.87) | 1.00 |
+| H4 | depth × screener pop threat | + | +0.22 (0.81) | 1.00 |
+
+- **None passes.** H1 and H4 have the predicted sign. H2 and H3 do not. All are well within noise.
+- Of the other 11 interactions, one is nominally below 0.05 (attach × handler three threat, +1.70, p 0.04). About 0.75
+  would be expected by chance across 15.
+- **Held-out:** adding the 15 interactions makes the game-fold squared error slightly worse (1.5124 against 1.5116,
+  difference CI −0.0003 to +0.0020). They do not predict.
+- **Main effects:** depth +0.23 (0.83), attach +1.51 (0.82), tag +0.01 (0.77).
+
+**Reading.**
+- On whole-possession points, none of the depth interactions is detectable. Each is bounded to roughly ±2.5 points per
+  100 screens per SD × SD (95%).
+- Either coverage-by-skill effects on the whole possession are small, or possession points (which include everything
+  after the screen) are too noisy to see them.
+- The protocol's expected size (1–3) was at the edge of what this sample can detect, so this does not show that the
+  effects are absent.
+- The replications are not run yet.
