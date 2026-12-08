@@ -69,3 +69,7 @@ There are three parts:
 
 - Slopes are adjusted associations. Coaches choose lineups (strong mates often come with strong opponents), which the
   opponent term in pred and Part B's secondary only partly address.
+
+**Implementation note (before results):** "a, b, c unpenalised" is done in two steps. y is first residualised on
+[1, pred, home] by weighted least squares, then the slope terms are fit by ridge on that residual. The lineup sums
+used for Q are the block-start duncan-2 ratings of the five on the floor.
