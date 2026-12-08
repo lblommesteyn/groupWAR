@@ -1,0 +1,284 @@
+{
+ "thresholds": {
+  "three": 2.5599052665963615,
+  "fta": 4.232575643033221,
+  "fg3a": 1.483206854423253
+ },
+ "n_train": 17125,
+ "rule": {
+  "shooter-driver|roller": "drop",
+  "shooter-driver|popper": "drop",
+  "shooter|roller": "drop",
+  "shooter|popper": "drop",
+  "driver|roller": "drop",
+  "driver|popper": "blitz",
+  "neither|roller": "show",
+  "neither|popper": "switch",
+  "unknown|roller": "drop",
+  "unknown|popper": "drop"
+ },
+ "uniform": "blitz",
+ "uniform_train_means": {
+  "drop": 0.9944,
+  "switch": 1.0203,
+  "show": 0.9852,
+  "blitz": 0.9285
+ },
+ "table": {
+  "shooter-driver|roller": {
+   "drop": {
+    "n": 563,
+    "effect": 0.0272
+   },
+   "switch": {
+    "n": 80,
+    "effect": 0.1087
+   },
+   "show": {
+    "n": 82,
+    "effect": -0.0483
+   },
+   "blitz": {
+    "n": 72,
+    "effect": -0.166
+   },
+   "soft": {
+    "n": 257,
+    "effect": -0.0801
+   }
+  },
+  "shooter-driver|popper": {
+   "drop": {
+    "n": 636,
+    "effect": 0.0285
+   },
+   "switch": {
+    "n": 233,
+    "effect": 0.0367
+   },
+   "show": {
+    "n": 121,
+    "effect": 0.0486
+   },
+   "blitz": {
+    "n": 65,
+    "effect": 0.0355
+   },
+   "soft": {
+    "n": 343,
+    "effect": 0.1175
+   }
+  },
+  "shooter|roller": {
+   "drop": {
+    "n": 1030,
+    "effect": 0.0047
+   },
+   "switch": {
+    "n": 143,
+    "effect": 0.1631
+   },
+   "show": {
+    "n": 107,
+    "effect": 0.0453
+   },
+   "blitz": {
+    "n": 96,
+    "effect": 0.0378
+   },
+   "soft": {
+    "n": 366,
+    "effect": 0.033
+   }
+  },
+  "shooter|popper": {
+   "drop": {
+    "n": 1092,
+    "effect": 0.0337
+   },
+   "switch": {
+    "n": 406,
+    "effect": 0.0989
+   },
+   "show": {
+    "n": 170,
+    "effect": 0.0382
+   },
+   "blitz": {
+    "n": 88,
+    "effect": -0.1448
+   },
+   "soft": {
+    "n": 533,
+    "effect": 0.0878
+   }
+  },
+  "driver|roller": {
+   "drop": {
+    "n": 740,
+    "effect": 0.0637
+   },
+   "switch": {
+    "n": 121,
+    "effect": 0.1745
+   },
+   "show": {
+    "n": 96,
+    "effect": -0.092
+   },
+   "blitz": {
+    "n": 79,
+    "effect": -0.2026
+   },
+   "soft": {
+    "n": 268,
+    "effect": 0.0266
+   }
+  },
+  "driver|popper": {
+   "drop": {
+    "n": 746,
+    "effect": -0.0416
+   },
+   "switch": {
+    "n": 334,
+    "effect": 0.0377
+   },
+   "show": {
+    "n": 203,
+    "effect": -0.0368
+   },
+   "blitz": {
+    "n": 107,
+    "effect": -0.2013
+   },
+   "soft": {
+    "n": 469,
+    "effect": -0.0737
+   }
+  },
+  "neither|roller": {
+   "drop": {
+    "n": 1277,
+    "effect": -0.0102
+   },
+   "switch": {
+    "n": 262,
+    "effect": -0.0637
+   },
+   "show": {
+    "n": 163,
+    "effect": -0.069
+   },
+   "blitz": {
+    "n": 121,
+    "effect": -0.0023
+   },
+   "soft": {
+    "n": 486,
+    "effect": 0.0418
+   }
+  },
+  "neither|popper": {
+   "drop": {
+    "n": 1498,
+    "effect": 0.0164
+   },
+   "switch": {
+    "n": 581,
+    "effect": -0.0452
+   },
+   "show": {
+    "n": 267,
+    "effect": 0.0599
+   },
+   "blitz": {
+    "n": 129,
+    "effect": 0.0659
+   },
+   "soft": {
+    "n": 814,
+    "effect": -0.0017
+   }
+  },
+  "unknown|roller": {
+   "drop": {
+    "n": 578,
+    "effect": 0.0171
+   },
+   "switch": {
+    "n": 129,
+    "effect": 0.0311
+   },
+   "show": {
+    "n": 76,
+    "effect": 0.0135
+   },
+   "blitz": {
+    "n": 53,
+    "effect": -0.0807
+   },
+   "soft": {
+    "n": 287,
+    "effect": 0.061
+   }
+  },
+  "unknown|popper": {
+   "drop": {
+    "n": 334,
+    "effect": -0.0258
+   },
+   "switch": {
+    "n": 147,
+    "effect": -0.106
+   },
+   "show": {
+    "n": 58,
+    "effect": -0.0213
+   },
+   "blitz": {
+    "n": 27,
+    "effect": -0.0401
+   },
+   "soft": {
+    "n": 192,
+    "effect": -0.0018
+   }
+  }
+ },
+ "dev": {
+  "A_rule_minus_observed": {
+   "per100": -1.48,
+   "ci": [
+    -7.264,
+    4.497
+   ],
+   "p": 0.609,
+   "p_holm": 0.684,
+   "pass": false
+  },
+  "B_rule_minus_uniform": {
+   "per100": 5.983,
+   "ci": [
+    -7.392,
+    19.991
+   ],
+   "p": 0.342,
+   "p_holm": 0.684,
+   "pass": false
+  },
+  "n": 9976,
+  "games": 179,
+  "follow_share": 0.3256,
+  "ess_matched": 1181.9,
+  "observed_pts": 0.9588,
+  "uniform": "blitz"
+ },
+ "train_types": {
+  "neither": 5598,
+  "shooter": 4031,
+  "driver": 3163,
+  "shooter-driver": 2452,
+  "unknown": 1881
+ }
+}
