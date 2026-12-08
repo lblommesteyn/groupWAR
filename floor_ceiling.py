@@ -151,5 +151,77 @@ def main():
     print(json.dumps({k: v for k, v in out.items() if k not in ('floor_raisers', 'ceiling_raisers')}, indent=1))
 
 
+SK = ['usage', 'ast', 'tov', 'fg3a', 'fg3p', 'fta', 'oreb', 'dreb', 'blk', 'stl']
+
+
+def block_skills(gl, b0, pix, n):
+    lo = str(int(b0[:4]) - 3) + b0[4:]
+    g = gl[(gl.game_date >= lo) & (gl.game_date < b0) & (gl.playoff == 0)]
+    b = g.groupby('player_id')[['min', 'fga', 'fta', 'tov', 'ast', 'fg3a', 'fg3m', 'oreb', 'dreb', 'blk', 'stl']].sum()
+    lg3 = b.fg3m.sum() / b.fg3a.sum(); b = b[b['min'] >= 500]; m = b['min']
+    F = pd.DataFrame({'usage': 36 * (b.fga + 0.44 * b.fta + b.tov) / m, 'ast': 36 * b.ast / m, 'tov': 36 * b.tov / m, 'fg3a': 36 * b.fg3a / m,
+                      'fg3p': (b.fg3m + 150 * lg3) / (b.fg3a + 150), 'fta': 36 * b.fta / m, 'oreb': 36 * b.oreb / m, 'dreb': 36 * b.dreb / m,
+                      'blk': 36 * b.blk / m, 'stl': 36 * b.stl / m})
+    F = (F - F.mean()) / F.std(); Z = np.zeros((n, len(SK)))
+    for p, row in F.iterrows():
+        i = pix.get(p, pix.get(int(p)))
+        if i is not None:
+            Z[i] = row[SK].values
+    return Z
+
+
+def partD():
+    Dt, R = rows(); n = Dt.n
+    BL = [x for w_ in ('tune', 'test') for x in nc.blocks(w_)]
+    gl = pd.read_parquet(nc.LAT / 'gamelogs.parquet'); gl['game_date'] = gl.game_date.astype(str).str[:10]
+    Zb = [block_skills(gl, b0, Dt.pix, n) for _, _, b0 in BL]
+    y = np.array([r['y'] for r in R]); w = np.array([r['w'] for r in R]); pred = np.array([r['pred'] for r in R]); home = np.array([r['home'] for r in R])
+    blk = np.array([r['block'] for r in R]); gm = np.array([r['game'] for r in R]); tune = np.array([r['tune'] for r in R])
+    QO = np.array([r['QO'] for r in R]); QD = np.array([r['QD'] for r in R]); zO, zD = (QO - QO.mean()) / QO.std(), (QD - QD.mean()) / QD.std()
+    base = np.column_stack([np.ones(len(y)), pred, home, zO, zD, zO ** 2, zD ** 2, zO * zD]); res = y - base @ wls(base, y, w)
+    q_all = np.concatenate([np.r_[r['qO'], r['qD']] for r in R]); mu, sd = q_all.mean(), q_all.std()
+    X = np.zeros((len(R), 2 * len(SK)))
+    for i, r in enumerate(R):
+        Z = Zb[r['block']]
+        for p, q in zip(r['O'], r['qO']):
+            X[i, :len(SK)] += Z[p] * (q - mu) / sd
+        for p, q in zip(r['D'], r['qD']):
+            X[i, len(SK):] += Z[p] * (q - mu) / sd
+    ug = np.unique(gm); fo = dict(zip(ug, np.random.default_rng(0).integers(0, 5, len(ug)))); fold = np.array([fo[g] for g in gm])
+    dg = []
+    for q in range(5):
+        tr, te = fold != q, fold == q
+        b = wls(X[tr], res[tr], w[tr]); d_ = w[te] * ((res[te] - X[te] @ b) ** 2 - res[te] ** 2)
+        dg.append(pd.Series(d_).groupby(gm[te]).sum())
+    pg = pd.concat(dg).values; rng = np.random.default_rng(0)
+    bs = [pg[rng.integers(0, len(pg), len(pg))].sum() / w.sum() for _ in range(2000)]
+    prim = dict(diff_wmse=float(pg.sum() / w.sum()), ci=np.percentile(bs, [2.5, 97.5]).tolist(), base_wmse=float(np.sum(w * res ** 2) / w.sum()))
+    prim['pass'] = bool(prim['ci'][1] < 0)
+    g = wls(X, res, w); ub = np.unique(blk); draws = []
+    for _ in range(2000):
+        pick = rng.choice(ub, len(ub)); m = np.concatenate([np.flatnonzero(blk == u) for u in pick]); draws.append(wls(X[m], res[m], w[m]))
+    draws = np.array(draws); k = len(SK)
+    net_d = draws[:, :k] - draws[:, k:]
+    gam = {s: dict(off=round(float(g[j]), 3), off_ci=np.percentile(draws[:, j], [2.5, 97.5]).round(3).tolist(),
+                   deff=round(float(g[k + j]), 3), def_ci=np.percentile(draws[:, k + j], [2.5, 97.5]).round(3).tolist(),
+                   net=round(float(g[j] - g[k + j]), 3), net_ci=np.percentile(net_d[:, j], [2.5, 97.5]).round(3).tolist()) for j, s in enumerate(SK)}
+    gt, gs = wls(X[tune], res[tune], w[tune]), wls(X[~tune], res[~tune], w[~tune])
+    out = dict(rows=int(len(y)), primary=prim, gamma=gam, stability_tune_vs_test=round(float(np.corrcoef(gt, gs)[0, 1]), 3),
+               stability_net=round(float(np.corrcoef(gt[:k] - gt[k:], gs[:k] - gs[k:])[0, 1]), 3))
+    if prim['pass']:
+        Z = Zb[-1]; sl = Z @ (g[:k] - g[k:]); has = np.abs(Z).sum(1) > 0
+        names = {}
+        try:
+            for v in pickle.load(open(nc.ROOT / 'results/embed/player_games.pkl', 'rb')).values():
+                names.update(v['players'])
+        except Exception:
+            pass
+        pid = np.array(Dt.pids); T = pd.DataFrame({'pid': pid[has], 'slope': sl[has]}); T['name'] = [names.get(int(p), str(p)) for p in T.pid]
+        T = T.sort_values('slope'); out['floor_raisers'] = T.head(15).round(3).to_dict('records'); out['ceiling_raisers'] = T.tail(15).iloc[::-1].round(3).to_dict('records')
+        out['slope_sd'] = round(float(T.slope.std()), 3)
+    nc.jdump(out, OUT / 'partD.json'); print(json.dumps(out, indent=1))
+
+
 if __name__ == '__main__':
-    main()
+    import sys
+    (partD if sys.argv[1:] == ['D'] else main)()
