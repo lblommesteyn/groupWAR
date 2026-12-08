@@ -69,3 +69,25 @@ The exact cutoffs and the port's checks will be added here before it runs.
 - No 2015-16 rim-attempt counts.
 - Tracking ends four weeks before the deadline.
 - 2015-16 has been used twice before (FRESH1516, HILLCLIMB), both times for ratings, never for tracking.
+
+## Test A results (2026-12-07; `results/sportvu/d3_2016.json`)
+
+Inputs: 631 converted games, 111,548 tracked possessions; BORIS mix for 417 players, descriptors for 455; the scheme model
+predicted every tracked possession and gave all 30 teams a scheme. 22 transaction-time movers (17 eligible); 22 with a
+scheme change, 21 with a role-crowding score. The point-in-time λ came out at 3000, so the two λ rows are identical.
+
+Stint R² gains in units of 1e-3, mover stints (primary stratum):
+
+| arm | vs flat (95% CI) | vs DARKO (95% CI) |
+|---|---|---|
+| **trk (frozen rule)** | **+0.035 (−0.065, +0.142)** | −1.19 (−3.17, +0.81) |
+| placebo | −0.049 (−0.156, +0.052) | −1.27 (−3.32, +0.70) |
+| flat | — | −1.22 (−3.27, +0.77) |
+
+Eligible-mover stratum: trk − flat +0.001 (−0.102, +0.105); placebo − flat −0.014 (−0.117, +0.088).
+
+- **Primary fails** (CI spans 0). As expected for one event with 22 movers.
+- trk lands above flat and placebo lands below it, the direction the rule predicts, but both are within noise. This is
+  not evidence against the rule, and not evidence for it.
+- The effect is tiny next to the gap to DARKO on these stints (about 1.2e-3, CI spanning 0): the mover rule moves the
+  rating by a few hundredths of what DARKO's edge on movers is here.
