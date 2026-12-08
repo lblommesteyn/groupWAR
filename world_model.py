@@ -45,7 +45,7 @@ def load():
     cut, sub = os.environ.get('WM_CUT'), os.environ.get('WM_DIR')
     desc = json.load(open((W / sub if sub else W) / 'desc.json'))
     parts = []
-    for s in (2026, 2027):
+    for s in [int(x) for x in os.environ.get('WM_SEASONS', '2026,2027').split(',')]:   # SPORTVU.md: WM_SEASONS=2016
         z = dict(np.load(W / f'traj_{s}.npz'))
         if cut:
             keep = z['date'] < cut
