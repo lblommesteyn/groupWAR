@@ -1,0 +1,115 @@
+{
+ "shots_tracked": 76305,
+ "matched_with_outcome": 54381,
+ "G1_shoot": 1.017,
+ "mean_q_shoot": 1.3428,
+ "mean_y": 1.3431,
+ "mean_xpts": 1.13,
+ "share_with_pass_option": 1.0,
+ "share_pass_better": 0.4539,
+ "G1_pass": true,
+ "decisions": 54381,
+ "mean_dq": -0.0824,
+ "share_suboptimal": 0.4539,
+ "players": 214,
+ "G2_reliability": 0.89,
+ "G2_pass": true,
+ "G3_players": 213,
+ "G3_partial_r": -0.046,
+ "G3_ci": [
+  -0.176,
+  0.074
+ ],
+ "G3_pass": false,
+ "raw_r_off": -0.259,
+ "role_links": {
+  "fga36": -0.506,
+  "ast36": -0.239,
+  "tov36": -0.212,
+  "efg": 0.231
+ },
+ "best_role_relative": [
+  {
+   "name": "Pascal Siakam",
+   "n": 148,
+   "role_rel": 0.0515
+  },
+  {
+   "name": "Victor Wembanyama",
+   "n": 358,
+   "role_rel": 0.0475
+  },
+  {
+   "name": "Saddiq Bey",
+   "n": 216,
+   "role_rel": 0.0441
+  },
+  {
+   "name": "Evan Mobley",
+   "n": 294,
+   "role_rel": 0.0415
+  },
+  {
+   "name": "Nikola Vucevic",
+   "n": 102,
+   "role_rel": 0.0406
+  },
+  {
+   "name": "Tre Jones",
+   "n": 157,
+   "role_rel": 0.0382
+  },
+  {
+   "name": "Donovan Mitchell",
+   "n": 521,
+   "role_rel": 0.0379
+  },
+  {
+   "name": "Jeremiah Fears",
+   "n": 206,
+   "role_rel": 0.0372
+  }
+ ],
+ "worst_role_relative": [
+  {
+   "name": "DeMar DeRozan",
+   "n": 173,
+   "role_rel": -0.085
+  },
+  {
+   "name": "Kevin Durant",
+   "n": 255,
+   "role_rel": -0.0843
+  },
+  {
+   "name": "Brandon Miller",
+   "n": 264,
+   "role_rel": -0.0731
+  },
+  {
+   "name": "Brandon Ingram",
+   "n": 271,
+   "role_rel": -0.0613
+  },
+  {
+   "name": "Miles Bridges",
+   "n": 208,
+   "role_rel": -0.0584
+  },
+  {
+   "name": "Kon Knueppel",
+   "n": 263,
+   "role_rel": -0.0538
+  },
+  {
+   "name": "Khris Middleton",
+   "n": 116,
+   "role_rel": -0.0522
+  },
+  {
+   "name": "Coby White",
+   "n": 177,
+   "role_rel": -0.0509
+  }
+ ]
+}

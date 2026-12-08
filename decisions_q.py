@@ -248,5 +248,45 @@ def evaluate():
     json.dump(res, open(OUT / 'q_summary.json', 'w'), indent=1, default=str)
 
 
+def shots_fixed():
+    """Shot vs pass on one outcome scale: Q(shoot) learned from what followed similar shots (DECISIONS fix)."""
+    SK = skills(); E, Pp, Pe = epv_lookup()
+    P = pd.read_parquet(OUT / 'q_passes.parquet')
+    for c, f in (('r3a', 'p3a'), ('r3p', 'p3p'), ('rfta', 'pfta')):
+        P[c] = P.recv.map(SK[f]).fillna(SK[f].median())
+    P['lane_c'] = P.lane.clip(upper=30); oc = ['dist', 'd1', 'lane_c', 'r3a', 'r3p', 'rfta']
+    X = np.column_stack([P[c].values for c in oc] + [P.three.astype(float)]); y = np.where(P.chosen, P.y.values, np.nan); ok = ~np.isnan(y)
+    m = HistGradientBoostingRegressor(**REG).fit(X[ok], y[ok]); mp = HistGradientBoostingClassifier(**REG).fit(X, P.chosen.values.astype(int))
+    O = pd.read_parquet(OUT / 'shot_options.parquet'); O = O[O.front].copy()
+    for c, f in (('r3a', 'p3a'), ('r3p', 'p3p'), ('rfta', 'pfta')):
+        O[c] = O.mate.map(SK[f]).fillna(SK[f].median())
+    O['lane_c'] = O.lane.clip(upper=30); XO = np.column_stack([O[c].values for c in oc] + [O.three.astype(float)])
+    O['q'] = m.predict(XO); O = O[mp.predict_proba(XO)[:, 1] >= 0.02]
+    bp = O.groupby(['game_id', 'event_id']).q.max()
+    F = pd.DataFrame([json.loads(l) for l in open(ROOT / 'results/shots/features.jsonl')]); F = F[F.trk_ok == True]
+    allr = [json.loads(l) for l in open(ROOT / 'results/shots/alignment.jsonl')]; xfg = [json.loads(l) for l in open(ROOT / 'results/embed/shots_xfg.jsonl')]
+    xb = {(r['game_id'], r['event_id']): x['xb'] for r, x in zip(allr, xfg) if x.get('xb') is not None}
+    F['xb'] = [xb.get((g_, e_)) for g_, e_ in zip(F.game_id, F.event_id)]; F = F[F.xb.notna()]
+    tm = pd.read_parquet(OUT / 'shot_times.parquet')
+    S = F.rename(columns={'game_id': 'gid'}).merge(tm, on=['gid', 'event_id'])
+    S['y'] = outcome(S, E, Pp, Pe); S = S[S.y.notna()].reset_index(drop=True)
+    S['xpts'] = S.xb * np.where(S.three, 3, 2); S['dist'] = np.hypot(S.pbp_x, S.pbp_y)
+    Xs = S[['xpts', 'dist', 'd1']].values.astype(float); Xs = np.column_stack([Xs, S.three.astype(float)])
+    (qs,) = cross_q(Xs, S.y.values, folds(S.gid.values), [Xs])
+    S['q_shoot'] = qs; S['bp'] = [bp.get((g_, e_), -np.inf) for g_, e_ in zip(S.gid, S.event_id)]
+    S['dq'] = S.q_shoot - np.maximum(S.q_shoot, S.bp)
+    res = dict(shots_tracked=int(len(F)), matched_with_outcome=int(len(S)), G1_shoot=calib(S.q_shoot.values, S.y.values),
+               mean_q_shoot=round(float(S.q_shoot.mean()), 4), mean_y=round(float(S.y.mean()), 4), mean_xpts=round(float(S.xpts.mean()), 4),
+               share_with_pass_option=round(float(np.isfinite(S.bp).mean()), 4), share_pass_better=round(float((S.bp > S.q_shoot).mean()), 4))
+    res['G1_pass'] = 0.8 <= res['G1_shoot'] <= 1.2
+    if res['G1_pass']:
+        res.update(gates(S.rename(columns={'shooter': 'shooter'}), 'shooter', 'shots'))
+    json.dump(res, open(OUT / 'q_shots_fixed.json', 'w'), indent=1, default=str)
+    print({k: v for k, v in res.items() if 'role_relative' not in k})
+    for k in ('best_role_relative', 'worst_role_relative'):
+        if k in res:
+            print(k, [(d['name'], round(d['role_rel'], 3)) for d in res[k]])
+
+
 if __name__ == '__main__':
-    {'build': build, 'eval': evaluate}[sys.argv[1]]()
+    {'build': build, 'eval': evaluate, 'shots': shots_fixed}[sys.argv[1]]()

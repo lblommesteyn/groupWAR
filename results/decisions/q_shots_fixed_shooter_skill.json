@@ -1,0 +1,115 @@
+{
+ "shots_tracked": 76305,
+ "matched_with_outcome": 54381,
+ "G1_shoot": 0.974,
+ "mean_q_shoot": 1.3428,
+ "mean_y": 1.3431,
+ "mean_xpts": 1.13,
+ "share_with_pass_option": 1.0,
+ "share_pass_better": 0.4671,
+ "G1_pass": true,
+ "decisions": 54381,
+ "mean_dq": -0.0897,
+ "share_suboptimal": 0.4671,
+ "players": 214,
+ "G2_reliability": 0.88,
+ "G2_pass": true,
+ "G3_players": 213,
+ "G3_partial_r": -0.053,
+ "G3_ci": [
+  -0.195,
+  0.081
+ ],
+ "G3_pass": false,
+ "raw_r_off": 0.037,
+ "role_links": {
+  "fga36": -0.307,
+  "ast36": -0.251,
+  "tov36": -0.291,
+  "efg": 0.572
+ },
+ "best_role_relative": [
+  {
+   "name": "Saddiq Bey",
+   "n": 216,
+   "role_rel": 0.0494
+  },
+  {
+   "name": "Karl-Anthony Towns",
+   "n": 301,
+   "role_rel": 0.0455
+  },
+  {
+   "name": "Pascal Siakam",
+   "n": 148,
+   "role_rel": 0.0423
+  },
+  {
+   "name": "Jaylin Williams",
+   "n": 174,
+   "role_rel": 0.0406
+  },
+  {
+   "name": "Jeremiah Fears",
+   "n": 206,
+   "role_rel": 0.0393
+  },
+  {
+   "name": "Onyeka Okongwu",
+   "n": 168,
+   "role_rel": 0.0383
+  },
+  {
+   "name": "Jaylen Wells",
+   "n": 131,
+   "role_rel": 0.0364
+  },
+  {
+   "name": "Brandin Podziemski",
+   "n": 256,
+   "role_rel": 0.036
+  }
+ ],
+ "worst_role_relative": [
+  {
+   "name": "Scottie Barnes",
+   "n": 288,
+   "role_rel": -0.0887
+  },
+  {
+   "name": "DeMar DeRozan",
+   "n": 173,
+   "role_rel": -0.0787
+  },
+  {
+   "name": "Miles Bridges",
+   "n": 208,
+   "role_rel": -0.0727
+  },
+  {
+   "name": "Cody Williams",
+   "n": 185,
+   "role_rel": -0.0717
+  },
+  {
+   "name": "Jordan Clarkson",
+   "n": 145,
+   "role_rel": -0.064
+  },
+  {
+   "name": "Drake Powell",
+   "n": 108,
+   "role_rel": -0.063
+  },
+  {
+   "name": "Nique Clifford",
+   "n": 163,
+   "role_rel": -0.0496
+  },
+  {
+   "name": "Khris Middleton",
+   "n": 116,
+   "role_rel": -0.0491
+  }
+ ]
+}

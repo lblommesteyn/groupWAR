@@ -296,3 +296,27 @@ The realised outcome is present for 85% of cut points and 90% of screens, and fo
   possession is the half-court frame within 400 ms with the shooter's team on offense. Shots that cannot be matched
   are dropped, and the count is reported.
 - **Gates:** G1 for shoot, then G2 and G3 as before.
+
+## Shot vs pass, fixed — results (2026-12-08; `results/decisions/q_shots_fixed.json`)
+
+- 54,381 of 76,305 tracked shots were matched to a possession with an outcome (71%).
+- The mean realised value 3 s after a shot is 1.34, against 1.13 for the shot's own expected points. The difference
+  is offensive rebounds, putbacks and and-ones, which the original comparison left out.
+
+| | as registered | sensitivity: + shooter skill in Q(shoot) |
+|---|---|---|
+| G1 shoot slope | 1.02 ✅ | 0.97 ✅ |
+| shots with a better pass | 45% (was 77% in the invalid version) | 47% |
+| G2 reliability | 0.89 ✅ | 0.88 ✅ |
+| G3 partial r (95% CI) | −0.05 (−0.18, +0.07) ❌ | −0.05 (−0.20, +0.08) ❌ |
+| DQ vs FGA/36 | −0.51 | −0.31 |
+
+**The sensitivity is not pre-registered.** The registered Q(shoot) did not include the shooter's own skill, but the
+pass options included the receivers' skills. That asymmetry marks elite shot-makers as poor selectors. With shooter
+skill added (box 3P%, 3PA/36, 2P%, FTA/36), the role link halves. Durant and Ingram drop out of the worst
+role-relative list, and Scottie Barnes, DeRozan, Bridges and Clarkson remain.
+
+**Reading:**
+- Fixed, shot-vs-pass decision quality is calibrated and the most stable decision trait measured (0.88–0.89).
+- Like every other decision measure, it is not linked to offensive impact beyond box role.
+- Decision v2 conclusions are unchanged.
