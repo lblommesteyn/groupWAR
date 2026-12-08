@@ -51,7 +51,7 @@ def game(task):
         Traw, GC = raw_times(z, base)
         sts, ssc = score_track(z, base)
     sts = np.array(sts, np.int64)
-    rel = [(int(Traw[i]), per, sh, xp) for i, per, sh, xp in shots if i is not None and 0 <= i < len(Traw)]
+    rel = [(int(Traw[i]), per, sh, xp, mp) for i, per, sh, xp, mp in shots if i is not None and 0 <= i < len(Traw)]
     pos = d['pos'].astype(np.float32); vel = d['vel'].astype(np.float32); meta = d['meta']; asg = a['assign']
     k, t, holder = meta[:, 0], meta[:, 1], meta[:, 2]; off = meta[:, 5:10]; de = meta[:, 10:15]
     T = len(meta)
@@ -115,9 +115,11 @@ def game(task):
             sc = ssc[js] if js >= 0 else (0, 0)
             e['score'] = sc
             offset = set(int(x) for x in off[i0])
-            sh = [(rt, xp) for rt, per, shooter, xp in rel if per == e['period'] and shooter in offset and t[i0] < rt <= t[i0] + WIN]
-            e['shot_xpts'] = min(sh)[1] if sh else np.nan
-            e['shot_t'] = min(sh)[0] if sh else np.nan
+            sh = sorted((rt, xp, shooter, mp) for rt, per, shooter, xp, mp in rel if per == e['period'] and shooter in offset and t[i0] < rt <= t[i0] + WIN)
+            e['shot_xpts'] = sh[0][1] if sh else np.nan
+            e['shot_t'] = sh[0][0] if sh else np.nan
+            e['shooter'] = sh[0][2] if sh else -1
+            e['shot_pts'] = sh[0][3] if sh else np.nan
             e['k_end'] = kend[int(k[i0])]
             ev.append(e)
     return gid, ev
@@ -131,7 +133,7 @@ def main():
     for r, x in zip(allr, xfg):
         assert r['game_id'] == x['game_id'] and r['shooter'] == x['shooter']
         p = x['xb'] if x.get('xb') is not None else x['xa']
-        shots[r['game_id']].append((r.get('release_idx') if r.get('aligned') else None, r['period'], r['shooter'], p * (3 if r['three'] else 2)))
+        shots[r['game_id']].append((r.get('release_idx') if r.get('aligned') else None, r['period'], r['shooter'], p * (3 if r['three'] else 2), (3 if r['three'] else 2) * bool(r['made'])))
     with zipfile.ZipFile(ARCHIVE) as zz:
         bases = sorted(n.rsplit('tracking.jsonl.gz', 1)[0] for n in zz.namelist() if n.endswith('tracking.jsonl.gz'))
     tasks = [(b.rstrip('/').rsplit('/', 1)[1], b, shots.get(b.rstrip('/').rsplit('/', 1)[1], [])) for b in bases]

@@ -474,3 +474,26 @@ knows something the box score does not, dared players should under-produce and r
 - One season.
 - Production is still adjusted association.
 - A handler's screen value depends on teammates beyond the screener and spacers.
+
+## Part D results (2026-12-07; `results/pnr_cov/v3_D.json`)
+
+118 handlers.
+
+| | cross-half Spearman | 95% CI |
+|---|---|---|
+| **respect vs production (primary)** | **+0.01** | −0.13 to +0.15 |
+| respect vs creation (expected points only) | +0.06 | −0.06 to +0.18 |
+| respect vs shot-making | −0.10 | −0.24 to +0.03 |
+
+Split-half reliability:
+- respect 0.57;
+- production 0.05;
+- creation −0.18;
+- shot-making 0.07.
+
+- **Inconclusive.** A handler's screen production does not repeat from one half-season to the other (r 0.05), so it
+  cannot confirm or refute anything. The disagreement list is noise by the protocol's rule (reliability < 0.2) and is
+  not reported as findings.
+- Shot-making leans the way an informed league predicts (dared handlers make less than expected), but the CI spans 0.
+- **What this shows:** within one season, how defences guard a player (respect) is measurable and stable. What his
+  screens produce is not. Tracking reads the league's judgement far more reliably than it reads outcomes.

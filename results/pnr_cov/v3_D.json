@@ -1,0 +1,231 @@
+{
+ "primary_respect_vs_production": {
+  "handlers": 118,
+  "rho": 0.009,
+  "ci": [
+   -0.127,
+   0.152
+  ]
+ },
+ "respect_vs_creation": {
+  "handlers": 118,
+  "rho": 0.055,
+  "ci": [
+   -0.064,
+   0.176
+  ]
+ },
+ "respect_vs_shotmaking": {
+  "handlers": 118,
+  "rho": -0.103,
+  "ci": [
+   -0.235,
+   0.025
+  ]
+ },
+ "split_half_respect": 0.573,
+ "split_half_prod": 0.052,
+ "split_half_create": -0.176,
+ "split_half_make": 0.072,
+ "list_shown": false,
+ "dared_and_overproducing": [
+  {
+   "n": 325,
+   "respect_ft": 0.4,
+   "prod_per100": 6.99,
+   "name": "Collin Gillespie"
+  },
+  {
+   "n": 190,
+   "respect_ft": 0.67,
+   "prod_per100": 5.55,
+   "name": "Paolo Banchero"
+  },
+  {
+   "n": 211,
+   "respect_ft": 0.25,
+   "prod_per100": 4.83,
+   "name": "Bones Hyland"
+  },
+  {
+   "n": 118,
+   "respect_ft": 0.4,
+   "prod_per100": 3.92,
+   "name": "Ty Jerome"
+  },
+  {
+   "n": 105,
+   "respect_ft": 0.27,
+   "prod_per100": 3.5,
+   "name": "Devin Carter"
+  },
+  {
+   "n": 141,
+   "respect_ft": 0.34,
+   "prod_per100": 3.44,
+   "name": "Brandon Williams"
+  },
+  {
+   "n": 145,
+   "respect_ft": 0.23,
+   "prod_per100": 2.83,
+   "name": "Scottie Barnes"
+  },
+  {
+   "n": 244,
+   "respect_ft": 0.52,
+   "prod_per100": 1.72,
+   "name": "Brandon Miller"
+  }
+ ],
+ "respected_and_underproducing": [
+  {
+   "n": 130,
+   "respect_ft": -0.24,
+   "prod_per100": -7.7,
+   "name": "Isaiah Joe"
+  },
+  {
+   "n": 184,
+   "respect_ft": -0.24,
+   "prod_per100": -6.29,
+   "name": "Walter Clayton Jr."
+  },
+  {
+   "n": 307,
+   "respect_ft": -0.25,
+   "prod_per100": -5.16,
+   "name": "Jose Alvarado"
+  },
+  {
+   "n": 194,
+   "respect_ft": -0.45,
+   "prod_per100": -3.15,
+   "name": "Ajay Mitchell"
+  },
+  {
+   "n": 286,
+   "respect_ft": -0.34,
+   "prod_per100": -2.72,
+   "name": "Jaylen Brown"
+  },
+  {
+   "n": 117,
+   "respect_ft": -0.6,
+   "prod_per100": -2.35,
+   "name": "Josh Hart"
+  },
+  {
+   "n": 314,
+   "respect_ft": -0.58,
+   "prod_per100": -2.0,
+   "name": "Ryan Rollins"
+  },
+  {
+   "n": 347,
+   "respect_ft": -0.32,
+   "prod_per100": -1.8,
+   "name": "Luka Doncic"
+  }
+ ],
+ "dared_and_underproducing": [
+  {
+   "n": 182,
+   "respect_ft": 0.55,
+   "prod_per100": -6.14,
+   "name": "Will Riley"
+  },
+  {
+   "n": 127,
+   "respect_ft": 0.33,
+   "prod_per100": -5.53,
+   "name": "Russell Westbrook"
+  },
+  {
+   "n": 250,
+   "respect_ft": 0.3,
+   "prod_per100": -3.96,
+   "name": "Jalen Suggs"
+  },
+  {
+   "n": 192,
+   "respect_ft": 0.22,
+   "prod_per100": -3.73,
+   "name": "Grayson Allen"
+  },
+  {
+   "n": 341,
+   "respect_ft": 0.26,
+   "prod_per100": -3.72,
+   "name": "Jalen Green"
+  },
+  {
+   "n": 138,
+   "respect_ft": 0.22,
+   "prod_per100": -3.47,
+   "name": "Collin Sexton"
+  },
+  {
+   "n": 175,
+   "respect_ft": 0.54,
+   "prod_per100": -2.39,
+   "name": "Immanuel Quickley"
+  },
+  {
+   "n": 149,
+   "respect_ft": 0.29,
+   "prod_per100": -1.67,
+   "name": "Dejounte Murray"
+  }
+ ],
+ "respected_and_overproducing": [
+  {
+   "n": 229,
+   "respect_ft": -0.53,
+   "prod_per100": 6.45,
+   "name": "Mikal Bridges"
+  },
+  {
+   "n": 152,
+   "respect_ft": -0.39,
+   "prod_per100": 6.11,
+   "name": "Jared McCain"
+  },
+  {
+   "n": 156,
+   "respect_ft": -0.86,
+   "prod_per100": 5.68,
+   "name": "Paul George"
+  },
+  {
+   "n": 335,
+   "respect_ft": -0.32,
+   "prod_per100": 3.82,
+   "name": "Jrue Holiday"
+  },
+  {
+   "n": 137,
+   "respect_ft": -0.23,
+   "prod_per100": 3.63,
+   "name": "T.J. McConnell"
+  },
+  {
+   "n": 114,
+   "respect_ft": -0.26,
+   "prod_per100": 3.1,
+   "name": "Cam Thomas"
+  },
+  {
+   "n": 258,
+   "respect_ft": -0.37,
+   "prod_per100": 2.97,
+   "name": "Kevin Durant"
+  },
+  {
+   "n": 222,
+   "respect_ft": -1.01,
+   "prod_per100": 2.68,
+   "name": "Kawhi Leonard"
+  }
+ ]
+}

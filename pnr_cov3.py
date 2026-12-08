@@ -180,5 +180,71 @@ def B():
     print(json.dumps(res['off_model'], indent=1))
 
 
+def _fe_resid(d, X, y, fe):
+    G = fe_codes(d, fe); R = demean(np.column_stack([X, y]), G)
+    b = np.linalg.lstsq(R[:, :-1], R[:, -1], rcond=None)[0]
+    return R[:, -1] - R[:, :-1] @ b
+
+
+def _per(d):
+    return [((d.period == p) if p < 5 else (d.period >= 5)).astype(float).values for p in (2, 3, 4, 5)]
+
+
+def D_():
+    df = load(); df = df[df.depth_c.notna()].reset_index(drop=True)
+    own = (df.shooter == df.handler) & df.shot_pts.notna() & (df.short_kind == 'shot')
+    df['real'] = np.where(own, df.shot_pts, df.short)
+    df['make'] = np.where(own, df.shot_pts - df.shot_xpts, np.nan)
+    df['half'] = df.gid.str[-5:].astype(int) % 2
+    n = df.groupby('handler').size(); H_ = n[n >= 100].index
+    zc = lambda d, cols: [z(d, c).values for c in cols]
+
+    def measures(d):
+        Xd = np.column_stack(zc(d, O + CTRL) + _per(d))
+        resp = pd.Series(_fe_resid(d, Xd, d.depth_c.values, ['ds', 'dteam']), index=d.index).groupby(d.handler).mean()
+        out = {'respect': resp}
+        for yn in ('real', 'short'):
+            dd = d[d[yn].notna()]
+            Xv = np.column_stack(zc(dd, ['depth_c', 'attach_c', 'tag_c'] + O + CTRL) + _per(dd))
+            out['prod' if yn == 'real' else 'create'] = pd.Series(_fe_resid(dd, Xv, dd[yn].values, ['dh', 'ds', 'screener', 'dtg']),
+                                                                    index=dd.index).groupby(dd.handler).mean()
+        out['make'] = d.groupby('handler').make.mean()
+        return out
+    M = [measures(df[df.half == h].reset_index(drop=True)) for h in (0, 1)]
+    rng = np.random.default_rng(0)
+
+    def cross(a, b):
+        idx = [p for p in H_ if all(p in M[h][k].index and np.isfinite(M[h][k][p]) for h in (0, 1) for k in (a, b))]
+        x0, y1 = M[0][a][idx].values, M[1][b][idx].values; x1, y0 = M[1][a][idx].values, M[0][b][idx].values
+        f = lambda s: (stats.spearmanr(x0[s], y1[s])[0] + stats.spearmanr(x1[s], y0[s])[0]) / 2
+        bs = [f(rng.integers(0, len(idx), len(idx))) for _ in range(2000)]
+        return dict(handlers=len(idx), rho=round(float(f(np.arange(len(idx)))), 3), ci=np.percentile(bs, [2.5, 97.5]).round(3).tolist())
+    res = dict(primary_respect_vs_production=cross('respect', 'prod'), respect_vs_creation=cross('respect', 'create'),
+               respect_vs_shotmaking=cross('respect', 'make'))
+    for k in ('respect', 'prod', 'create', 'make'):
+        idx = [p for p in H_ if all(p in M[h][k].index and np.isfinite(M[h][k][p]) for h in (0, 1))]
+        res[f'split_half_{k}'] = round(float(np.corrcoef(M[0][k][idx], M[1][k][idx])[0, 1]), 3)
+    # full-data list
+    full = df.copy()
+    Xd = np.column_stack(zc(full, O + CTRL) + _per(full))
+    full['rd'] = _fe_resid(full, Xd, full.depth_c.values, ['ds', 'dteam'])
+    dd = full[full.real.notna()].copy()
+    Xv = np.column_stack(zc(dd, ['depth_c', 'attach_c', 'tag_c'] + O + CTRL) + _per(dd))
+    dd['rp'] = _fe_resid(dd, Xv, dd.real.values, ['dh', 'ds', 'screener', 'dtg'])
+    g1, g2 = full.groupby('handler').rd, dd.groupby('handler').rp
+    T_ = pd.DataFrame({'n': n, 'respect_ft': g1.sum() / (g1.size() + 50), 'prod_per100': 100 * g2.sum() / (g2.size() + 100)}).loc[H_]
+    names_ = {}
+    for v in pickle.load(open(ROOT / 'results/embed/player_games.pkl', 'rb')).values():
+        names_.update(v['players'])
+    T_['name'] = [names_.get(int(p), str(p)) for p in T_.index]
+    q = T_.respect_ft.quantile([0.25, 0.75]).values
+    res['list_shown'] = res['split_half_prod'] >= 0.2
+    res['dared_and_overproducing'] = T_[T_.respect_ft >= q[1]].sort_values('prod_per100', ascending=False).head(8).round(2).to_dict('records')
+    res['respected_and_underproducing'] = T_[T_.respect_ft <= q[0]].sort_values('prod_per100').head(8).round(2).to_dict('records')
+    res['dared_and_underproducing'] = T_[T_.respect_ft >= q[1]].sort_values('prod_per100').head(8).round(2).to_dict('records')
+    res['respected_and_overproducing'] = T_[T_.respect_ft <= q[0]].sort_values('prod_per100', ascending=False).head(8).round(2).to_dict('records')
+    json.dump(res, open(OUT / 'v3_D.json', 'w'), indent=1); print(json.dumps(res, indent=1))
+
+
 if __name__ == '__main__':
-    {'checks': checks, 'A': A, 'B': B}[sys.argv[1]]()
+    {'checks': checks, 'A': A, 'B': B, 'D': D_}[sys.argv[1]]()
