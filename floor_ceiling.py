@@ -275,6 +275,24 @@ def partE():
     nc.jdump(out, OUT / 'partE.json'); print(json.dumps(out, indent=1))
 
 
+def partB2():
+    """Correction: the O x D term cancels in the margin; margin-relevant combination is gamma_O - gamma_D."""
+    Dt, R = rows()
+    y = np.array([r['y'] for r in R]); w = np.array([r['w'] for r in R]); pred = np.array([r['pred'] for r in R]); home = np.array([r['home'] for r in R])
+    blk = np.array([r['block'] for r in R])
+    QO = np.array([r['QO'] for r in R]); QD = np.array([r['QD'] for r in R]); zO, zD = (QO - QO.mean()) / QO.std(), (QD - QD.mean()) / QD.std()
+    X = {'protocol': np.column_stack([np.ones(len(y)), pred, home, zO ** 2, zD ** 2]),
+         'opponent_interaction': np.column_stack([np.ones(len(y)), pred, home, zO ** 2, zD ** 2, zO * zD])}
+    rng = np.random.default_rng(0); ub = np.unique(blk); out = {'z_sd': float(QO.std()), 'z_mean': float(QO.mean())}
+    for name, M in X.items():
+        b = wls(M, y, w); d = []
+        for _ in range(2000):
+            pick = rng.choice(ub, len(ub)); m = np.concatenate([np.flatnonzero(blk == u) for u in pick]); bb = wls(M[m], y[m], w[m]); d.append(bb[3] - bb[4])
+        out[name] = dict(gO_minus_gD=round(float(b[3] - b[4]), 3), ci=np.percentile(d, [2.5, 97.5]).round(3).tolist(),
+                         gO=round(float(b[3]), 3), gD=round(float(b[4]), 3), OxD=round(float(b[5]), 3) if len(b) > 5 else None)
+    nc.jdump(out, OUT / 'partB2.json'); print(json.dumps(out, indent=1))
+
+
 if __name__ == '__main__':
     import sys
-    {'D': partD, 'E': partE}.get((sys.argv[1:] or ['main'])[0], main)()
+    {'D': partD, 'E': partE, 'B2': partB2}.get((sys.argv[1:] or ['main'])[0], main)()
