@@ -70,3 +70,19 @@ There are 56 players with ≥ 50 information-window screens and ≥ 50 outcome-w
   informative.
 - **Reading:** both coverage measures lean the right way by about 1 point of 3P% per SD, with 56 players and 2.5
   months of outcome. Not established.
+
+---
+
+## Test 2: 2025-26 respect → 2026-27 shooting — protocol (recorded 2026-12-08, before any Test 2 result)
+
+- **Respect:** the same model and shrinkage as above, fit on all 2025-26 regular-season tracked screens
+  (2026-01-19 to 2026-04-12).
+- **Baseline:** box-score shooting over the 2025-26 regular season (shrunk 3P%, 3PA per 36, shrunk FT%; the same
+  shrinkage).
+- **Outcome:** 3P% in 2026-27 games from 2026-10-20 to 2026-11-26 (before the holdout date), weighted by 3PA.
+- **Players:** ≥ 50 screens as handler in 2025-26 and ≥ 40 3PA in the outcome window.
+- **Primary:** the depth-respect coefficient. The predicted sign is negative. Pass if the player-bootstrap CI is
+  entirely below 0.
+- **Secondary:** attachment respect, also predicted **negative** (looser = less respect = worse later shooting);
+  leave-one-out error change.
+- The new season gives the box score a full season of the player's shooting, so this is a harder test than Test 1.
