@@ -194,3 +194,55 @@ do not carry offensive impact the box score lacks. The next version needs **lear
 (cut, roll, pop, pass to j), estimate what actually happens when players take it from similar states: did the ball
 arrive, and the expected value of what followed. Then calibrate each against realised outcomes (G1 per option type)
 before scoring decisions.
+
+---
+
+# Decisions v2: learned action values — protocol (recorded 2026-12-08, before any v2 result)
+
+## Change
+
+The idealised option values ("if he caught it here, now") are replaced by **learned action values**
+Q(state, action) = E[what the possession is worth 3 s later | state, action].
+- They are learned from what actually followed when players took that action from similar states.
+- They are cross-fitted by game (5 folds), with gradient-boosted regression.
+
+## Outcome Y (realised value of the action)
+
+- The calibrated cross-fit EPV v3 at t + 3 s in the same possession.
+- If the possession ends before t + 3 s, its points.
+- Otherwise missing.
+- **Exception:** for screens, the v3 `short` outcome (as PNR_COVERAGE v3).
+
+## State features and actions
+
+| decision | state (at the decision frame) | actions |
+|---|---|---|
+| cut | his rim distance, three or two, nearest-defender distance, own defender goal-side margin (rim(player) − rim(defender)), help at the rim (dhelp), the holder's rim distance and nearest-defender distance, shot clock | cut / stay |
+| screener | contact and +0.4 s geometry (depth, gap, attach, tag), roll_d1, pop_d1, his own spot (rim distance, nearest defender), screener 3PA/36 and AST/36, handler three threat and FTA/36 | roll / pop / stay |
+| pass target | per option: receiver rim distance, three or two, nearest-defender distance, lane (interior), receiver 3PA/36, shrunk 3P% and FTA/36 | which teammate |
+| shot vs pass | shoot = the full shot model's expected points; pass to j = the pass-target Q at the release frame | shoot / pass to j |
+
+- Box skills come from 2025-26 regular-season box scores, shrunk as before.
+- **Pass Q** is fit on the chosen option's outcome, so options are compared through their features.
+
+## Overlap
+
+- A non-chosen action counts only if its cross-fitted propensity is ≥ 0.02. For passes, that is the option's
+  probability of being chosen, from a classifier on option features.
+- Otherwise it is excluded from the max.
+- The share excluded is reported.
+
+## DQ and gates
+
+- DQ = Q(chosen) − max over available actions of Q.
+- **G1 (now per action type):** the cross-fitted Q against realised Y in deciles, for each action separately. The
+  slope must be within 0.8–1.2 for every action of a decision type, or that type's DQ is not scored.
+- **G2 and G3** as before (split-half ≥ 0.5; partial correlation with DUNCAN-2 offense given box role, CI > 0).
+- Role-relative lists as before.
+
+## Limits
+
+- Players choose actions using information the state does not have, so the Q of an action is the value when players
+  *chose* it, which flatters rare actions.
+- Overlap trimming limits this but does not remove it.
+- DQ stays a decision index.
