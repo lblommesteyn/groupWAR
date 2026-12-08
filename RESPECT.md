@@ -50,3 +50,23 @@ knows something about shooting that the box score does not yet show.
 - A coefficient that passes means the league's coverage carried information that box shooting did not. It does not
   show why: it could be scouting, injury knowledge, or shot types the box score mixes together.
 - One season; the outcome window is about 2.5 months.
+
+## Results (2026-12-08; `results/pnr_cov/respect.json`)
+
+There are 56 players with ≥ 50 information-window screens and ≥ 50 outcome-window 3PA.
+
+| respect measure | later 3P%, percentage points per SD of respect | 95% CI | held-out error change |
+|---|---|---|---|
+| **depth (primary)** | **−0.9** | −2.5 to +0.6 | +0.00004 (−0.00019 to +0.00031) |
+| attachment | −1.3 | −2.7 to +0.1 | −0.00008 (−0.00047 to +0.00032) |
+
+- **The primary fails:** the CI spans 0. The sign is the predicted one: players dropped deeper than their box
+  shooting predicts shot about 1 point worse from three afterwards.
+- **Attachment:** the protocol's stated sign ("positive") was a mistake in writing. A looser on-ball defender is less
+  respect, which predicts *worse* later shooting, a negative coefficient, the same logic as depth. The estimate is
+  −1.3, consistent with the logical direction, but its CI spans 0. This is recorded as the error it is, not as a pass.
+- **Pull-up made minus expected (22 players):** −1.1 per SD, CI −5.8 to +2.5.
+- **Regular season and play-in only:** 5 players qualify (the regular season ended 12 April), so this test is not
+  informative.
+- **Reading:** both coverage measures lean the right way by about 1 point of 3P% per SD, with 56 players and 2.5
+  months of outcome. Not established.
