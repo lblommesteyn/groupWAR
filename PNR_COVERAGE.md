@@ -1,0 +1,105 @@
+# Pick-and-roll coverage: which coverage to play against which handler — protocol (recorded 2026-12-07, before any result)
+
+## Question
+
+A decision rule a coach could use: **given the ball handler's type and the screener's type, which ball-screen
+coverage (drop, switch, show, blitz) gives up the fewest points?** It is learnt from tracking, which the box score
+and stint data cannot see, and scored on possessions the rule never saw.
+
+Two claims are tested:
+- **A, the rule beats what teams did:** following the rule gives up fewer points per screen than the coverages
+  teams actually played.
+- **B, the interaction is real:** a rule that depends on handler and screener type beats the best single coverage
+  played against everyone. B is the claim that matters: it says the right coverage depends on who you are guarding.
+
+## Data
+
+- **Screens:** `pnr.py` events (`results/pnr/events.pkl`, code unchanged), 27,860 ball screens in 644 tracked
+  2025-26 games. Each has the handler, screener, the two defenders, the screen location, the coverage label and the
+  possession's points.
+- **Coverage labels** come from `pnr.py`'s rules, applied 0.2–1.6 s after the screen while the handler keeps the ball:
+  - blitz (both defenders on the handler);
+  - switch (the screener's man takes the handler);
+  - drop (the screener's man stays deep);
+  - show (he steps up, then recovers);
+  - soft (anything in between, treated as a label, never recommended).
+- **Outcome Y:** points scored on the possession containing the screen (0–4). Screens without a matched possession
+  (1.5%) are dropped.
+- **Box scores:** `results/latent/gamelogs.parquet`, only games before each window starts.
+
+## Windows
+
+| stage | screens from | used for |
+|---|---|---|
+| train | regular season 2026-01-19 to 2026-03-31 | types' thresholds, outcome model, propensity model, the rule |
+| dev test | 2026-04-01 to 2026-06-13 (regular season, play-in, playoffs) | first held-out check, reported, no changes after |
+| confirm | 2026-27 CourtSketch archive, 2026-10-20 to 2026-11-22 (247 games) | the claim |
+
+- **The confirm stage** needs `shot_align`, `epv_data`, `holes`, `matchups` and `pnr` run on the 2026-27 archive with
+  code unchanged except the archive path. The port's checks (screens per game, coverage shares, possession points per
+  game against the final score) are recorded here before its outcomes are read.
+- **The rule for the confirm stage** is refit on all of 2025-26 (train plus dev) with the same recipe and the
+  thresholds frozen from train.
+- No game on or after 2026-11-27 is used.
+
+## Types (fixed from box scores, before any outcome)
+
+- **Handler.** Regular-season box scores in the 365 days before the window starts; players with at least 500 minutes.
+  - Three threat = 3PA per 36 × shrunk 3P%, with (3PM + 150 × league 3P%) / (3PA + 150).
+  - Rim pressure = FTA per 36.
+  - "Shooter" and "driver" mean above the median among handlers with at least 100 training screens. That gives four
+    types: shooter-driver, shooter, driver, neither.
+  - Handlers under 500 minutes are typed "unknown". The rule plays drop against them.
+- **Screener.** "Popper" means 3PA per 36 above the median among screeners with at least 100 training screens; otherwise
+  "roller". Screeners under 500 minutes count as rollers.
+- That gives 8 cells (4 handler types × 2 screener types). Thresholds are computed once on the train window and then
+  frozen.
+
+## Models (train window only)
+
+- **Outcome model m(c, x).** Ridge (λ = 10) of Y on:
+  - cell × coverage indicators (40);
+  - handler, offense-team and defense-team indicators;
+  - five bins of the screen's distance from the rim.
+- **Propensity e(c | x).** Multinomial logistic (C = 1) over the 5 labels on:
+  - the cell;
+  - the screener's defender's training coverage shares (shrunk to the league with k = 30);
+  - the defending team's training coverage shares (k = 100);
+  - the rim-distance bin.
+  - e is clipped below at 0.02.
+- **Rule π.** For each cell, the coverage in {drop, switch, show, blitz} with the lowest fitted cell × coverage effect,
+  among coverages with at least 100 training screens in that cell. If none qualifies, drop.
+- **Best single coverage.** The coverage with the lowest train-window mean of m(c, x) over all train screens.
+
+## Scoring (held-out windows)
+
+- **Policy value**, doubly robust: ψ_i = m(π_i, x_i) + 1[c_i = π_i] / e_i(π_i) × (Y_i − m(c_i, x_i)).
+  V(π) = mean ψ, and V(observed) = mean Y.
+- **A** = V(π) − V(observed). **B** = V(π) − V(best single coverage).
+- Both are in points per 100 screens, with a game-cluster bootstrap (2,000 draws, seed 0, models held fixed) and Holm
+  correction over A and B.
+- **A pass** means the Holm-adjusted p < 0.05 with the CI entirely below 0. The claim is made on the confirm stage only.
+  The dev test is reported as it comes.
+- **Also reported:** the decision table (cell × coverage: n and adjusted points per screen with CIs), the rule itself,
+  the share of screens where teams already played the rule's coverage, and the effective sample size of the matched
+  screens.
+
+## What a result means
+
+- **B passes:** which coverage works depends on the handler and screener, and the rule says how. That is a decision
+  rule from tracking that stint data could not give.
+- **B fails but A passes:** one coverage is simply better (or teams under-use it). That is useful, but it is not an
+  interaction.
+- **Neither passes:** at this sample, coverage choice by type does not measurably change points.
+- **Not claimed:**
+  - Causality beyond the measured confounders. Teams choose coverage on things we do not see (game plan, personnel
+    health).
+  - That the labels are right. They are rule-based, not checked by people. The label is read while the handler still
+    has the ball, so a coverage that forces a quick pass may be labelled differently from one that does not.
+  - Anything about individual defenders.
+
+## Expected size
+
+A typical screen-possession is worth about 0.98 points. Coverage averages differ by up to about 0.09 points before
+adjustment (blitz 0.91, switch 1.00). A real type-dependent gain of 2–4 points per 100 screens is plausible. The
+confirm stage (about 10,000 screens) can detect roughly 4 or more.
