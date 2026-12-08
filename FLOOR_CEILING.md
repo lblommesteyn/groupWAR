@@ -223,3 +223,27 @@ squares on the base residual.
   - shot_dq, pass_dq → ceiling (+): better decisions fit good teammates;
   - cut_dq → ceiling (+);
   - respect → floor (−): defences key on a handler who carries a weak team.
+
+## Part E results (pilot; 2026-12-08; `results/floor_ceiling/partE.json`)
+
+- **Data:** 63,284 stint-sides in 2025-26. Players with each trait: gravity 326, shot_dq 214, cut_dq 524, pass_dq 380,
+  respect 181.
+- **Pilot primary fails.** Adding the tracking terms to the box terms changes held-out weighted MSE by −0.52
+  (CI −1.93 to +0.94) on a base of 4,529.
+
+Net γ, points per 100 per SD of trait per SD of teammate quality:
+
+| trait | net (95% CI) | predicted | direction |
+|---|---|---|---|
+| gravity | −0.01 (−0.36, +0.31) | ceiling | none |
+| shot_dq | −0.31 (−0.69, +0.12) | ceiling | opposite (floor) |
+| cut_dq | +0.07 (−0.40, +0.50) | ceiling | same, tiny |
+| pass_dq | −0.21 (−0.48, +0.07) | ceiling | opposite (floor) |
+| respect | −0.12 (−0.51, +0.27) | floor | same |
+
+- **Nothing is established.** Gravity, the most plausible ceiling skill, shows no lean at all.
+- The two decision-quality traits lean *floor*, opposite to the prediction: players who pick the better option add
+  slightly more with weak teammates.
+- On the same 2025-26 rows the box terms are also inconclusive (usage −0.25, CI −1.07 to +0.58). One season is too
+  little for these terms, as the protocol expected.
+- The claim waits for the rerun with 2026-27 tracking.
