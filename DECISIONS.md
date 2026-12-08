@@ -90,3 +90,60 @@ an open lane.
 - **Only after box role is removed** do better decisions go with more offensive impact, and that link is modest.
 - The raw list must not be read as "bad decision-makers". A role-relative version (DQ against players of the same
   usage) is the usable one.
+
+---
+
+## Parts 2–4: passes, cuts, screens — protocol (recorded 2026-12-08, before any Part 2–4 result)
+
+**Shared:**
+- **Data:** half-court frames at 5 Hz (`results/holes`, offense attacking +x, hoop at (41.75, 0)), defender
+  assignments (`results/matchups`), and regular-season and playoff games of 2025-26.
+- **Value:** g from Part 1 (the catch-and-shoot make model on distance, three or two, and nearest-defender distance),
+  refit on all catch-and-shoot shots. Value of a spot = (2 or 3) × g.
+- **The gates (G1–G3) are as in the framework.** G1 for parts that reuse g is Part 1's calibration.
+- **G3 is also run role-relative.** DQ is first residualised on FGA/36, AST/36, TOV/36 and eFG%, and that residual
+  is reported for each player.
+
+### Part 2: passes
+
+- **Decision point:** every completed pass. The holder changes from A to a teammate B in the same possession, with
+  ≤ 2 s between A's last frame and B's first. It is scored at A's last frame.
+- **Options:** each of A's four teammates j, valued at that frame at j's spot with j's nearest-defender distance.
+  An option is available if no defender is within 3 ft of the lane A → j.
+- **DQ** = V(B) − max(V(B), best available V(j)).
+- **Players:** passers with ≥ 100 passes.
+
+### Part 3: cuts
+
+- **Decision point:** every 1 s, each off-ball offensive player who is ≥ 15 ft from the rim and outside the paint, with
+  the ball held by a teammate ≥ 17 ft from the rim.
+- **Options:**
+  - **stay:** the value at his spot now;
+  - **cut:** 2 × g at a point 4 ft in front of the rim, using the distance from that point to the nearest defender
+    other than the ball handler's (help at the rim).
+- **Chosen = cut** if within 1.2 s his rim distance falls by ≥ 8 ft at a mean speed ≥ 10 ft/s; otherwise stay.
+- **DQ** = V(chosen) − max(V(stay), V(cut)).
+- **Players:** ≥ 100 decision points.
+
+### Part 4: screener action
+
+- **Decision point:** every v3 ball screen (pnr_v3), scored at t0 + 0.4 s.
+- **Options:**
+  - **roll:** 2 × g at 4 ft in front of the rim, nearest defender other than DH;
+  - **pop:** the screener's spot projected to 24 ft from the hoop along the hoop → screener line; 3 × g with the
+    nearest-defender distance to that spot;
+  - **stay:** the screener's own spot and value.
+- **Chosen:** pnr.py's rule over the 1.6 s after t0 (roll: rim distance falls ≥ 8 ft and ends < 15 ft; pop: ends
+  ≥ 20 ft; otherwise stay).
+- **DQ** = V(chosen) − max of the three.
+- **Players:** screeners with ≥ 100 screens.
+
+### Not run now
+
+- **Rebounds** (crash vs get back) needs each rebound's rebounder from play-by-play joined to the frames.
+- **Presses** need full-court frames, which the half-court frames exclude.
+
+Both get their own definitions before they run.
+
+**Limits:** every option value is an idealised "if he caught it here, now" value. Defender reactions, timing and
+skills other than catch-and-shoot are not modelled, so DQ is a decision index, not points lost.
