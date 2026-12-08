@@ -61,23 +61,21 @@ def save(fig, name, S):
 def reliability(st):
     rows = [('Shot vs pass', 0.89), ('Cut or stay', 0.81), ('Gravity', 0.77), ('Pass target', 0.65), ('Respect', 0.57),
             ('Shot-making', 0.21), ('Floor/ceiling slope', 0.08)]
-    S, fig, ax = setup(st, (6.4, 3.6)); fig.subplots_adjust(top=0.84)
+    S, fig, ax = setup(st, (6.4, 3.6)); fig.subplots_adjust(top=0.9)
     y = np.arange(len(rows))[::-1]
     for yi, (lab, v) in zip(y, rows):
         hi = lab.startswith('Floor')
         ax.barh(yi, v, height=0.62, color=S['ink'] if hi else S['grey'], edgecolor=S['bg'], linewidth=2)
         ax.text(v + 0.02, yi, f'{v:.2f}', va='center', fontsize=9.5, color=S['ink'], fontweight='bold' if hi else 'normal')
     ax.axvline(0.5, color=S['ink2'], lw=0.9, ls=(0, (3, 3)))
-    ax.set_yticks(y); ax.set_yticklabels([r[0] for r in rows]); ax.set_xlim(0, 1); ax.set_xlabel('Split-half reliability  (0 = pure noise, 1 = perfectly repeatable)')
+    ax.set_yticks(y); ax.set_yticklabels([r[0] for r in rows]); ax.set_xlim(0, 1); ax.set_xlabel('Split-half reliability  (0 = noise, 1 = stable)')
     ax.text(0.51, len(rows) - 0.45, 'usable ≥ 0.5', fontsize=8.5, color=S['ink2'], va='bottom')
-    style_axes(ax, S); title(fig, S, st, 'Floor/ceiling isn’t a measurable trait',
-          'Each player\'s number measured twice: odd games vs even games.\nIf the two halves agree, it\'s a real trait. If not, it\'s noise.',
-          'Floor/ceiling slope = how much a player\'s impact changes as teammates get better. Players with 3,000+ possessions in each half.'); save(fig, f'reliability_{st}.png', S)
+    style_axes(ax, S); title(fig, S, st, 'Floor/ceiling isn’t a measurable trait', "Does a player's number repeat in odd vs even games?"); save(fig, f'reliability_{st}.png', S)
 
 
 def forest_chart(st, data, labels, name, ttl, xlabel, sub=None, note=None):
     keys = sorted(data, key=lambda k: data[k]['net'], reverse=True)
-    S, fig, ax = setup(st, (6.4, 0.42 * len(keys) + 1.4)); fig.subplots_adjust(top=1 - 0.75 / (0.42 * len(keys) + 1.4))
+    S, fig, ax = setup(st, (6.4, 0.42 * len(keys) + 1.4)); fig.subplots_adjust(top=1 - 0.4 / (0.42 * len(keys) + 1.4))
     y = np.arange(len(keys))[::-1]
     ax.axvline(0, color=S['base'], lw=1.1, zorder=1)
     for yi, k in zip(y, keys):
@@ -98,17 +96,13 @@ def skills(st):
     d = json.load(open(R / 'partD.json'))['gamma']
     lab = {'usage': 'Usage', 'ast': 'Assists', 'fg3a': '3PA', 'fta': 'FTA', 'fg3p': '3P%', 'dreb': 'Def. rebounds', 'blk': 'Blocks',
            'stl': 'Steals', 'oreb': 'Off. rebounds', 'tov': 'Turnovers'}
-    forest_chart(st, d, lab, 'skills', 'Usage is a floor skill', 'Extra net pts/100 when a good player is 1 SD higher in this skill',
-                 'Does a skill make a good player add MORE than expected (ceiling)\nor LESS than expected (floor) once lineups are already strong?',
-                 'Dot = estimate, line = 95% CI. Filled = CI excludes 0. "Expected" = additive lineup model. Box-score skills.')
+    forest_chart(st, d, lab, 'skills', 'Usage is a floor skill', 'Extra net pts/100 when a good player is 1 SD higher in this skill', 'Left: adds less in strong lineups. Right: adds more.')
 
 
 def tracking(st):
     d = json.load(open(R / 'partE.json'))['tracking_gamma']
     lab = {'gravity': 'Gravity', 'shot_dq': 'Shot vs pass', 'cut_dq': 'Cut or stay', 'pass_dq': 'Pass target', 'respect': 'Respect'}
-    forest_chart(st, d, lab, 'tracking', 'Tracking traits: no signal yet', 'Extra net pts/100 when a good player is 1 SD higher in this trait',
-                 'Same test using player-tracking traits (2025-26 only).\nEvery line crosses 0: one season is not enough to tell.',
-                 'Gravity = defenders drawn. Shot vs pass, Cut or stay, Pass target = decision quality vs the best option. Respect = how tightly guarded.')
+    forest_chart(st, d, lab, 'tracking', 'Tracking traits: no signal yet', 'Extra net pts/100 when a good player is 1 SD higher in this trait', 'Same test with tracking traits. All cross zero.')
 
 
 def lineups(st):
@@ -134,9 +128,7 @@ def lineups(st):
     style_axes(ax2, S)
     if S['grid_axis']:
         ax2.grid(axis='both', color=S['grid'], lw=0.7)
-    title(fig, S, st, 'Matchups change scoring, not margins',
-          '"Additive" = just add up the 10 players\' ratings. Left: good offense vs good defense scores less than that adds up to.\nRight: but it hits both teams\' scoring, so the net margin barely moves (grey = 95% CI, includes 0).',
-          'SD = standard deviations of lineup quality. 1 SD ≈ a lineup 5.6 pts/100 better than average.'); save(fig, f'lineups_{st}.png', S)
+    title(fig, S, st, 'Matchups change scoring, not margins', 'Good O vs good D scores less, but the net margin barely moves.'); save(fig, f'lineups_{st}.png', S)
 
 
 def sheet(chart):
