@@ -359,3 +359,62 @@ It gets its own protocol after A and B.
 screener, so "tag" (nearest defender other than DS to S) measured the screen, not help. Its median was 2.1 ft for
 every label. Tag now excludes both DS and DH. v2's tag had the same flaw at t0 + 0.4 s; its tag results should be
 read as "on-ball defender near the screener".
+
+## v3 results (2026-12-07; `results/pnr_cov/v3_A.json`, `v3_B.json`)
+
+**Input checks:**
+- 36,295 screens in 638 games (56.9 per game, against pnr.py's 43). The ball-holding requirement had dropped about
+  a quarter of screens.
+- The short outcome comes from a shot 30% of the time, from the possession ending 22%, and from EPV 48%. It is missing
+  for 11% (no EPV frame).
+- Its SD is 0.58, against 1.20 for possession points.
+- Note: "ended" also catches shots whose release was not aligned, which then score actual points.
+
+### Part A: interactions with the defenders, team-night, handler and screener fixed
+
+Points per 100 screens per SD × SD:
+
+| | short, contact geometry (primary) | short, pre-contact | possession points |
+|---|---|---|---|
+| H1 depth × handler three (+) | −0.12 (0.35) | −0.44 (0.38) | +0.13 (0.74) |
+| H2 depth × handler rim pressure (−) | −0.08 (0.40) | −0.01 (0.43) | +0.20 (0.78) |
+| H3 depth × handler passing (−) | −0.19 (0.43) | −0.25 (0.46) | −0.08 (0.78) |
+| H4 depth × screener pop (+) | +0.01 (0.40) | −0.41 (0.44) | +0.51 (0.80) |
+
+- **None passes.** None of the other 11 interactions has p < 0.05 on the primary outcome.
+- Held-out, the interaction block makes predictions worse (MSE +0.00035, CI +0.00021 to +0.00048).
+- With half the standard error of v2, each depth interaction is now bounded to about ±0.8 points per 100 screens per
+  SD × SD.
+- **Main effects (primary):** a 1-SD looser on-ball defender at contact costs +1.85 (SE 0.39) per 100 screens. Depth
+  +0.86 (0.43), help distance +0.40 (0.40).
+
+**Reading:** comparing the same defenders on the same night, how deep the big plays pays about the same whatever the
+handler's shooting, driving or passing. That fits teams already setting depth by matchup (an equilibrium). It does not
+show that matchups never matter. Staying attached to the handler is the one clear payoff.
+
+### Part B: Product 1, the league's policy
+
+Feet per SD of each skill, same big and same team:
+
+| | depth (SD 3.2 ft) | on-ball attach (SD 2.0) | help distance (SD 4.6) |
+|---|---|---|---|
+| handler three threat | −0.09 (0.02) | −0.16 (0.01) | +0.29 (0.03) |
+| handler rim pressure | −0.20 (0.02) | −0.01 | −0.08 (0.03) |
+| handler passing | −0.02 (0.02) | +0.01 | −0.01 |
+| screener pop threat | −0.27 (0.02) | +0.01 | +0.02 |
+| screener passing | −0.09 (0.02) | +0.03 (0.01) | +0.20 (0.03) |
+
+- **Signs:**
+  - Against shooters the league plays up slightly, stays tighter on the ball and keeps help at home.
+  - Bigs play higher against popping screeners (as predicted).
+  - Against drivers the big plays *higher*, not deeper (prediction wrong).
+  - Passing barely moves anything.
+- **Size:** all the adjustments are small (tenths of a foot per SD). Most of the variation in coverage is the big, the
+  team and where the handler is.
+- **Off-model handlers:** 118 handlers have ≥ 100 screens. The split-half reliability of residual depth is 0.55, so
+  the pattern is stable.
+  - Guarded higher than their box skills predict: Kawhi Leonard (−1.0 ft), Paul George (−0.9), Josh Hart, Ryan Rollins,
+    Mikal Bridges, Jamal Murray.
+  - Dropped deeper: Jamal Shead (+0.7), Paolo Banchero (+0.7), Will Riley, Immanuel Quickley, Brandon Miller, Josh
+    Giddey.
+  - The offense team is not controlled here, so Leonard and George may partly share a Clippers effect.

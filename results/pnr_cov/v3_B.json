@@ -1,0 +1,290 @@
+{
+ "depth_c": {
+  "policy": {
+   "h_three": {
+    "ft_per_sd": -0.093,
+    "se": 0.019
+   },
+   "h_fta": {
+    "ft_per_sd": -0.2,
+    "se": 0.021
+   },
+   "h_ast": {
+    "ft_per_sd": -0.023,
+    "se": 0.019
+   },
+   "s_pop": {
+    "ft_per_sd": -0.272,
+    "se": 0.021
+   },
+   "s_ast": {
+    "ft_per_sd": -0.085,
+    "se": 0.02
+   },
+   "h_rim0": {
+    "ft_per_sd": 0.848,
+    "se": 0.019
+   },
+   "h_speed0": {
+    "ft_per_sd": -0.151,
+    "se": 0.017
+   },
+   "shot_clock": {
+    "ft_per_sd": 0.235,
+    "se": 0.016
+   },
+   "clutch": {
+    "ft_per_sd": -0.029,
+    "se": 0.018
+   },
+   "margin": {
+    "ft_per_sd": 0.003,
+    "se": 0.02
+   },
+   "spacers": {
+    "ft_per_sd": 0.031,
+    "se": 0.016
+   },
+   "sp_three": {
+    "ft_per_sd": -0.074,
+    "se": 0.019
+   }
+  },
+  "sd": 3.23
+ },
+ "attach_c": {
+  "policy": {
+   "h_three": {
+    "ft_per_sd": -0.162,
+    "se": 0.013
+   },
+   "h_fta": {
+    "ft_per_sd": -0.013,
+    "se": 0.013
+   },
+   "h_ast": {
+    "ft_per_sd": 0.005,
+    "se": 0.012
+   },
+   "s_pop": {
+    "ft_per_sd": 0.013,
+    "se": 0.013
+   },
+   "s_ast": {
+    "ft_per_sd": 0.027,
+    "se": 0.011
+   },
+   "h_rim0": {
+    "ft_per_sd": 0.025,
+    "se": 0.012
+   },
+   "h_speed0": {
+    "ft_per_sd": -0.068,
+    "se": 0.011
+   },
+   "shot_clock": {
+    "ft_per_sd": 0.096,
+    "se": 0.01
+   },
+   "clutch": {
+    "ft_per_sd": -0.019,
+    "se": 0.011
+   },
+   "margin": {
+    "ft_per_sd": -0.011,
+    "se": 0.012
+   },
+   "spacers": {
+    "ft_per_sd": -0.045,
+    "se": 0.011
+   },
+   "sp_three": {
+    "ft_per_sd": 0.044,
+    "se": 0.012
+   }
+  },
+  "sd": 2.02
+ },
+ "tag_c": {
+  "policy": {
+   "h_three": {
+    "ft_per_sd": 0.29,
+    "se": 0.028
+   },
+   "h_fta": {
+    "ft_per_sd": -0.084,
+    "se": 0.03
+   },
+   "h_ast": {
+    "ft_per_sd": -0.009,
+    "se": 0.029
+   },
+   "s_pop": {
+    "ft_per_sd": 0.021,
+    "se": 0.029
+   },
+   "s_ast": {
+    "ft_per_sd": 0.203,
+    "se": 0.028
+   },
+   "h_rim0": {
+    "ft_per_sd": 1.284,
+    "se": 0.029
+   },
+   "h_speed0": {
+    "ft_per_sd": -0.246,
+    "se": 0.024
+   },
+   "shot_clock": {
+    "ft_per_sd": -0.432,
+    "se": 0.024
+   },
+   "clutch": {
+    "ft_per_sd": 0.131,
+    "se": 0.024
+   },
+   "margin": {
+    "ft_per_sd": 0.072,
+    "se": 0.028
+   },
+   "spacers": {
+    "ft_per_sd": -0.825,
+    "se": 0.025
+   },
+   "sp_three": {
+    "ft_per_sd": -0.023,
+    "se": 0.028
+   }
+  },
+  "sd": 4.55
+ },
+ "off_model": {
+  "handlers_100": 118,
+  "split_half_r": 0.549,
+  "stable": true,
+  "guarded_higher": [
+   {
+    "name": "Kawhi Leonard",
+    "n": 222,
+    "shrunk_ft": -1.01
+   },
+   {
+    "name": "Paul George",
+    "n": 156,
+    "shrunk_ft": -0.86
+   },
+   {
+    "name": "Josh Hart",
+    "n": 117,
+    "shrunk_ft": -0.6
+   },
+   {
+    "name": "Ryan Rollins",
+    "n": 314,
+    "shrunk_ft": -0.58
+   },
+   {
+    "name": "Mikal Bridges",
+    "n": 229,
+    "shrunk_ft": -0.53
+   },
+   {
+    "name": "Jamal Murray",
+    "n": 569,
+    "shrunk_ft": -0.51
+   },
+   {
+    "name": "Cason Wallace",
+    "n": 161,
+    "shrunk_ft": -0.47
+   },
+   {
+    "name": "Ajay Mitchell",
+    "n": 194,
+    "shrunk_ft": -0.45
+   },
+   {
+    "name": "Jared McCain",
+    "n": 152,
+    "shrunk_ft": -0.39
+   },
+   {
+    "name": "De'Anthony Melton",
+    "n": 181,
+    "shrunk_ft": -0.39
+   },
+   {
+    "name": "Kevin Durant",
+    "n": 258,
+    "shrunk_ft": -0.37
+   },
+   {
+    "name": "Darius Garland",
+    "n": 171,
+    "shrunk_ft": -0.36
+   }
+  ],
+  "dropped_deeper": [
+   {
+    "name": "Jamal Shead",
+    "n": 204,
+    "shrunk_ft": 0.71
+   },
+   {
+    "name": "Paolo Banchero",
+    "n": 190,
+    "shrunk_ft": 0.67
+   },
+   {
+    "name": "Will Riley",
+    "n": 182,
+    "shrunk_ft": 0.55
+   },
+   {
+    "name": "Immanuel Quickley",
+    "n": 175,
+    "shrunk_ft": 0.54
+   },
+   {
+    "name": "Brandon Miller",
+    "n": 244,
+    "shrunk_ft": 0.52
+   },
+   {
+    "name": "Josh Giddey",
+    "n": 215,
+    "shrunk_ft": 0.46
+   },
+   {
+    "name": "Collin Gillespie",
+    "n": 325,
+    "shrunk_ft": 0.4
+   },
+   {
+    "name": "Ty Jerome",
+    "n": 118,
+    "shrunk_ft": 0.4
+   },
+   {
+    "name": "Dennis Schroder",
+    "n": 311,
+    "shrunk_ft": 0.4
+   },
+   {
+    "name": "Brandon Ingram",
+    "n": 244,
+    "shrunk_ft": 0.38
+   },
+   {
+    "name": "Daniss Jenkins",
+    "n": 331,
+    "shrunk_ft": 0.37
+   },
+   {
+    "name": "RJ Barrett",
+    "n": 205,
+    "shrunk_ft": 0.35
+   }
+  ]
+ }
+}
