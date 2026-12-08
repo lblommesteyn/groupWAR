@@ -183,6 +183,7 @@ def evaluate():
     alt_ok = np.where(C.cut, 1 - pr >= 0.02, pr >= 0.02)
     best = np.where(alt_ok, np.maximum(q_cut, q_stay), q_ch)
     C['dq'] = q_ch - best
+    C[['gid', 'player', 'dq']].to_parquet(OUT / 'dq_cuts.parquet')
     g1 = {'cut': calib(q_ch[C.cut.values], C.y.values[C.cut.values]), 'stay': calib(q_ch[~C.cut.values], C.y.values[~C.cut.values])}
     res['cuts'] = dict(G1=g1, G1_pass=all(0.8 <= v <= 1.2 for v in g1.values()), alt_excluded=round(float(1 - alt_ok.mean()), 3),
                        mean_q_cut_minus_stay=round(float(np.nanmean(q_cut - q_stay)), 4))
@@ -223,6 +224,7 @@ def evaluate():
     dec = pd.DataFrame({'gid': ch.index.get_level_values(0), 'passer': ch.index.get_level_values(3), 'q': ch.q.values, 'y': ch.y.values,
                         'best': best.reindex(ch.index).values})
     dec['dq'] = dec.q - np.maximum(dec.q, dec.best)
+    dec[['gid', 'passer', 'dq']].to_parquet(OUT / 'dq_passes.parquet')
     res['passes'] = dict(G1={'pass': calib(dec.q.values, dec.y.values)}, alt_excluded=round(float(1 - P.avail.mean()), 3))
     res['passes']['G1_pass'] = 0.8 <= res['passes']['G1']['pass'] <= 1.2
     if res['passes']['G1_pass']:
@@ -275,6 +277,7 @@ def shots_fixed():
     (qs,) = cross_q(Xs, S.y.values, folds(S.gid.values), [Xs])
     S['q_shoot'] = qs; S['bp'] = [bp.get((g_, e_), -np.inf) for g_, e_ in zip(S.gid, S.event_id)]
     S['dq'] = S.q_shoot - np.maximum(S.q_shoot, S.bp)
+    S[['gid', 'shooter', 'dq']].to_parquet(OUT / 'dq_shots.parquet')
     res = dict(shots_tracked=int(len(F)), matched_with_outcome=int(len(S)), G1_shoot=calib(S.q_shoot.values, S.y.values),
                mean_q_shoot=round(float(S.q_shoot.mean()), 4), mean_y=round(float(S.y.mean()), 4), mean_xpts=round(float(S.xpts.mean()), 4),
                share_with_pass_option=round(float(np.isfinite(S.bp).mean()), 4), share_pass_better=round(float((S.bp > S.q_shoot).mean()), 4))
