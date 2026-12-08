@@ -134,3 +134,96 @@ Teams already played the rule's coverage on 33% of screens. The effective sample
 - **Blitz looks better than everything in almost every cell** (−0.15 to −0.20 against drop for drivers and
   shooter-drivers with rollers). Its label needs two defenders on a handler who keeps the ball, so it may partly
   record possessions where the trap already worked. This is a label question, not yet a coaching finding.
+
+---
+
+# Version 2: continuous coverage × continuous skills — protocol (recorded 2026-12-07, before any v2 result)
+
+## Why v2
+
+- Coverage is not five boxes. The labels throw away how deep or how high the defence plays.
+- The blitz label is read while the handler still has the ball, so it partly records how the possession went.
+- v1 ignored passing, the skill that most decides whether being aggressive pays.
+- v2 describes the defence by its early geometry and the offence by continuous skills. It then asks how the payoff of
+  each geometry changes with each skill. Slopes need far less data than per-cell policy values.
+
+## Disclosure
+
+Before writing this I saw:
+- v1's dev results and decision table;
+- a raw train-window split of points by coverage label for handlers above and below the median AST/36 (blitz looked
+  best against good passers, 0.83 against 0.96);
+- the geometry input checks below (no outcomes).
+
+H3 below is stated from basketball logic and runs against that raw split.
+
+## Inputs
+
+**Defence (pnr_geom.py), at t0 + 0.4 s, before the handler can react to the coverage:**
+- **D1 depth** = rim(H) − rim(DS), ft: how far the screener's defender sits below the handler. Median 9.0; 11.1 in
+  "drop", 5–6 in "show" and "blitz".
+- **D2 attach** = on-ball defender's distance to the handler, ft.
+- **D3 tag** = nearest help defender's distance to the screener, ft.
+
+Input checks: an early frame exists for 100% of screens. Positions are directly observed for 96–100% of the four
+players. Depth and the big's gap to the handler correlate 0.88, so only depth is used.
+
+**Offence (box scores, regular season, 365 days before the data window starts, ≥ 500 minutes; otherwise the league
+mean, with a flag):**
+- **O1** handler three threat (as v1);
+- **O2** handler FTA per 36 (rim pressure);
+- **O3** handler AST per 36 (passing);
+- **O4** screener 3PA per 36 (pop threat);
+- **O5** screener AST per 36 (short-roll passing).
+
+All D and O are standardised over the 2025-26 screens. Those means and SDs are frozen for the replications.
+
+## Model
+
+- Y = possession points.
+- OLS on:
+  - D1–D3;
+  - the 15 D × O products;
+  - context: handler rim distance and speed 0.4 s before the screen (speed capped at 30 ft/s), shot clock, period;
+  - handler, screener, offense-team and defense-team indicators. These absorb each player's own level and each
+    team's scheme habits.
+- Standard errors are clustered by game.
+- One row per screen. Duplicate (gid, k, t) keys keep the first. Screens without a matched possession are dropped.
+
+## Hypotheses (signs from basketball, fixed now)
+
+A positive coefficient means more points for the offense.
+
+| | term | predicted sign | meaning |
+|---|---|---|---|
+| H1 | depth × handler three threat | + | dropping against a pull-up shooter costs |
+| H2 | depth × handler rim pressure | − | dropping against a driver helps |
+| H3 | depth × handler passing | − | playing up (small depth) against a good passer costs |
+| H4 | depth × screener pop threat | + | dropping against a popping big costs |
+
+## Tests
+
+- **2025-26 (all screens, regular season and playoffs):**
+  - Each H passes if the Holm-adjusted (over four) two-sided p < 0.05 and the sign matches.
+  - All 15 interactions are reported.
+  - Game-fold cross-validation (5 folds): held-out squared error with and without the 15 interactions.
+- **Replication:**
+  - The 2026-27 CourtSketch games (pipeline port, its checks recorded first);
+  - SportVU 2015-16 (port).
+  - The same model and frozen standardisation. An H counts as replicated if its sign matches in each replication set
+    and the pooled replication CI excludes 0.
+- **Decision output, descriptive only:** for each handler with ≥ 100 screens, the depth the model says gives up the
+  fewest points, within the observed 5th–95th percentile range.
+
+## Limits
+
+- The defence chooses its geometry with information we do not see. Interactions are adjusted associations, not proven
+  effects.
+- Geometry at 0.4 s can partly react to the handler, D2 most of all.
+- Box-score passing (AST/36) mixes skill with role.
+- Possession points include everything after the screen.
+
+## Expected size
+
+- The SE of each interaction is about 0.8 points per 100 screens per SD × SD.
+- Effects of 1–3 are plausible, so H1–H4 are testable on 2025-26 alone.
