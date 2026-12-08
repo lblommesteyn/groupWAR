@@ -354,3 +354,8 @@ Payoffs from variation the defence did not choose:
 - cross-matches.
 
 It gets its own protocol after A and B.
+
+**v3 input correction (before any outcome model):** at contact the on-ball defender is by definition beside the
+screener, so "tag" (nearest defender other than DS to S) measured the screen, not help. Its median was 2.1 ft for
+every label. Tag now excludes both DS and DH. v2's tag had the same flaw at t0 + 0.4 s; its tag results should be
+read as "on-ball defender near the screener".

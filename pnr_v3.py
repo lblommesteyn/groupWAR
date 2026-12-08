@@ -7,7 +7,7 @@ same handler/screener within 3 s = same screen; t0 = frame where S is closest to
 handler keep the ball in 3 of the next 8 frames is dropped.
 
 Geometry (ft) at t0 - 0.4 s (pre), t0 (contact) and t0 + 0.4 s (post):
-  depth = rim(H) - rim(DS); gap = |DS - H|; attach = |DH - H|; under = rim(S) - rim(DH); tag = nearest other defender to S
+  depth = rim(H) - rim(DS); gap = |DS - H|; attach = |DH - H|; under = rim(S) - rim(DH); tag = nearest defender other than DS and DH to S (help)
 Context: handler rim distance and speed at pre; shot clock; period; game clock (s left in period); score margin for the
 offense at t0; spacers = other three offensive players >= 22 ft from the rim at t0 (count, and their ids).
 Outcomes:
@@ -104,7 +104,7 @@ def game(task):
                 P = pos[i]; dist = lambda u, v: float(np.linalg.norm(P[u] - P[v]))
                 e.update({f'depth_{tag_}': float(rim[i, h] - rim[i, 5 + ds]), f'gap_{tag_}': dist(5 + ds, h),
                           f'attach_{tag_}': dist(5 + dh, h), f'under_{tag_}': float(rim[i, s] - rim[i, 5 + dh]),
-                          f'tag_{tag_}': min(dist(5 + q, s) for q in range(5) if q != ds)})
+                          f'tag_{tag_}': min(dist(5 + q, s) for q in range(5) if q not in (ds, dh))})
             if ip is not None:
                 e.update(h_rim0=float(rim[ip, h]), h_speed0=float(spd[ip, h]))
             others = [j for j in range(5) if j not in (h, s)]
