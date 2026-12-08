@@ -156,3 +156,30 @@ ceiling raiser".
 - **Skill-implied slope for each player** = Σ_k (γ_k^O − γ_k^D) · z_pk at the latest block, in points per 100 per SD of
   teammate quality. The lists of the strongest floor and ceiling raisers are reported **only if the primary passes**.
 - **Stability:** the correlation of the γ vectors fit separately on tuning and test seasons.
+
+## Part D results (2026-12-08; `results/floor_ceiling/partD.json`)
+
+- **Primary fails.** Held-out weighted MSE changes by −0.17 (CI −0.52 to +0.19) on a base of 4,190. The skill-implied
+  slopes do not measurably predict held-out stints. By the protocol, no player lists are reported.
+- **The pattern is stable, though.** The net γ vectors fit on tuning and on test seasons correlate 0.74 (0.23 for all
+  20 terms separately).
+
+Net γ (offense − defense), points per 100 per SD of skill per SD of teammate quality:
+
+| skill | net (95% CI) | predicted |
+|---|---|---|
+| **usage** | **−0.38 (−0.75, −0.03)**, floor | floor ✅ |
+| assists | +0.18 (−0.11, +0.48) | ceiling, direction ✅ |
+| turnovers | −0.21 (−0.52, +0.14) | — |
+| offensive rebounds | −0.19 (−0.46, +0.09) | — |
+| 3PA | +0.12 (−0.15, +0.39) | ceiling, direction ✅ |
+| 3P% | +0.04 (−0.12, +0.22) | ceiling, direction ✅ |
+| FTA | +0.07 (−0.18, +0.32) | floor ✗ |
+| DREB, BLK, STL | about 0 | — |
+
+**Reading:**
+- One skill clears its CI: **usage is a floor skill.** High-usage players add more when their teammates are weak and
+  less when they are strong, which is diminishing returns on the ball.
+- Passing and shooting lean towards ceiling (worth more with good teammates), as predicted, but are not established.
+- Together the terms are too small to improve stint prediction, so floor and ceiling stay a lean, not a usable player
+  label.
