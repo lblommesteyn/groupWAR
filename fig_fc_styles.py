@@ -59,8 +59,9 @@ def save(fig, name, S):
 
 # ---------------------------------------------------------------- charts
 def reliability(st):
-    rows = [('Shot vs pass', 0.89), ('Cut or stay', 0.81), ('Gravity', 0.77), ('Pass target', 0.65), ('Respect', 0.57),
-            ('Shot-making', 0.21), ('Floor/ceiling slope', 0.08)]
+    rows = [('Shoots vs passes well', 0.89), ('Cuts at the right time', 0.81), ('Draws extra defenders', 0.77),
+            ('Finds the best teammate', 0.65), ('Gets guarded tightly', 0.57), ('Makes shots above expected', 0.21),
+            ('Floor vs ceiling raiser', 0.08)]
     S, fig, ax = setup(st, (6.4, 3.6)); fig.subplots_adjust(top=0.9)
     y = np.arange(len(rows))[::-1]
     for yi, (lab, v) in zip(y, rows):
@@ -68,7 +69,7 @@ def reliability(st):
         ax.barh(yi, v, height=0.62, color=S['ink'] if hi else S['grey'], edgecolor=S['bg'], linewidth=2)
         ax.text(v + 0.02, yi, f'{v:.2f}', va='center', fontsize=9.5, color=S['ink'], fontweight='bold' if hi else 'normal')
     ax.axvline(0.5, color=S['ink2'], lw=0.9, ls=(0, (3, 3)))
-    ax.set_yticks(y); ax.set_yticklabels([r[0] for r in rows]); ax.set_xlim(0, 1); ax.set_xlabel('Split-half reliability  (0 = noise, 1 = stable)')
+    ax.set_yticks(y); ax.set_yticklabels([r[0] for r in rows]); ax.set_xlim(0, 1.05); ax.set_xlabel('Split-half reliability  (0 = noise, 1 = stable)')
     ax.text(0.51, len(rows) - 0.45, 'usable ≥ 0.5', fontsize=8.5, color=S['ink2'], va='bottom')
     style_axes(ax, S); title(fig, S, st, 'Floor/ceiling isn’t a measurable trait', "Does a player's number repeat in odd vs even games?"); save(fig, f'reliability_{st}.png', S)
 
@@ -96,13 +97,14 @@ def skills(st):
     d = json.load(open(R / 'partD.json'))['gamma']
     lab = {'usage': 'Usage', 'ast': 'Assists', 'fg3a': '3PA', 'fta': 'FTA', 'fg3p': '3P%', 'dreb': 'Def. rebounds', 'blk': 'Blocks',
            'stl': 'Steals', 'oreb': 'Off. rebounds', 'tov': 'Turnovers'}
-    forest_chart(st, d, lab, 'skills', 'Usage is a floor skill', 'Extra net pts/100 when a good player is 1 SD higher in this skill', 'Left: adds less in strong lineups. Right: adds more.')
+    forest_chart(st, d, lab, 'skills', 'Usage is a floor skill', 'Effect on margin in strong lineups (pts/100)', 'Left: adds less in strong lineups. Right: adds more.')
 
 
 def tracking(st):
     d = json.load(open(R / 'partE.json'))['tracking_gamma']
-    lab = {'gravity': 'Gravity', 'shot_dq': 'Shot vs pass', 'cut_dq': 'Cut or stay', 'pass_dq': 'Pass target', 'respect': 'Respect'}
-    forest_chart(st, d, lab, 'tracking', 'Tracking traits: no signal yet', 'Extra net pts/100 when a good player is 1 SD higher in this trait', 'Same test with tracking traits. All cross zero.')
+    lab = {'gravity': 'Draws extra defenders', 'shot_dq': 'Shoots vs passes well', 'cut_dq': 'Cuts at the right time',
+           'pass_dq': 'Finds the best teammate', 'respect': 'Gets guarded tightly'}
+    forest_chart(st, d, lab, 'tracking', 'Tracking traits: no signal yet', 'Effect on margin in strong lineups (pts/100)', 'Same test with tracking-data traits. All cross zero.')
 
 
 def lineups(st):
@@ -110,25 +112,25 @@ def lineups(st):
     S = STYLES[st]; setup(st, (1, 1)); plt.close()
     fig = plt.figure(figsize=(9.2, 3.9)); gs = GridSpec(1, 4, width_ratios=[1, 0.05, 0.32, 1.05], wspace=0.08, figure=fig); fig.subplots_adjust(top=0.82)
     ax, cax, ax2 = fig.add_subplot(gs[0]), fig.add_subplot(gs[1]), fig.add_subplot(gs[3])
-    z = np.linspace(-2.5, 2.5, 101); ZO, ZD = np.meshgrid(z, z)
+    sd = b2['z_sd']; z = np.linspace(-2.5, 2.5, 101); ZO, ZD = np.meshgrid(z, z)
     tot = oi['gO'] * ZO ** 2 + oi['gD'] * ZD ** 2 + oi['OxD'] * ZO * ZD; lim = np.abs(tot).max()
     cmap = sns.blend_palette([S['blue'], S['mid'], S['red']], as_cmap=True)
-    im = ax.pcolormesh(ZO, ZD, tot, cmap=cmap, vmin=-lim, vmax=lim, shading='auto', rasterized=True)
-    ax.contour(ZO, ZD, tot, levels=[0], colors=[S['ink2']], linewidths=0.8)
+    im = ax.pcolormesh(ZO * sd, ZD * sd, tot, cmap=cmap, vmin=-lim, vmax=lim, shading='auto', rasterized=True)
+    ax.contour(ZO * sd, ZD * sd, tot, levels=[0], colors=[S['ink2']], linewidths=0.8)
     cb = fig.colorbar(im, cax=cax); cb.outline.set_visible(False); cb.ax.tick_params(length=0, labelsize=8.5)
-    ax.set_xlabel('Our offense quality (SD above avg)'); ax.set_ylabel('Their defense quality (SD above avg)'); ax.set_title('Points scored, beyond additive', loc='left', fontsize=11, color=S['ink'])
-    cb.set_label('pts/100', color=S['ink2'], fontsize=9)
+    ax.set_xlabel('Attacking five’s rating (pts/100 vs avg)'); ax.set_ylabel('Defending five’s rating'); ax.set_title('Points scored vs what ratings predict', loc='left', fontsize=11, color=S['ink'])
+    cb.set_label('extra pts/100', color=S['ink2'], fontsize=9)
     for sp in ax.spines.values():
         sp.set_visible(False)
     ax.tick_params(length=0)
     a = np.linspace(-2.5, 2.5, 101); k, (lo, hi) = pr['gO_minus_gD'], pr['ci']
-    ax2.fill_between(a, lo * a ** 2, hi * a ** 2, color=S['grey'], alpha=0.3, lw=0)
-    ax2.plot(a, k * a ** 2, color=S['ink'], lw=2); ax2.axhline(0, color=S['base'], lw=1)
-    ax2.set_xlabel('Our lineup quality vs an average one (SD)'); ax2.set_ylabel('Net margin beyond additive (pts/100)'); ax2.set_title('Net margin: effect within noise', loc='left', fontsize=11, color=S['ink'])
+    ax2.fill_between(a * sd, lo * a ** 2, hi * a ** 2, color=S['grey'], alpha=0.3, lw=0)
+    ax2.plot(a * sd, k * a ** 2, color=S['ink'], lw=2); ax2.axhline(0, color=S['base'], lw=1)
+    ax2.set_xlabel('Our five’s rating (vs an average five)'); ax2.set_ylabel('Margin vs prediction (pts/100)'); ax2.set_title('Margin: within noise', loc='left', fontsize=11, color=S['ink'])
     style_axes(ax2, S)
     if S['grid_axis']:
         ax2.grid(axis='both', color=S['grid'], lw=0.7)
-    title(fig, S, st, 'Matchups change scoring, not margins', 'Good O vs good D scores less, but the net margin barely moves.'); save(fig, f'lineups_{st}.png', S)
+    title(fig, S, st, 'Matchups change scoring, not margins', 'Strong vs strong scores less than the ratings add up to. The margin doesn\'t move.'); save(fig, f'lineups_{st}.png', S)
 
 
 def sheet(chart):
