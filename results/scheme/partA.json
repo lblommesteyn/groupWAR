@@ -1,0 +1,223 @@
+{
+ "A1": {
+  "cut_dq": {
+   "stayers": 277,
+   "movers": 101,
+   "r_stay": 0.78,
+   "r_move": 0.685,
+   "diff": 0.095,
+   "ci": [
+    -0.011,
+    0.21
+   ],
+   "p_le0": 0.043,
+   "holm_p": 0.086,
+   "scheme_dependent": false
+  },
+  "gravity": {
+   "stayers": 136,
+   "movers": 35,
+   "r_stay": 0.72,
+   "r_move": 0.24,
+   "diff": 0.48,
+   "ci": [
+    0.15,
+    0.85
+   ],
+   "p_le0": 0.001,
+   "holm_p": 0.004,
+   "scheme_dependent": true
+  },
+  "shot_dq": {
+   "stayers": 74,
+   "movers": 15,
+   "r_stay": 0.776,
+   "r_move": -0.079,
+   "diff": 0.855,
+   "ci": [
+    0.305,
+    1.177
+   ],
+   "p_le0": 0.0005,
+   "holm_p": 0.0025,
+   "scheme_dependent": true
+  },
+  "pass_dq": {
+   "stayers": 185,
+   "movers": 52,
+   "r_stay": 0.564,
+   "r_move": 0.202,
+   "diff": 0.363,
+   "ci": [
+    0.064,
+    0.675
+   ],
+   "p_le0": 0.007,
+   "holm_p": 0.021,
+   "scheme_dependent": true
+  },
+  "respect": {
+   "stayers": 86,
+   "movers": 18,
+   "r_stay": 0.384,
+   "r_move": 0.378,
+   "diff": 0.005,
+   "ci": [
+    -0.364,
+    0.454
+   ],
+   "p_le0": 0.504,
+   "holm_p": 0.504,
+   "scheme_dependent": false
+  }
+ },
+ "A2": {
+  "cut_dq": {
+   "2026": {
+    "icc": -0.022,
+    "ci": [
+     -0.044,
+     0.001
+    ],
+    "players": 524,
+    "teams": 30
+   },
+   "2027": {
+    "icc": -0.012,
+    "ci": [
+     -0.043,
+     0.02
+    ],
+    "players": 446,
+    "teams": 30
+   }
+  },
+  "gravity": {
+   "2026": {
+    "icc": 0.12,
+    "ci": [
+     0.049,
+     0.188
+    ],
+    "players": 326,
+    "teams": 30
+   },
+   "2027": {
+    "icc": 0.076,
+    "ci": [
+     -0.034,
+     0.148
+    ],
+    "players": 211,
+    "teams": 30
+   }
+  },
+  "shot_dq": {
+   "2026": {
+    "icc": 0.315,
+    "ci": [
+     0.128,
+     0.513
+    ],
+    "players": 214,
+    "teams": 30
+   },
+   "2027": {
+    "icc": 0.539,
+    "ci": [
+     0.158,
+     0.772
+    ],
+    "players": 111,
+    "teams": 30
+   }
+  },
+  "pass_dq": {
+   "2026": {
+    "icc": 0.355,
+    "ci": [
+     0.222,
+     0.452
+    ],
+    "players": 380,
+    "teams": 30
+   },
+   "2027": {
+    "icc": 0.338,
+    "ci": [
+     0.08,
+     0.466
+    ],
+    "players": 280,
+    "teams": 30
+   }
+  },
+  "respect": {
+   "2026": {
+    "icc": 0.191,
+    "ci": [
+     0.08,
+     0.268
+    ],
+    "players": 181,
+    "teams": 30
+   },
+   "2027": {
+    "icc": 0.107,
+    "ci": [
+     -0.038,
+     0.23
+    ],
+    "players": 134,
+    "teams": 30
+   }
+  }
+ },
+ "A3": {
+  "cut_dq": {
+   "movers": 101,
+   "own_coef": 0.721,
+   "new_team_coef": -0.145,
+   "ci": [
+    -0.918,
+    0.564
+   ]
+  },
+  "gravity": {
+   "movers": 35,
+   "own_coef": 0.479,
+   "new_team_coef": 1.25,
+   "ci": [
+    0.731,
+    1.77
+   ]
+  },
+  "shot_dq": {
+   "movers": 15,
+   "own_coef": -0.152,
+   "new_team_coef": 0.893,
+   "ci": [
+    0.053,
+    1.062
+   ]
+  },
+  "pass_dq": {
+   "movers": 52,
+   "own_coef": 0.071,
+   "new_team_coef": 1.222,
+   "ci": [
+    0.771,
+    1.515
+   ]
+  },
+  "respect": {
+   "movers": 18,
+   "own_coef": 0.334,
+   "new_team_coef": 0.545,
+   "ci": [
+    0.037,
+    1.249
+   ]
+  }
+ }
+}

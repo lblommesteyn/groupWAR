@@ -4,7 +4,6 @@
 import json
 import numpy as np
 import pandas as pd
-import statsmodels.api as sm
 from masked_paths import ROOT
 
 TRK = ['cut_dq', 'gravity', 'shot_dq', 'pass_dq', 'respect']
@@ -53,10 +52,11 @@ def main():
         b_all = B[t].dropna(); bt = pd.Series([T[2027].get(p) for p in b_all.index], index=b_all.index)
         mj = j[mv].copy()
         mj['newm'] = [b_all[(bt == tm) & (b_all.index != p)].mean() for p, tm in zip(mj.index, mj.t27)]; mj = mj.dropna()
-        X = sm.add_constant(mj[['a', 'newm']].values); fit = sm.OLS(mj.b.values, X).fit(); bb = []
+        X = np.column_stack([np.ones(len(mj)), mj[['a', 'newm']].values]); ols = lambda X_, y_: np.linalg.lstsq(X_, y_, rcond=None)[0]
+        par = ols(X, mj.b.values); bb = []
         for _ in range(2000):
-            i = rng.integers(0, len(mj), len(mj)); bb.append(sm.OLS(mj.b.values[i], X[i]).fit().params[2])
-        res['A3'][t] = dict(movers=int(len(mj)), own_coef=round(float(fit.params[1]), 3), new_team_coef=round(float(fit.params[2]), 3),
+            i = rng.integers(0, len(mj), len(mj)); bb.append(ols(X[i], mj.b.values[i])[2])
+        res['A3'][t] = dict(movers=int(len(mj)), own_coef=round(float(par[1]), 3), new_team_coef=round(float(par[2]), 3),
                             ci=np.percentile(bb, [2.5, 97.5]).round(3).tolist())
     ps = sorted(TRK, key=lambda t: res['A1'][t]['p_le0']); run = 0.0
     for i, t in enumerate(ps):
