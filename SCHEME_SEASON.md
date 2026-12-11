@@ -131,3 +131,75 @@ To be added below this line after the runs, without changing anything above.
 - **Consequence for valuation:** any player rating built on these passing or gravity measures would mostly be rating
   his team. They need a scheme adjustment (SCHEME_SEASON Part B, then the scheme fingerprints) before they can
   describe a player.
+
+## Results: Part B (2026-12-11; `results/scheme/partB.json`, `partB5.json`, `team_games.parquet`)
+
+**Correction before reporting:** assisted share was first read from the "AST" text, which some seasons' files do not
+have, and then from the assister id, which other seasons' files do not have. The final rule counts either (commits
+after 62f95ea). No other stat changed. The data are 33,116 team-games: 13 full seasons, 2013-14 to 2025-26, plus the
+start of 2026-27.
+
+**B1. Games until a team's style is consistent** (first k games vs rest of season, r ≥ 0.7; median of 13 seasons)
+
+| stat | k70 observed | k70 if only noise | reading |
+|---|---|---|---|
+| 3PA share | 4 | 3 | identity from the first week |
+| mid-range share | 4 | 3 | identity from the first week |
+| assisted share | 11 | 8 | |
+| pace | 12 | 7 | early games run fast, then settle |
+| transition share | 12 | 6 | |
+| rim share | 13 | 6 | |
+| turnover rate | 15 | 25 | mostly noise per game |
+| FT rate | 22 | > 40 | mostly noise per game |
+| off. rebound rate | 24 | 15 | |
+
+- Where the observed k is above the noise-only k (pace, rim, transition, assists, rebounding), teams are still
+  changing early in the season, not just being measured noisily.
+- Excluding 2019-20 and 2020-21 changes no k by more than 2 games.
+
+**B2. Drift.**
+- League-wide monthly deviations are small. The exception is pace, about 1.2 possessions above the season mean in
+  October, falling to about the mean by December.
+- Within teams, 20-game windows match their neighbours at 91% of the noise ceiling, two windows apart at 81%, and
+  games 1–20 against 61–82 at 76%. Style moves slowly through the whole season.
+- Assisted share also rises across eras: 0.58 in 2013-14, 0.63 in 2023-24, 0.65 in early 2026-27.
+
+**B3. Identity:** picking a team out of 30 from its first k games (chance 3%)
+
+| k | 1 | 3 | 5 | 10 | 15 | 20 | 30 | 40 |
+|---|---|---|---|---|---|---|---|---|
+| accuracy | 13% | 22% | 31% | 42% | 46% | 46% | 51% | 49% |
+
+**B4. Playoffs vs each team's last 20 regular-season games** (205 team-seasons, 95% CI)
+
+| stat | change |
+|---|---|
+| pace | −2.5 possessions (−2.9, −2.1) |
+| assisted share | −3.4 pts (−4.0, −2.8) |
+| rim share | −1.3 pts (−1.9, −0.8) |
+| mid-range share | +1.5 pts (+0.8, +2.1) |
+| transition share | −1.0 pts (−1.3, −0.7) |
+| FT rate | +1.6 pts (+1.0, +2.2) |
+| turnover rate | +0.3 pts (+0.0, +0.6) |
+| 3PA share, OREB rate | no change |
+
+**B5. Tracking action mix**
+
+| | ball screens /100 | cuts /100 | passes /poss | drives /100 |
+|---|---|---|---|---|
+| 2026-27: r(first 4 games, rest) | 0.80 | 0.59 | 0.54 | 0.77 |
+| 2026-27: r(first 8 games, rest) | 0.74 | 0.69 | 0.65 | — |
+| 2025-26: games for reliability 0.7 | 15 | 17 | 29 | 19 |
+| 2025-26 playoffs vs last 20 (16 teams) | **+11.2 (+7.6, +15.0) on 27.3** | +14.7 (+11.1, +19.3) on 66.8 | +0.50 (+0.40, +0.60) on 2.73 | +5.2 (+4.0, +6.7) on 24.8 |
+
+- The playoff increases are per possession, and possessions are slower in the playoffs. Part of the increase is
+  more actions fitting into each half-court possession; a per-minute version was not run.
+
+**What this says**
+- A team's shot profile and pick-and-roll volume are its identity from the first week.
+- Pace, transition, rim pressure and ball movement settle over the first 10–15 games and keep moving slowly after
+  that. Passing structure needs about 30 games to measure.
+- Playoff offense is a different regime: slower, more isolated, more mid-range and free throws, more screening
+  per possession. A scheme fingerprint should be estimated separately for it.
+- For scheme-aware player value, a team's fingerprint needs 15–30 games before it can be trusted, and early-season
+  values should lean on the previous season's fingerprint.
