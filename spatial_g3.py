@@ -30,7 +30,9 @@ def fits(Dt, cut, rows, day_s, date):
     y = Dt.luck_target(cut, 0.5); m = Dt.spm_prior(cut, y); n = Dt.n
     th0, b0, _ = n4.gridge(Dt, cut, y, m); ref = (n4.pull(Dt, cut, rows, th0, m), b0, None)
     th_raw, _ = Dt.ridge(np.flatnonzero(Dt.DAY < cut), y, np.zeros(2 * n), sp.LAM_TARGET, cut)
-    T = traits(day_s, date); ps = [p for p in T.index if p in Dt.pix]; idx = np.array([Dt.pix[p] for p in ps])
+    T = traits(day_s, date); ps = [p for p in T.index if p in Dt.pix]; idx = np.array([Dt.pix[p] for p in ps], dtype=int)
+    if len(ps) < 50:   # no tracked games before this cut yet (first block's validation cut): prior unchanged
+        return ref, ref, dict(players=len(ps), note='no tracking before cut')
     F = T.loc[ps].values; F = (F - F.mean(0)) / F.std(0)
     bx = Dt.box_features(cut)[1]; w = np.minimum(bx[idx], 1500)
     reg = RidgeCV(alphas=np.logspace(0, 4, 9)).fit(F, th_raw[idx] - m[idx], sample_weight=w)
