@@ -137,5 +137,84 @@ def A():
     json.dump(res, open(OUT / 'A.json', 'w'), indent=1); print(json.dumps(res, indent=1))
 
 
+def C():
+    P = phys_both(); P = P[P.season == 2026]; gl = gamelogs(); date = dict(zip(gl.gid, gl.game_date)); P['date'] = P.gid.map(date)
+    P = P.dropna(subset=['date']).sort_values('date')
+    agg = P.groupby('player').agg(games=('gid', 'size'), speed=('p95_speed', 'mean'))
+    agg['trend'] = P.groupby('player').apply(lambda q: np.polyfit(np.arange(len(q)), q.p95_speed.values, 1)[0] if len(q) >= 15 else np.nan, include_groups=False)
+    agg = agg[agg.games >= 15].dropna()
+    a = np.load(ROOT / 'results/next/duncan2_ratings/2026-04-19.npz'); n1 = len(a['pids']); net1 = dict(zip(a['pids'].astype(int), a['th'][:n1] - a['th'][n1:]))
+    b = np.load(Path.home() / 'code/court-live/data/ratings/2026-11-25.npz', allow_pickle=True); n2 = len(b['pids']); net2 = dict(zip(b['pids'].astype(int), b['theta'][:n2] - b['theta'][n2:]))
+    bio = pd.read_parquet(ROOT / 'results/latent/bio.parquet'); age = bio.dropna(subset=['age']).sort_values('season').groupby('player_id').age.last()
+    X = agg[[p in net1 and p in net2 for p in agg.index]].copy(); X['d'] = [net2[p] - net1[p] for p in X.index]; X['age'] = [age.get(p, np.nan) for p in X.index]
+    X = X.dropna(); X['age2'] = (X.age - X.age.mean()) ** 2
+    for c in ('speed', 'trend'):
+        X[c] = (X[c] - X[c].mean()) / X[c].std()
+    cols = ['age', 'age2', 'speed', 'trend']; M = np.column_stack([np.ones(len(X))] + [X[c].values for c in cols])
+    est = np.linalg.lstsq(M, X.d.values, rcond=None)[0]; bs = np.array([np.linalg.lstsq(M[i], X.d.values[i], rcond=None)[0] for i in (rng.integers(0, len(X), len(X)) for _ in range(2000))])
+    res = {'players': int(len(X)), **{c: dict(coef=float(est[j + 1]), ci=np.percentile(bs[:, j + 1], [2.5, 97.5]).round(3).tolist()) for j, c in enumerate(cols)}}
+    res['pass'] = bool(res['trend']['ci'][0] > 0)
+    json.dump(res, open(OUT / 'C.json', 'w'), indent=1); print(json.dumps(res, indent=1))
+
+
+def E():
+    from sklearn.ensemble import HistGradientBoostingRegressor
+    gl = gamelogs(); res = {}; traits = {}
+    feats = ['d_rim', 'd_ball', 'a_rim', 'a_ball', 'on_holder', 'sc']
+    for s, root in ((2026, ROOT), (2027, R27)):
+        C_ = pd.read_parquet(root / 'results/scheme/cover.parquet'); C_['player'] = C_.player.astype(int)
+        ug = C_.gid.unique(); fo = dict(zip(ug, rng.integers(0, 5, len(ug)))); f = C_.gid.map(fo).values; base = np.zeros(len(C_))
+        for q in range(5):
+            tr = np.flatnonzero(f != q); tr = rng.choice(tr, min(len(tr), 1_500_000), replace=False)
+            m = HistGradientBoostingRegressor(max_iter=200, learning_rate=0.05, min_samples_leaf=500).fit(C_[feats].values[tr], C_.cover.values[tr])
+            base[f == q] = m.predict(C_[feats].values[f == q])
+        C_['adj'] = C_.cover - base
+        res[f'baseline_r2_{s}'] = float(1 - np.var(C_.adj) / np.var(C_.cover))
+        g = C_.groupby(['player', 'gid']).agg(adj=('adj', 'sum'), n=('adj', 'size')).reset_index()
+        g['half'] = g.gid.str[-5:].astype(int) % 2
+        h = g.groupby(['player', 'half'])[['adj', 'n']].sum(); h['m'] = h.adj / h.n; tot = g.groupby('player')[['adj', 'n']].sum(); tot = tot[tot.n >= 2000]
+        hh = h.m.unstack().loc[tot.index].dropna(); res[f'E1_splithalf_{s}'] = float(hh[0].corr(hh[1]))
+        traits[s] = (tot.adj / tot.n); traits[(s, 'games')] = g; traits[(s, 'frames')] = C_
+    j = pd.concat([traits[2026], traits[2027]], axis=1, keys=['a', 'b']).dropna()
+    T1, T2 = main_team(gl, '2026-01-01', '2026-06-30'), main_team(gl, '2026-10-20', '2026-11-26')
+    j['mv'] = [T1.get(p) != T2.get(p) for p in j.index]
+    r, ci, _ = boot_r(j.a.values, j.b.values); res['E1_cross_season'] = dict(r=r, ci=ci, players=int(len(j)))
+    rs, cis, _ = boot_r(j.a.values[~j.mv.values], j.b.values[~j.mv.values]); rm, cim, _ = boot_r(j.a.values[j.mv.values], j.b.values[j.mv.values])
+    res['E2'] = dict(r_stayers=rs, ci_stayers=cis, r_movers=rm, ci_movers=cim, movers=int(j.mv.sum()))
+    # E3: possession validation in 2025-26 with leave-one-game-out traits
+    g = traits[(2026, 'games')]; tot = g.groupby('player')[['adj', 'n']].sum()
+    c = np.load(ROOT / 'results/epv/out3/epv3_cf.npz', allow_pickle=True); v3 = np.load(ROOT / 'results/epv/v3.npz', allow_pickle=True)
+    games = [str(x) for x in v3['games']]; ok = c['kind'] != 2; epv = c['epv'].astype(float); yv = c['y'].astype(float)
+    a_, b_ = np.polyfit(epv[ok], yv[ok], 1); meta = c['meta']; last = {}
+    for i in np.flatnonzero(ok):
+        if int(meta[i, 2]) in meta[i, 3:8]:
+            last[(games[c['gi'][i]], int(meta[i, 0]))] = (a_ * epv[i] + b_, tuple(int(x) for x in meta[i, 3:8]), tuple(int(x) for x in meta[i, 8:13]))
+    gp = g.set_index(['player', 'gid'])[['adj', 'n']]
+    bx = gl[(gl.game_date >= '2025-10-01') & (gl.game_date <= '2026-04-30')].groupby('player_id')[['min', 'dreb', 'blk', 'stl']].sum(); bx = bx[bx['min'] >= 300]
+    bx36 = (bx[['dreb', 'blk', 'stl']].div(bx['min'], axis=0) * 36); bmean = bx36.mean()
+    a2 = np.load(ROOT / 'results/next/duncan2_ratings/2026-04-19.npz'); n_ = len(a2['pids']); offr = dict(zip(a2['pids'].astype(int), a2['th'][:n_]))
+    rows = []
+    for (gg, k), (v, off, de) in last.items():
+        tv = []
+        for p in de:
+            if p not in tot.index:
+                tv.append(0.0); continue
+            sa, sn = tot.loc[p]
+            if (p, gg) in gp.index:
+                ga, gn = gp.loc[(p, gg)]; sa, sn = sa - ga, sn - gn
+            tv.append(sa / sn if sn >= 1000 else 0.0)
+        b3 = [bx36.loc[p].values if p in bx36.index else bmean.values for p in de]
+        rows.append(dict(gid=gg, y=v, cover=float(np.sum(tv)), dreb=sum(x[0] for x in b3), blk=sum(x[1] for x in b3), stl=sum(x[2] for x in b3),
+                         off=float(sum(offr.get(p, 0.0) for p in off))))
+    Pz = pd.DataFrame(rows); cols = ['cover', 'dreb', 'blk', 'stl', 'off']; Zs = (Pz[cols] - Pz[cols].mean()) / Pz[cols].std()
+    M = np.column_stack([np.ones(len(Pz)), Zs.values]); est = np.linalg.lstsq(M, Pz.y.values, rcond=None)[0]
+    cl = Pz.groupby('gid').indices; ks = list(cl)
+    bs = [np.linalg.lstsq(M[idx], Pz.y.values[idx], rcond=None)[0][1] for idx in (np.concatenate([cl[ks[i]] for i in rng.integers(0, len(ks), len(ks))]) for _ in range(500))]
+    res['E3'] = dict(possessions=int(len(Pz)), cover_coef_pts_per_poss_per_sd=float(est[1]), ci=np.percentile(bs, [2.5, 97.5]).round(4).tolist(),
+                     box_coefs={c: float(e) for c, e in zip(cols[1:], est[2:])})
+    res['pass'] = bool(res['E3']['ci'][1] < 0)
+    json.dump(res, open(OUT / 'E.json', 'w'), indent=1, default=float); print(json.dumps(res, indent=1, default=float))
+
+
 if __name__ == '__main__':
-    {'A': A, 'B': B, 'D': D}[sys.argv[1]]()
+    {'A': A, 'B': B, 'C': C, 'D': D, 'E': E}[sys.argv[1]]()
