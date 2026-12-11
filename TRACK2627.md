@@ -93,3 +93,24 @@ samples, frozen 2025-26 models throughout.
   that the values are right. Cut DQ also has the largest league-mean drift (−0.41 SD). A likely cause is the new
   provider's integer-inch coordinates changing the movement features cuts are detected from; not tested.
 - Passes and shots, the two values built on the same scale as the outcome, transfer cleanly.
+
+## Results: P3 (2026-12-10; `results/floor_ceiling/partE2.json`)
+
+Rows: 70,507 stint sides from 1,328 games; 7,223 from 2026-27. 4,745 2026-27 stints were dropped because a player
+is not in the DUNCAN-2 index of the 2026-04-19 snapshot (rookies and new arrivals), so 2026-27 adds about a tenth
+of the rows, less than planned.
+
+**Primary fails.** Held-out weighted MSE change +0.003 (CI −1.19 to +1.17) on a base of 4,628: adding the five
+tracking traits does not improve held-out stint prediction with two seasons pooled.
+
+| trait | γ_net (pts/100 per SD × SD) | 95% CI |
+|---|---|---|
+| shot/pass DQ | −0.28 | −0.64 to +0.08 |
+| pass-target DQ | −0.19 | −0.45 to +0.07 |
+| respect | −0.17 | −0.52 to +0.22 |
+| cut DQ | −0.06 | −0.42 to +0.33 |
+| gravity | −0.04 | −0.32 to +0.26 |
+
+- Every estimate leans floor, as in the one-season pilot (the two decision traits most), and none excludes 0.
+- **Overall:** the tracking traits are real and persist across seasons (P1), but they still do not tell floor
+  raisers from ceiling raisers, or add to stint prediction, beyond the box score.
