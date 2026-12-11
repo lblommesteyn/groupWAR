@@ -36,3 +36,22 @@ is the likely outcome and will be reported as such. A pass makes a live-shadow c
 ## Results
 
 To be added below this line after the run, without changing anything above.
+
+## Results (2026-12-10, after the protocol above, 74f85dc; `results/usage/summary.json`)
+
+| | Δ stint R² ×10⁻³ vs reference | block p | Δ pregame log loss | high-usage stratum | e (overlap coefficient) |
+|---|---|---|---|---|---|
+| **tuning 2020-22** | **−0.101 (−0.199, −0.013)** | 0.014 | +0.0010 (−0.0001, +0.0024) | −0.422 (−0.660, −0.139) | median −0.156, negative in 15/15 fits |
+| test 2022-26 (diagnostic) | +0.031 (−0.006, +0.066) | 0.10 | −0.00005 (−0.0004, +0.0003) | +0.010 (−0.060, +0.086) | median −0.079, negative in 29/29 fits |
+
+**U1 fails, in the wrong direction.** On tuning blocks the overlap term makes held-out stints worse (CI below 0) and
+pregame log loss worse; it is worst exactly where it should help, on stints with two or more high-usage players.
+Test blocks are level.
+
+- The learned overlap coefficient is negative in every one of the 44 fits, as expected: inside the training data,
+  high-usage overlap goes with fewer points than the ratings add up to.
+- That in-sample pattern does not carry to new stints. The likeliest reading is that the ratings and the overlap term
+  share the same players, so the term takes points away from high-usage players' ratings in training and then
+  applies a penalty that the ratings no longer need.
+- Usage stays a floor skill descriptively (FLOOR_CEILING Part D); it does not become a forecasting term. DUNCAN-2 is
+  unchanged.
