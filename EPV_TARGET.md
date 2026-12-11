@@ -49,3 +49,28 @@ above 0.
 ## Results
 
 To be added below this line after the run, without changing anything above.
+
+## Results (2026-12-11, after the protocol above; `results/epv_target/summary.json`)
+
+636 tracked games and 37,197 tracked stint sides; 79% are covered by tracked possessions and take the EPV target in
+arm E.
+
+| outcome | R² L (duncan-2 target) | R² E (EPV target) | Δ ×10⁻³ (E − L) | 95% CI |
+|---|---|---|---|---|
+| **actual points (primary)** | 0.0082 | 0.0065 | **−1.69** | −2.78 to −0.56 |
+| luck target | 0.0091 | 0.0081 | −1.01 | −2.38 to +0.28 |
+
+**E fails, in the wrong direction.** Ratings fit to EPV predict held-out stints worse than duncan-2's target, by
+about a fifth of the small R² there is to explain. They are also more compressed: the SD of net ratings is 1.65
+against 1.95.
+
+**Reading.**
+- EPV is identity-blind: it values a possession by what an average player does from that spot. Fitting ratings to
+  it removes luck, but it also removes the part of a player's value that is his own shot-making and finishing beyond
+  the average for those spots.
+- That part is real skill, not noise. A shooter who makes more than the average from his spots is underrated by
+  an EPV target, and held-out points show it.
+- The same reason explains why the EPV v1 target failed. A better value model does not fix it, because the problem
+  is the identity-blindness, not the accuracy.
+- An identity-aware EPV (the shooter's own make rates in the value) would be a different test and is not run here.
+  DUNCAN-2 is unchanged.
