@@ -15,5 +15,5 @@ if __name__ == '__main__':
         preds.append(predict(m, D, idx)); print('fold model', k, 'done', flush=True)
     epv = np.mean(preds, 0).astype(np.float32); d = np.load(src)
     np.savez_compressed(out, epv=epv, gi=D.gi, games=D.games, meta=D.meta, y=D.y, y2=D.y2, kind=D.kind,
-                        fold=np.full(len(epv), -1), fi=d['fi'], L=D.L)
+                        fold=np.full(len(epv), -1), fi=d['fi'], L=d['L'])
     print('wrote', out, len(epv), 'mean epv', float(epv.mean()), flush=True)
