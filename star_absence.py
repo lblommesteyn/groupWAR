@@ -166,6 +166,10 @@ def main():
     # S2: team residual out vs in, game cluster
     tg = [(sum(a for a, _, _ in v) / sum(w for _, w, _ in v), sum(w for _, w, _ in v), v[0][2]) for v in team_acc.values()]
     T = pd.DataFrame(tg, columns=['r', 'w', 'out'])
+    if not TAG:   # FORECAST_ADJ inputs: team-game residuals with season, and the star-out set
+        T['gid'] = [k[0] for k in team_acc]; T['team'] = [k[1] for k in team_acc]; T['season'] = [block_of[k[0]][1] for k in team_acc]
+        T.to_parquet(OUT / 'team_games.parquet')
+        pd.DataFrame(sorted(star_out), columns=['gid', 'team']).to_parquet(OUT / 'star_out.parquet')
     diff = lambda T_: np.average(T_.r[T_.out], weights=T_.w[T_.out]) - np.average(T_.r[~T_.out], weights=T_.w[~T_.out])
     bs = [diff(T.iloc[rng.integers(0, len(T), len(T))]) for _ in range(2000)]
     out['S2_team'] = dict(diff_pts100=float(diff(T)), ci=np.percentile(bs, [2.5, 97.5]).round(3).tolist(), out_games=int(T.out.sum()), in_games=int((~T.out).sum()))
