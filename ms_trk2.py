@@ -30,6 +30,7 @@ T27 = ROOT / 'results/trk2627'
 TRK = list(dict.fromkeys(ee.TRK_OFF + ee.TRK_DEF + m2.NEW_OFF + m2.NEW_DEF))
 CUTS = ['2026-10-28', '2026-11-04', '2026-11-11', '2026-11-18', '2026-11-26']
 ARMS = ['spm_lpit_h', 'trk_prev', 'trk_both']
+OUT_NAME = 'ms_trk2.json'   # TRK_PRIOR_PO sets its own
 
 
 def season_feats(PG, shots, EV, gids):
@@ -161,7 +162,7 @@ def main():
                 e[f'dr2_vs_{k}'] = np.percentile([(sse[k][i].sum() - sse[a][i].sum()) / sst[i].sum() for i in bg], [2.5, 97.5]).round(5).tolist()
         res['arms'][a] = e
         print(a, e, flush=True)
-    json.dump(res, open(OUT / 'ms_trk2.json', 'w'), indent=1)
+    json.dump(res, open(OUT / OUT_NAME, 'w'), indent=1)
 
 
 if __name__ == '__main__':
