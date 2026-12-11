@@ -44,3 +44,25 @@ point estimate ≤ 0 as well. A pass makes a live-shadow candidate. DUNCAN-2 is 
 ## Results
 
 To be added below this line after the run, without changing anything above.
+
+## Results (2026-12-11, after the protocol above, d7c0224; `results/forecast_adj/summary.json`)
+
+The parameters were estimated on the tuning seasons only:
+- c = 0.61 pts/100;
+- β = 0.27 per unit of team similarity;
+- V̄ = −0.04.
+
+| arm | tuning Δ log loss (CI) | Holm p | tuning, star-out games only | test Δ log loss | test, star-out games only |
+|---|---|---|---|---|---|
+| R1 depleted penalty | −0.00036 (−0.00090, +0.00048) | 0.57 | −0.0014 (410 games) | −0.000004 | −0.0002 (1,149 games) |
+| R2 role vacancy | −0.00005 (−0.00009, −0.00001) | 0.036 | −0.0002 | +0.0000003 | −0.00001 |
+| R3 both | −0.00040 (−0.00094, +0.00041) | 0.57 | −0.0016 | −0.000004 | −0.0002 |
+
+**No arm passes.**
+- R2 clears the tuning bar, but by an amount too small to matter: −0.00005 log loss. It is level on the test
+  blocks (+0.0000003 > 0), which fails the pre-registered out-of-sample condition.
+- R1 and R3 lean the right way on star-out games in both periods (−0.0014 and −0.0002), but their CIs include 0.
+
+**Reading.** The star-absence effects are real at the stint level, but at about 0.5 pts/100 on roughly 14% of
+games they are too small to move pregame win probabilities measurably. The forecast is unchanged; the findings
+stay descriptive.
