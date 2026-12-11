@@ -32,7 +32,7 @@ def possessions():
     a_, b_ = np.polyfit(epv[ok], yv[ok], 1); meta = c['meta']; last = {}
     for i in np.flatnonzero(ok):
         if int(meta[i, 2]) in meta[i, 3:8]:
-            last[(games[c['gi'][i]], int(meta[i, 0]))] = (a_ * epv[i] + b_, tuple(int(x) for x in meta[i, 3:8]), tuple(int(x) for x in meta[i, 8:13]))
+            last[(games[c['gi'][i]], int(meta[i, 0]))] = (a_ * epv[i] + b_, tuple(int(x) for x in meta[i, 3:8]), tuple(int(x) for x in meta[i, 8:13]), float(yv[i]))
     return last
 
 
@@ -51,6 +51,7 @@ def main():
             tr[s] = tot['sum'] / tot['size']
             if s == 2026:
                 games26[name] = (g.set_index(['player', 'gid'])[['sum', 'size']], tot)
+            g[['player', 'gid', 'sum', 'size']].to_parquet(OUT / f'games_{name}_{s}.parquet')   # G3 input (per player-game sums)
         j = pd.concat([tr[2026], tr[2027]], axis=1, keys=['a', 'b']).dropna(); mv = np.array([T1.get(p) != T2.get(p) for p in j.index])
         rs, cis, _ = boot_r(j.a.values[~mv], j.b.values[~mv]); rm, cim, _ = boot_r(j.a.values[mv], j.b.values[mv])
         res[f'{name}_G1'] = dict(split_half_2026=res[f'{name}_splithalf_2026'], r_stayers=rs, r_movers=rm, ci_movers=cim, stayers=int((~mv).sum()), movers=int(mv.sum()),
@@ -76,8 +77,8 @@ def main():
             a, b = G_[(p, gg)]; s_, n_ = s_ - a, n_ - b
         return s_ / n_ if n_ >= 0.5 * SPEC[name][3] else 0.0
     rows = []
-    for (gg, k), (v, off, de) in last.items():
-        r = dict(gid=gg, y=v, off=sum(offr.get(p, 0.0) for p in off), deff=sum(defr.get(p, 0.0) for p in de))
+    for (gg, k), (v, off, de, pts) in last.items():
+        r = dict(gid=gg, y=v, pts=pts, off=sum(offr.get(p, 0.0) for p in off), deff=sum(defr.get(p, 0.0) for p in de))
         for c in ('fg3a', 'ast', 'fta'):
             r[c] = sum(b36d[c].get(p, bm[c]) for p in off)
         for c in ('dreb', 'blk', 'stl'):
@@ -93,8 +94,12 @@ def main():
         ci = np.percentile(bs, [2.5, 97.5]).round(5).tolist()
         res[f'{name}_G2'] = dict(coef_pts_per_poss_per_sd=float(est[1]), ci=ci, possessions=int(len(P)),
                                  pass_=bool(ci[1] < 0) if name.startswith('DEF') else bool(ci[0] > 0))
+        # G2b (secondary, added before computing): actual possession points instead of EPV
+        est2 = np.linalg.lstsq(M, P.pts.values, rcond=None)[0]
+        bs2 = [np.linalg.lstsq(M[i], P.pts.values[i], rcond=None)[0][1] for i in (np.concatenate([cl[ks[j]] for j in rng.integers(0, len(ks), len(ks))]) for _ in range(500))]
+        res[f'{name}_G2b_points'] = dict(coef_pts_per_poss_per_sd=float(est2[1]), ci=np.percentile(bs2, [2.5, 97.5]).round(5).tolist())
     json.dump(res, open(OUT / 'gates.json', 'w'), indent=1, default=float)
-    print(json.dumps({k: v for k, v in res.items() if k.endswith(('G1', 'G2'))}, indent=1, default=float))
+    print(json.dumps({k: v for k, v in res.items() if k.endswith(('G1', 'G2', 'points'))}, indent=1, default=float))
 
 
 if __name__ == '__main__':

@@ -80,3 +80,6 @@ traits are leave-one-game-out.
 **DEF1 fails both** (see TRACK_CLIMB E: the same cover, same result). Defensive cover is fairly stable
 (cross-season r 0.63) but not clearly player-owned (movers 0.52 vs stayers 0.67), and it does not predict
 possession value beyond DUNCAN's defensive ratings and box defense.
+
+**G2b (secondary, added before it was computed):** G2 with the possession's actual points as the outcome instead of
+EPV, same controls. Its job is to check that the spatial skills produce points, not only better-looking positions.
