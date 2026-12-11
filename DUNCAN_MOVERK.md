@@ -43,3 +43,21 @@ passes, the one with the larger tuning gain is the candidate; no further values 
 ## Results
 
 To be added below this line after the run, without changing anything above.
+
+## Results (2026-12-10, after the protocol above, b2f7a1a; `results/moverk/summary.json`)
+
+About 23 movers per block. Δ stint R² ×10⁻³ vs d2 (k = 0.5), block-bootstrap CIs, Holm over the three arms.
+
+| arm | tuning Δ stint R² | Holm p | tuning Δ pregame log loss | movers stratum (tuning) | test Δ stint R² (diagnostic) |
+|---|---|---|---|---|---|
+| K25 (stronger) | −0.047 (−0.104, −0.003) | 0.084 | +0.0005 (+0.0000, +0.0010) | −0.098 (−0.243, +0.011) | −0.020 (−0.039, −0.004) |
+| K75 (weaker) | +0.035 (−0.007, +0.092) | 0.23 | −0.0004 (−0.0009, +0.0001) | +0.058 (−0.045, +0.198) | +0.006 (−0.011, +0.026) |
+| K100 (no pull) | +0.056 (−0.027, +0.171) | 0.23 | −0.0007 (−0.0016, +0.0002) | +0.076 (−0.124, +0.357) | −0.002 (−0.037, +0.039) |
+
+**No arm passes.** d2's k = 0.5 stays.
+- A stronger pull is worse in both tuning and test blocks (the test CI excludes 0).
+- A weaker pull or none leans better in tuning, by a small amount whose CI includes 0, and is level in test.
+- So the pull is not clearly too strong in these blocks, contrary to what A1's slope suggested, and it is clearly not
+  too weak.
+- The "mover slope" here is the calibration slope on stints with a mover on court (all ten players' ratings), not
+  A1's movers-only rating slope; it is about 1.25 for every arm and does not separate them.
