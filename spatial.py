@@ -62,21 +62,26 @@ def main():
     offr, defr = dict(zip(pid, a2['th'][:n_])), dict(zip(pid, a2['th'][n_:]))
     bx = gl[(gl.game_date >= '2025-10-01') & (gl.game_date <= '2026-04-30')].groupby('player_id')[['min', 'fg3a', 'ast', 'fta', 'dreb', 'blk', 'stl']].sum()
     bx = bx[bx['min'] >= 300]; b36 = bx.drop(columns='min').div(bx['min'], axis=0) * 36; bm = b36.mean()
+    LK = {}   # speed: plain dicts instead of pandas .loc lookups (same values)
+    for name, (G, tot) in games26.items():
+        LK[name] = ({p: (a, b) for p, a, b in zip(tot.index, tot['sum'], tot['size'])},
+                    {k: (a, b) for k, a, b in zip(G.index, G['sum'], G['size'])})
+    b36d = {c: b36[c].to_dict() for c in b36.columns}
     def loo(name, p, gg):
-        G, tot = games26[name]
-        if p not in tot.index:
+        T_, G_ = LK[name]
+        if p not in T_:
             return 0.0
-        s_, n_ = tot.loc[p]
-        if (p, gg) in G.index:
-            a, b = G.loc[(p, gg)]; s_, n_ = s_ - a, n_ - b
+        s_, n_ = T_[p]
+        if (p, gg) in G_:
+            a, b = G_[(p, gg)]; s_, n_ = s_ - a, n_ - b
         return s_ / n_ if n_ >= 0.5 * SPEC[name][3] else 0.0
     rows = []
     for (gg, k), (v, off, de) in last.items():
         r = dict(gid=gg, y=v, off=sum(offr.get(p, 0.0) for p in off), deff=sum(defr.get(p, 0.0) for p in de))
         for c in ('fg3a', 'ast', 'fta'):
-            r[c] = sum(b36[c].get(p, bm[c]) for p in off)
+            r[c] = sum(b36d[c].get(p, bm[c]) for p in off)
         for c in ('dreb', 'blk', 'stl'):
-            r[c] = sum(b36[c].get(p, bm[c]) for p in de)
+            r[c] = sum(b36d[c].get(p, bm[c]) for p in de)
         for name in SPEC:
             r[name] = sum(loo(name, p, gg) for p in (de if name.startswith('DEF') else off))
         rows.append(r)

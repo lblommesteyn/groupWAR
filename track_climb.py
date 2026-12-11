@@ -193,17 +193,19 @@ def E():
     bx = gl[(gl.game_date >= '2025-10-01') & (gl.game_date <= '2026-04-30')].groupby('player_id')[['min', 'dreb', 'blk', 'stl']].sum(); bx = bx[bx['min'] >= 300]
     bx36 = (bx[['dreb', 'blk', 'stl']].div(bx['min'], axis=0) * 36); bmean = bx36.mean()
     a2 = np.load(ROOT / 'results/next/duncan2_ratings/2026-04-19.npz'); n_ = len(a2['pids']); offr = dict(zip(a2['pids'].astype(int), a2['th'][:n_]))
+    totd = {p: (a, b) for p, a, b in zip(tot.index, tot['adj'], tot['n'])}; gpd = {k: (a, b) for k, a, b in zip(gp.index, gp['adj'], gp['n'])}
+    bxd = {p: v for p, v in zip(bx36.index, bx36.values)}   # speed: dicts instead of pandas .loc (same values)
     rows = []
     for (gg, k), (v, off, de) in last.items():
         tv = []
         for p in de:
-            if p not in tot.index:
+            if p not in totd:
                 tv.append(0.0); continue
-            sa, sn = tot.loc[p]
-            if (p, gg) in gp.index:
-                ga, gn = gp.loc[(p, gg)]; sa, sn = sa - ga, sn - gn
+            sa, sn = totd[p]
+            if (p, gg) in gpd:
+                ga, gn = gpd[(p, gg)]; sa, sn = sa - ga, sn - gn
             tv.append(sa / sn if sn >= 1000 else 0.0)
-        b3 = [bx36.loc[p].values if p in bx36.index else bmean.values for p in de]
+        b3 = [bxd.get(p, bmean.values) for p in de]
         rows.append(dict(gid=gg, y=v, cover=float(np.sum(tv)), dreb=sum(x[0] for x in b3), blk=sum(x[1] for x in b3), stl=sum(x[2] for x in b3),
                          off=float(sum(offr.get(p, 0.0) for p in off))))
     Pz = pd.DataFrame(rows); cols = ['cover', 'dreb', 'blk', 'stl', 'off']; Zs = (Pz[cols] - Pz[cols].mean()) / Pz[cols].std()
