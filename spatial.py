@@ -1,7 +1,7 @@
 """SPATIAL.md gates G1 (player-owned) and G2 (worth points) for OFF1, OFF2, DEF1.
   python spatial.py   -> results/spatial/gates.json, traits_{2026,2027}.parquet
 """
-import json
+import json, os
 from pathlib import Path
 import numpy as np
 import pandas as pd
@@ -14,7 +14,12 @@ OUT = ROOT / 'results/spatial'; OUT.mkdir(parents=True, exist_ok=True)
 rng = np.random.default_rng(0)
 SPEC = {'OFF1': ('off1.parquet', 'reach', ['rim', 'dball', 'brim', 'sc', 'near'], 2000),
         'OFF2': ('off2.parquet', 'open', ['rim', 'ay', 'prim', 'plen', 'sc'], 150),
-        'DEF1': ('cover.parquet', 'cover', ['d_rim', 'd_ball', 'a_rim', 'a_ball', 'on_holder', 'sc'], 2000)}
+        'DEF1': ('cover.parquet', 'cover', ['d_rim', 'd_ball', 'a_rim', 'a_ball', 'on_holder', 'sc'], 2000),
+        'OFF1b': ('off1b.parquet', 'reach', ['rim', 'dball', 'brim', 'sc', 'near', 'ddef', 'dball_def'], 2000),   # amendment 1
+        'OFF3': ('off3.parquet', 'dreach', ['rim0', 'dball0', 'brim0', 'ddef0', 'sc0'], 300)}
+if os.environ.get('SKILLS'):
+    SPEC = {k: SPEC[k] for k in os.environ['SKILLS'].split(',')}
+TAG = os.environ.get('TAG', '')
 
 
 def adjust(df, val, feats):
@@ -57,6 +62,9 @@ def main():
         res[f'{name}_G1'] = dict(split_half_2026=res[f'{name}_splithalf_2026'], r_stayers=rs, r_movers=rm, ci_movers=cim, stayers=int((~mv).sum()), movers=int(mv.sum()),
                                  pass_=bool(res[f'{name}_splithalf_2026'] >= 0.5 and cim[0] > 0 and rm >= rs - 0.3))
         pd.DataFrame({'2026': tr[2026]}).to_parquet(OUT / f'trait_{name}_2026.parquet')
+        g26 = gl[(gl.game_date >= '2025-10-01') & (gl.game_date <= '2026-04-15')].groupby('player_id')[['min', 'fga', 'fta', 'tov']].sum()
+        g26 = g26[g26['min'] >= 500]; use = 36 * (g26.fga + 0.44 * g26.fta + g26.tov) / g26['min']
+        jj = pd.concat([tr[2026], use], axis=1, keys=['t', 'u']).dropna(); res[f'{name}_corr_usage'] = float(jj.t.corr(jj.u))
     # G2: possession outcome
     last = possessions()
     a2 = np.load(ROOT / 'results/next/duncan2_ratings/2026-04-19.npz'); n_ = len(a2['pids']); pid = a2['pids'].astype(int)
@@ -86,7 +94,7 @@ def main():
         for name in SPEC:
             r[name] = sum(loo(name, p, gg) for p in (de if name.startswith('DEF') else off))
         rows.append(r)
-    P = pd.DataFrame(rows); P.to_parquet(OUT / 'possessions_2026.parquet'); cl = P.groupby('gid').indices; ks = list(cl)
+    P = pd.DataFrame(rows); P.to_parquet(OUT / f'possessions_2026{TAG}.parquet'); cl = P.groupby('gid').indices; ks = list(cl)
     for name in SPEC:
         ctrl = ['off', 'deff'] + (['dreb', 'blk', 'stl'] if name.startswith('DEF') else ['fg3a', 'ast', 'fta']); cols = [name] + ctrl
         Z = (P[cols] - P[cols].mean()) / P[cols].std(); M = np.column_stack([np.ones(len(P)), Z.values]); est = np.linalg.lstsq(M, P.y.values, rcond=None)[0]
@@ -98,7 +106,7 @@ def main():
         est2 = np.linalg.lstsq(M, P.pts.values, rcond=None)[0]
         bs2 = [np.linalg.lstsq(M[i], P.pts.values[i], rcond=None)[0][1] for i in (np.concatenate([cl[ks[j]] for j in rng.integers(0, len(ks), len(ks))]) for _ in range(500))]
         res[f'{name}_G2b_points'] = dict(coef_pts_per_poss_per_sd=float(est2[1]), ci=np.percentile(bs2, [2.5, 97.5]).round(5).tolist())
-    json.dump(res, open(OUT / 'gates.json', 'w'), indent=1, default=float)
+    json.dump(res, open(OUT / f'gates{TAG}.json', 'w'), indent=1, default=float)
     print(json.dumps({k: v for k, v in res.items() if k.endswith(('G1', 'G2', 'points'))}, indent=1, default=float))
 
 
