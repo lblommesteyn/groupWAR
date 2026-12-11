@@ -26,13 +26,18 @@ def wmean(d, col='d'):
 def main():
     D = pd.read_parquet(R / 'deltas.parquet').dropna(subset=['team']); S = pd.read_parquet(R / 'stars.parquet')
     km = KMeans(6, n_init=20, random_state=0).fit(D[SK].values); D['type'] = km.labels_
-    cent = pd.DataFrame(km.cluster_centers_, columns=SK); names = {i: name_cluster(cent.loc[i]) for i in range(6)}
+    cent = pd.DataFrame(km.cluster_centers_, columns=SK); names = {}
+    for i in range(6):
+        nm = name_cluster(cent.loc[i])
+        if nm in names.values():   # duplicate name: describe by the least-negative two features instead
+            nm = 'low usage: ' + ' + '.join(cent.loc[i].sort_values(ascending=False).index[:2])
+        names[i] = nm
     E = D[D.w_out >= 200].copy(); E['w'] = 2 / (1 / E.w_out + 1 / E.w_in)
     sv = S.set_index(['season', 'team'])[SK]
     sim = []
     for s_, t, *x in E[['season', 'team'] + SK].itertuples(index=False):
         v = np.array(x); st = sv.loc[(s_, t)].values if (s_, t) in sv.index else None
-        sim.append(np.nan if st is None else float(v @ st / (np.linalg.norm(v) * np.linalg.norm(st) + 1e-9)))
+        sim.append(np.nan if st is None or np.linalg.norm(v) < 1e-9 else float(v @ st / (np.linalg.norm(v) * np.linalg.norm(st))))  # zero vector: undefined
     E['sim'] = sim; rng = np.random.default_rng(0); res = {'types': {}, 'names': names, 'centroids': cent.round(2).to_dict('index')}
     cl = E.groupby(['season', 'team']).indices; keys = list(cl)
     boot = [E.iloc[np.concatenate([cl[keys[i]] for i in rng.integers(0, len(keys), len(keys))])] for _ in range(1000)]

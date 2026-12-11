@@ -92,3 +92,31 @@ same Δ_p (player-seasons with ≥ 200 star-out possessions); this asks whether 
   the star inherit his role and step up the most.
 - **Caveat carried over:** the Part 1 confounds (player trends within a 30-day block, rest vs injury, garbage time)
   apply to Part 2 as well. A v2 with local comparisons, daily ratings and injury-only absences is the follow-up.
+
+## Results: Part 2 (2026-12-11, after the Part 2 protocol, 3ee1f5e; `results/star_absence/types.json`, `figs/star_types.png`)
+
+**Corrections before reporting:**
+- Two clusters got the same automatic name, so one overwrote the other in the output. Names are now unique; the
+  clusters are unchanged.
+- Players with no box-score history (all-zero skill vector) were given similarity 0. Cosine similarity is undefined
+  for them, so they are excluded from P2c: 1,243 of 1,971 player-seasons remain. With them included, the P2c
+  estimate is the same but the CI touches 0 (+0.54, −0.03 to +1.07).
+- The six types include one large "low-usage role" cluster (936), which holds those no-history players.
+
+**P2a: no type steps up on average.**
+- Joint test across the six types: p = 0.71.
+- Type means range from +0.02 (usage + turnovers) to −0.74 (playmaking + steals, CI −1.44 to −0.02). Only that
+  one type's CI excludes 0, out of six, and no multiplicity correction is applied. Secondary playmakers slip a
+  little when the star sits.
+
+**P2b: stepping up does not repeat inside any type.** Within-type year-to-year r runs from −0.16 to +0.11, and every
+CI includes 0. The largest is shooters (3P% + 3PA volume) at +0.11 (CI −0.06 to +0.26).
+
+**P2c: players like the star pick up the slack (role-replacement hypothesis, supported).**
+- Δ rises by +0.55 pts/100 per unit of cosine similarity to the star's skill profile (CI +0.04 to +1.05; 1,243
+  player-seasons).
+- From the least to the most star-like players, that is about a 1-point swing per 100 possessions.
+- The effect is about the role a player fills, not a trait of the player: the same player steps up more when the
+  absent star's profile matches his own.
+- It is modest, it depends on the zero-vector correction above, and the Part 1 confounds still apply. The v2 design
+  should re-test it as its pre-registered primary.

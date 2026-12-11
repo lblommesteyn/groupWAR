@@ -1,0 +1,197 @@
+{
+ "types": {
+  "low-usage role": {
+   "n": 936,
+   "mean_delta": -0.36285316012381064,
+   "ci": [
+    -0.781,
+    0.068
+   ]
+  },
+  "usage + turnovers": {
+   "n": 184,
+   "mean_delta": 0.022755283963396822,
+   "ci": [
+    -0.669,
+    0.669
+   ]
+  },
+  "off. boards + rim protection": {
+   "n": 205,
+   "mean_delta": -0.14767207738638563,
+   "ci": [
+    -0.746,
+    0.427
+   ]
+  },
+  "low usage: stl + oreb": {
+   "n": 219,
+   "mean_delta": -0.36438227042495924,
+   "ci": [
+    -1.108,
+    0.412
+   ]
+  },
+  "playmaking + steals": {
+   "n": 142,
+   "mean_delta": -0.7404077447414675,
+   "ci": [
+    -1.443,
+    -0.022
+   ]
+  },
+  "3P% + 3PA volume": {
+   "n": 285,
+   "mean_delta": -0.2806892518347774,
+   "ci": [
+    -0.841,
+    0.301
+   ]
+  }
+ },
+ "names": {
+  "0": "low-usage role",
+  "1": "usage + turnovers",
+  "2": "off. boards + rim protection",
+  "3": "low usage: stl + oreb",
+  "4": "playmaking + steals",
+  "5": "3P% + 3PA volume"
+ },
+ "centroids": {
+  "0": {
+   "usage": 0.05,
+   "ast": -0.04,
+   "tov": 0.01,
+   "fg3a": 0.03,
+   "fg3p": -0.06,
+   "fta": 0.02,
+   "oreb": -0.01,
+   "dreb": 0.05,
+   "blk": -0.02,
+   "stl": -0.04
+  },
+  "1": {
+   "usage": 1.68,
+   "ast": 1.19,
+   "tov": 1.54,
+   "fg3a": 0.52,
+   "fg3p": -0.15,
+   "fta": 1.36,
+   "oreb": -0.5,
+   "dreb": -0.16,
+   "blk": -0.43,
+   "stl": -0.11
+  },
+  "2": {
+   "usage": -0.37,
+   "ast": -0.66,
+   "tov": -0.08,
+   "fg3a": -1.36,
+   "fg3p": -0.38,
+   "fta": 0.32,
+   "oreb": 1.72,
+   "dreb": 1.19,
+   "blk": 1.52,
+   "stl": -0.42
+  },
+  "3": {
+   "usage": -0.96,
+   "ast": -0.62,
+   "tov": -0.85,
+   "fg3a": -0.21,
+   "fg3p": -0.27,
+   "fta": -0.68,
+   "oreb": -0.02,
+   "dreb": -0.22,
+   "blk": -0.03,
+   "stl": 0.22
+  },
+  "4": {
+   "usage": -0.07,
+   "ast": 1.38,
+   "tov": 0.53,
+   "fg3a": -0.14,
+   "fg3p": -0.09,
+   "fta": -0.37,
+   "oreb": -0.5,
+   "dreb": -0.56,
+   "blk": -0.42,
+   "stl": 1.31
+  },
+  "5": {
+   "usage": -0.09,
+   "ast": -0.27,
+   "tov": -0.58,
+   "fg3a": 0.94,
+   "fg3p": 1.06,
+   "fta": -0.55,
+   "oreb": -0.69,
+   "dreb": -0.68,
+   "blk": -0.59,
+   "stl": -0.37
+  }
+ },
+ "joint": {
+  "between_var": 0.030651474155673108,
+  "p_perm": 0.7085
+ },
+ "persistence": {
+  "low-usage role": {
+   "pairs": 493,
+   "r": -0.00797593819112766,
+   "ci": [
+    -0.083,
+    0.078
+   ]
+  },
+  "usage + turnovers": {
+   "pairs": 102,
+   "r": 0.0584048596449481,
+   "ci": [
+    -0.135,
+    0.237
+   ]
+  },
+  "off. boards + rim protection": {
+   "pairs": 103,
+   "r": -0.005190296782380126,
+   "ci": [
+    -0.236,
+    0.205
+   ]
+  },
+  "low usage: stl + oreb": {
+   "pairs": 117,
+   "r": -0.08228940127093064,
+   "ci": [
+    -0.239,
+    0.078
+   ]
+  },
+  "playmaking + steals": {
+   "pairs": 69,
+   "r": -0.15924919241515567,
+   "ci": [
+    -0.374,
+    0.065
+   ]
+  },
+  "3P% + 3PA volume": {
+   "pairs": 152,
+   "r": 0.11035726180886335,
+   "ci": [
+    -0.06,
+    0.263
+   ]
+  }
+ },
+ "similarity": {
+  "coef": 0.5504142653158652,
+  "ci": [
+   0.037,
+   1.052
+  ],
+  "n": 1243,
+  "note": "coef = change in delta (pts/100) per unit cosine similarity (range -1..1)"
+ }
+}

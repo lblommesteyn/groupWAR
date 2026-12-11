@@ -102,3 +102,32 @@ def team_vs_player():
 
 if __name__ == '__main__':
     scatter(); team(); skills(); team_vs_player(); print(sorted(p.name for p in OUT.glob('*.png')))
+
+
+def types_fig():
+    r = json.load(open(ROOT / 'results/star_absence/types.json'))
+    T = sorted(r['types'].items(), key=lambda kv: kv[1]['mean_delta'])
+    fig, (a1, a2) = plt.subplots(1, 2, figsize=(10.5, 4.4), gridspec_kw=dict(width_ratios=[1.15, 1], wspace=0.55)); fig.subplots_adjust(top=0.97)
+    y = np.arange(len(T)); a1.axvline(0, color=BASE, lw=1.1)
+    for yi, (nm, v) in zip(y, T):
+        lo, hi = v['ci']; sig = lo > 0 or hi < 0; c = RED if sig else GREY
+        a1.plot([lo, hi], [yi, yi], color=c, lw=2.2); a1.scatter([v['mean_delta']], [yi], s=60, color=c if sig else 'white', edgecolor=c, linewidth=2, zorder=3)
+    a1.set_yticks(y); a1.set_yticklabels([f"{nm} ({v['n']})" for nm, v in T]); a1.set_xlabel('Star out vs in: pts/100 vs expected'); a1.grid(axis='x', color=GRID, lw=0.7)
+    a1.set_title(f"By player type (joint p = {r['joint']['p_perm']:.2f})", loc='left', fontsize=11); a1.tick_params(length=0)
+    D = pd.read_parquet(ROOT / 'results/star_absence/deltas.parquet').dropna(subset=['team']); S = pd.read_parquet(ROOT / 'results/star_absence/stars.parquet')
+    SKL = ['usage', 'ast', 'tov', 'fg3a', 'fg3p', 'fta', 'oreb', 'dreb', 'blk', 'stl']; E = D[D.w_out >= 200].copy(); E['w'] = 2 / (1 / E.w_out + 1 / E.w_in)
+    sv = S.set_index(['season', 'team'])[SKL]; E = E[[k in sv.index for k in zip(E.season, E.team)]]
+    st = sv.loc[list(zip(E.season, E.team))].values; v = E[SKL].values
+    E['sim'] = (v * st).sum(1) / (np.linalg.norm(v, axis=1) * np.linalg.norm(st, axis=1) + 1e-9); E = E[np.linalg.norm(v, axis=1) > 1e-9]
+    E['bin'] = pd.qcut(E.sim, 5, labels=False); g = E.groupby('bin').apply(lambda d: pd.Series(dict(x=np.average(d.sim, weights=d.w), y=np.average(d.d, weights=d.w), se=np.sqrt(np.average((d.d - np.average(d.d, weights=d.w)) ** 2, weights=d.w) / len(d)))), include_groups=False)
+    a2.axhline(0, color=BASE, lw=1.1); a2.errorbar(g.x, g.y, yerr=1.96 * g.se, fmt='o', color=BLUE, ms=7, lw=2, capsize=0)
+    sm = r['similarity']; xs = np.array([E.sim.min(), E.sim.max()]); b0 = np.average(E.d, weights=E.w) - sm['coef'] * np.average(E.sim, weights=E.w)
+    a2.plot(xs, b0 + sm['coef'] * xs, color=RED, lw=2); a2.grid(color=GRID, lw=0.7); a2.tick_params(length=0)
+    a2.set_xlabel('Skill similarity to the star (cosine)'); a2.set_ylabel('Star out vs in (pts/100)')
+    a2.set_title(f"Like the star: {sm['coef']:+.2f} per unit (CI {sm['ci'][0]:+.2f} to {sm['ci'][1]:+.2f})", loc='left', fontsize=11)
+    frame(fig, a1, 'No player type reliably steps up', 'Players whose skills look most like the star’s pick up more of the slack.')
+    save(fig, 'star_types.png')
+
+
+if __name__ == '__main__':
+    types_fig()
