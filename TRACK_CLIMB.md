@@ -79,3 +79,17 @@ here changes DUNCAN-2 or a live forecast.
 ## Results
 
 To be added below this line after the runs, without changing anything above.
+
+## Results (2026-12-11, after the protocol above; `results/track_climb/{A,B,C,D,E}.json`)
+
+| study | primary | result |
+|---|---|---|
+| **A physical decline → misses next 5 games** | speed decline coef > 0 | **pass:** +0.16 log-odds per SD of decline (CI +0.10, +0.24); acceleration +0.12 (CI +0.04, +0.20); held-out AUC 0.614 → 0.621; 7,848 rows, 445 players |
+| **B role vacancy, tracking style** | style-similarity coef > 0 | **pass:** +1.55 pts/100 per unit cosine (CI +0.42, +2.51; 219 player-seasons). Box similarity on the same rows: +0.70 (CI −0.78, +2.21). With both in the model, tracking keeps the effect (+1.62) and box goes to −0.24. |
+| C athletic aging (pilot) | speed-trend coef > 0 | fail: −0.03 (CI −0.08, +0.03). Not pre-registered as primary: speed level +0.08 per SD (CI +0.02, +0.14). |
+| D team-demeaned DQ, movers | movers r > 0 | fail: pass target r 0.23 (CI −0.05, +0.46; 52 movers); shot/pass −0.01 (CI −0.54, +0.54; 15) |
+| E holes defender cover | E3 coef < 0 | fail: −0.0008 pts/poss per SD (CI −0.0019, +0.0003). Split-half 0.49 / 0.47; cross-season r 0.63; stayers 0.67 vs movers 0.52. |
+
+- A and B are tracking results that box scores cannot reproduce: speed decline predicts availability, and tracking
+  style beats box-score similarity for role replacement. Both belong to IGGY.
+- C, D and E are null.

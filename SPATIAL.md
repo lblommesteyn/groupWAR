@@ -52,3 +52,31 @@ Minimum: 2,000 sampled frames (OFF1, DEF1) or 150 catches (OFF2) per player-seas
 ## Results
 
 To be added below this line after the runs, without changing anything above.
+
+## Results: G1 and G2 (2026-12-11, after the protocol above, 89fba15; `results/spatial/gates.json`)
+
+**Implementation note:** the first G2 run was stopped because its possession loop used slow pandas lookups. It was
+rerun with dictionary lookups; the values are unchanged.
+
+| skill | spot-baseline R² | split-half 2025-26 | r stayers | r movers (CI) | G1 | G2: pts per possession per SD (CI) | G2 |
+|---|---|---|---|---|---|---|---|
+| OFF1 finds space | 0.26 | **0.81** | 0.83 | **0.76** (0.67, 0.85) | **pass** | **+0.0046** (+0.0033, +0.0060) | **pass** |
+| OFF2 open at catch | 0.41 | **0.75** | 0.81 | **0.75** (0.57, 0.86) | **pass** | **+0.0017** (+0.0005, +0.0028) | **pass** |
+| DEF1 cover | 0.19 | 0.49 | 0.67 | 0.52 (0.39, 0.64) | fail (split-half < 0.5) | −0.0007 (−0.0017, +0.0003) | fail |
+
+107,008 tracked 2025-26 possessions. G2 controls for both fives' DUNCAN-2 ratings and the side's box rates, and
+traits are leave-one-game-out.
+
+**OFF1 and OFF2 pass G1 and G2.**
+- Finding space off the ball and being open at the catch, both beyond what the spot gives you, belong to the
+  player. Players who change teams keep them almost as well as players who stay (0.76 vs 0.83).
+- They predict possession value beyond both DUNCAN-2 ratings and box rates. One SD of a five's summed "finds space"
+  is worth about +0.46 pts/100 possessions.
+- These are the first tracking traits in this project to be both player-owned and worth points beyond DUNCAN.
+- **Caveat:** G2's outcome is EPV at the last offensive hold, a positional value. A five that finds space produces
+  better-looking positions. Whether it also produces more points is a separate check (G2b below), and G3 tests it
+  on real forecasts.
+
+**DEF1 fails both** (see TRACK_CLIMB E: the same cover, same result). Defensive cover is fairly stable
+(cross-season r 0.63) but not clearly player-owned (movers 0.52 vs stayers 0.67), and it does not predict
+possession value beyond DUNCAN's defensive ratings and box defense.

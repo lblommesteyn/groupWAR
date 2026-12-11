@@ -1,0 +1,36 @@
+{
+ "pass_dq": {
+  "movers": 52,
+  "stayers": 185,
+  "r_movers": 0.2338349344468315,
+  "ci_movers": [
+   -0.046,
+   0.457
+  ],
+  "r_stayers": 0.6231786939342249,
+  "ci_stayers": [
+   0.519,
+   0.709
+  ],
+  "p_le0": 0.0435,
+  "holm_p": 0.087,
+  "pass": false
+ },
+ "shot_dq": {
+  "movers": 15,
+  "stayers": 74,
+  "r_movers": -0.014221333508770449,
+  "ci_movers": [
+   -0.535,
+   0.54
+  ],
+  "r_stayers": 0.7812303065623265,
+  "ci_stayers": [
+   0.64,
+   0.878
+  ],
+  "p_le0": 0.5195,
+  "holm_p": 0.5195,
+  "pass": false
+ }
+}
