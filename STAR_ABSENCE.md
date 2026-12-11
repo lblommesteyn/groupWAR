@@ -137,3 +137,12 @@ the window.
 
 Reading: if S2 shrinks toward 0 without the tank window, the "stars are worth more than additive" result was mostly
 tanking. If P2c holds, role replacement is not a tanking artifact.
+
+**Opponent-strength control (added to Part 3 before any result, at the owner's request):** opponent strength = the
+opponent team's average point margin per game that season, z-scored across team-seasons. The DUNCAN prediction
+already includes the five opponents on the floor; this adjusts for anything left over, such as stars resting
+against weak teams or the O×D curvature.
+- Row residuals are adjusted by subtracting β × opponent strength, with β fit on star-in rows only.
+- S2, S1, S3 and P2c are re-run on the adjusted residuals, with and without the tank window.
+- Also reported: the mean opponent strength in star-out vs star-in games, to show whether stars sit against weaker
+  teams.
