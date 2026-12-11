@@ -88,7 +88,7 @@ samples, frozen 2025-26 models throughout.
 | cut / stay | 893,133 | 0.41 / 0.48 | no |
 | screener roll / pop / stay | 20,036 | −0.42 / 0.52 / 0.64 | no (also failed in 2025-26) |
 
-- The cut values are compressed on 2026-27: predicted differences are about twice the realised ones. So 2026-27
+- The cut values are too spread on 2026-27: predicted differences are about twice the realised ones. So 2026-27
   cut DQ is measured with values that do not hold up, and its high P1 r says the cut-choice pattern is stable, not
   that the values are right. Cut DQ also has the largest league-mean drift (−0.41 SD). A likely cause is the new
   provider's integer-inch coordinates changing the movement features cuts are detected from; not tested.
