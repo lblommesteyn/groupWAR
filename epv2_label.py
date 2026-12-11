@@ -74,7 +74,10 @@ def game(args):
 
 
 def main():
-    sv = np.load(ROOT / 'results/rebounds/shots_value.npz')
+    # TRACK2627: a season without the rebounds pipeline has no shots_value.npz; every shot then uses the location
+    # xFG (y2 is only a training label; frozen-apply runs read shot_t / kind, not y2)
+    svp = ROOT / 'results/rebounds/shots_value.npz'
+    sv = np.load(svp) if svp.exists() else {'game': [], 'event': [], 'xpts_reb': [], 'xpts': [], 'v_miss': [np.nan]}
     xr = {(g, int(e)): float(v) for g, e, v in zip(sv['game'], sv['event'], sv['xpts_reb'])}
     xp = {(g, int(e)): float(v) for g, e, v in zip(sv['game'], sv['event'], sv['xpts'])}
     from sklearn.ensemble import HistGradientBoostingClassifier

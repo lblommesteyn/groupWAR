@@ -2,7 +2,7 @@
   python decisions_q.py build   -> results/decisions/q_{cuts,screens,passes}.parquet (states, actions, outcomes)
   python decisions_q.py eval    -> results/decisions/q_summary.json
 """
-import json, sys
+import json, os, sys
 from collections import defaultdict
 from concurrent.futures import ProcessPoolExecutor
 import numpy as np
@@ -86,6 +86,9 @@ def epv_lookup():
     v3 = np.load(ROOT / 'results/epv/v3.npz'); c = np.load(ROOT / 'results/epv/out3/epv3_cf.npz')
     games = v3['games']; gi = c['gi']; meta = c['meta']; fold = c['fold']; ok = c['kind'] != 2; yv = c['y'].astype(float)
     epv = c['epv'].astype(float); cal = np.zeros_like(epv)
+    if (fold < 0).all():  # TRACK2627 frozen apply: calibration line from the reference season (EPV_CAL_REF = its epv3_cf.npz)
+        r = np.load(os.environ['EPV_CAL_REF']); ok_r = r['kind'] != 2
+        a, b = np.polyfit(r['epv'][ok_r].astype(float), r['y'][ok_r].astype(float), 1); cal = a * epv + b; fold = np.zeros(0)
     for f in np.unique(fold):
         tr = ok & (fold != f); a, b = np.polyfit(epv[tr], yv[tr], 1); cal[fold == f] = a * epv[fold == f] + b
     E, Pp, Pe = {}, {}, {}

@@ -12,13 +12,14 @@ Output: results/epv/gravity.json, gravity_pg.pkl (game -> pid -> grav, grav_n: o
 import json, os, pickle
 from collections import defaultdict
 import numpy as np
+from pathlib import Path
 from masked_paths import ROOT
 
 E = ROOT / 'results/epv'
 HOOP = np.array([41.75, 0.0])
 
 
-def main():
+def features(E):
     g = np.load(E / 'out4/ghost2.npz'); s = g['s']; gpos = g['gpos'].astype(np.float32)
     v3 = np.load(E / 'v3.npz'); meta, gi, games = v3['meta'][s], v3['gi'][s], v3['games']
     Fn = v3['F'][v3['fi'][s]].astype(np.float32); glob = v3['glob'][s]
@@ -39,11 +40,22 @@ def main():
                        np.linalg.norm(ball - HOOP, axis=1), np.linalg.norm(Fn[:, i, 2:], axis=1), is_h[:, i], glob[:, 0], glob[:, 4], tm])
         Y.append(grav[:, i]); Y2.append(near[:, i]); R.append(np.c_[np.arange(len(s)), np.full(len(s), i)]); Fo.append(fold)
     X, Y, Y2, R, Fo = map(np.concatenate, (X, Y, Y2, R, Fo))
+    return s, meta, gi, games, grav, ids, is_h, X, Y, Y2, R, Fo
+
+
+def main():
+    s, meta, gi, games, grav, ids, is_h, X, Y, Y2, R, Fo = features(E)
     from sklearn.ensemble import HistGradientBoostingRegressor
+    # TRACK2627: GRAV_REF=<2025-26 results/epv dir> fits the spot baseline once on that season and applies it frozen
+    ref = os.environ.get('GRAV_REF')
+    if ref:
+        _, _, _, _, _, _, _, Xr, Yr, Y2r, _, _ = features(Path(ref)); print('frozen baseline from', ref, flush=True)
     adj = {}
     for name, y in (('grav', Y), ('near', Y2)):
         base = np.zeros(len(y))
-        for k in np.unique(Fo):
+        if ref:
+            base[:] = HistGradientBoostingRegressor(max_iter=200, learning_rate=0.05, min_samples_leaf=500).fit(Xr, Yr if name == 'grav' else Y2r).predict(X)
+        for k in ([] if ref else np.unique(Fo)):
             base[Fo == k] = HistGradientBoostingRegressor(max_iter=200, learning_rate=0.05, min_samples_leaf=500).fit(X[Fo != k], y[Fo != k]).predict(X[Fo == k])
         print(f'{name}: baseline explains {1 - np.var(y - base) / np.var(y):.1%}', flush=True)
         a = np.zeros((len(s), 5)); a[R[:, 0], R[:, 1]] = y - base; adj[name] = a

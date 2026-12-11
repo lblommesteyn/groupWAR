@@ -41,8 +41,11 @@ def id_ghost(mae, x, ids, i, emb_i):
 
 def main():
     stride = int(sys.argv[1]) if len(sys.argv) > 1 else 2
-    D = Data(os.path.join(EPV_DIR, 'v3.npz'))
-    fold = np.load(os.path.join(EPV_DIR, 'out3', 'epv3_cf.npz'))['fold']
+    # TRACK2627: V3_DATA / CF_NPZ / GHOST_OUT select another season (defaults unchanged). A frozen-apply file has
+    # fold -1; its id-ghost pass then uses fold model 0 (the gravity ghosts use only mae_long, no fold model).
+    D = Data(os.environ.get('V3_DATA', os.path.join(EPV_DIR, 'v3.npz')))
+    fold = np.load(os.environ.get('CF_NPZ', os.path.join(EPV_DIR, 'out3', 'epv3_cf.npz')))['fold']
+    fold = np.where(fold < 0, 0, fold)
     fi = D.fi.cpu().numpy()
     sel = np.flatnonzero((D.kind != 2) & (fi % stride == 0))
     print('moments', len(sel), flush=True)
@@ -95,7 +98,7 @@ def main():
             done += len(b)
             if (s0 // 2048) % 50 == 0:
                 print(f'fold {k} {done}/{n} ({time.time() - t0:.0f}s)', flush=True)
-    np.savez_compressed(os.path.join(OUT, 'ghost2.npz'), s=sel, gpos=gpos, dVid=dVid, gdid=gdid, group=grp, pids=pids)
+    np.savez_compressed(os.environ.get('GHOST_OUT', os.path.join(OUT, 'ghost2.npz')), s=sel, gpos=gpos, dVid=dVid, gdid=gdid, group=grp, pids=pids)
     print('done', time.time() - t0, flush=True)
 
 
