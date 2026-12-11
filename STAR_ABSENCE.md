@@ -75,3 +75,20 @@ lack of power.
 exist as a repeatable individual trait. FLOOR_CEILING's player-slope result (split-half 0.08) is confirmed with a
 much cleaner design. The usage lean has the predicted sign but is not established. The one solid finding is at the
 team level: stars are worth slightly more than an additive rating credits when they sit.
+
+## Part 2: who steps up? Protocol (recorded 2026-12-11, before any Part 2 result)
+
+The pooled S3 correlation can hide types of players who reliably step up while others reliably drop. Same design,
+same Δ_p (player-seasons with ≥ 200 star-out possessions); this asks whether Δ depends on the type of player.
+
+- **Types:** k-means (k = 6, seed 0, 20 starts) on the ten Part D skill z-scores at season start, fit on all
+  player-seasons in the table. Clusters are named after their centroids, after fitting and before looking at Δ.
+  BORIS roles are not used.
+- **P2a:** the weighted mean Δ per type, with a team-season cluster bootstrap CI. Joint test: the weighted variance of
+  the type means, against a permutation null that shuffles type labels within team-seasons (2,000 permutations).
+- **P2b:** year-to-year r of Δ within each type (consecutive seasons, same type label in year 1).
+- **P2c (the role-replacement hypothesis):** similarity to the star = cosine of the player's skill z-vector with the
+  star's, same season. WLS of Δ on similarity, team-season cluster bootstrap. Predicted positive: players most like
+  the star inherit his role and step up the most.
+- **Caveat carried over:** the Part 1 confounds (player trends within a 30-day block, rest vs injury, garbage time)
+  apply to Part 2 as well. A v2 with local comparisons, daily ratings and injury-only absences is the follow-up.
