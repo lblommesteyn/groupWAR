@@ -105,7 +105,10 @@ def main():
     Z = {s: block_skills(gl, first_b0[s], Dt.pix, n) for s in first_b0}
     for j, sk in enumerate(SK):
         D[sk] = [Z[s][Dt.pix[p], j] for p, s in zip(D.pid, D.season)]
+    D['star'] = [stars.get((s_, t)) for s_, t in zip(D.season, D.team)]
     D.to_parquet(OUT / 'deltas.parquet')
+    SZ = pd.DataFrame([dict(season=s_, team=t, star=p, **{sk: Z[s_][Dt.pix[p], j] for j, sk in enumerate(SK)}) for (s_, t), p in stars.items()])
+    SZ.to_parquet(OUT / 'stars.parquet')
     rng = np.random.default_rng(0)
 
     def wls_coef(d, x, ycol='d', wcol='w'):
