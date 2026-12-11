@@ -148,6 +148,10 @@ def main():
     v3 = np.load(ROOT / 'results/epv/v3.npz'); c = np.load(ROOT / 'results/epv/out3/epv3_cf.npz')
     games = v3['games']; gi = c['gi']; meta = c['meta']; fold = c['fold']; ok = c['kind'] != 2; yv = c['y'].astype(float)
     epv = c['epv'].astype(float); cal = np.zeros_like(epv)
+    if (fold < 0).all():  # TRACK2627 frozen apply: calibration line from the reference season (EPV_CAL_REF)
+        import os
+        r = np.load(os.environ['EPV_CAL_REF']); okr = r['kind'] != 2
+        a, b = np.polyfit(r['epv'][okr].astype(float), r['y'][okr].astype(float), 1); cal = a * epv + b; fold = np.zeros(0)
     for f in np.unique(fold):
         tr = ok & (fold != f); a, b = np.polyfit(epv[tr], yv[tr], 1); cal[fold == f] = a * epv[fold == f] + b
     E_at, P_at, P_end = {}, {}, {}
