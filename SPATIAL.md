@@ -101,3 +101,24 @@ Minimum per player-season: 2,000 frames (OFF1b) or 300 windows (OFF3).
 **Reading fixed in advance:**
 - If OFF3 passes G1 and G2 with less correlation to usage than OFF1, the skill is moving into space.
 - If OFF1b loses OFF1's value, OFF1's value came from being left alone.
+
+## Results: G3 for OFF1 + OFF2 (2026-12-11; `results/spatial/g3.json`; diagnostic, 2026 test blocks)
+
+| block | players with skills | prior coefficients (OFF1, OFF2) | ridge R² on RAPM − prior | Δ stint R² ×10⁻³ | Δ pregame ll (sum) |
+|---|---|---|---|---|---|
+| 2026-02-18 | 65 | +0.005, −0.105 | 0.027 | +0.024 | +0.031 |
+| 2026-03-20 | 264 | +0.006, −0.103 | 0.018 | −0.018 | +0.032 |
+| 2026-04-19 | 339 | +0.017, −0.021 | 0.001 | +0.006 | −0.019 |
+| **total** | | | | **+0.004** | **+0.00009 per game** |
+
+**G3 is flat.** As prior features, the two skills explain 0–3% of what plus-minus says beyond the box prior, and
+adding them changes neither held-out stints nor pregame log loss. No live shadow is warranted.
+
+**How this fits with G2 passing:**
+- G2 asked whether a five's summed spatial skill predicts possession value once DUNCAN's ratings are controlled
+  for. It does.
+- G3 asked whether the skills explain the part of a player's plus-minus that box score misses. They barely do.
+- Both can hold: at possession level the skills carry a small real effect, which at rating level is a fraction of a
+  point per 100 per player, below what plus-minus noise lets a prior use with one tracked half-season.
+- It is the same pattern as SCHEME_SEASON and STAR_ABSENCE: real, player-owned tracking effects that are too small
+  to move a rating or a pregame forecast measurably.
