@@ -52,3 +52,26 @@ consecutive seasons. Reported, likely underpowered.
 ## Results
 
 To be added below this line after the run, without changing anything above.
+
+## Results (2026-12-11, after the protocol above, 7b0bfda; `results/star_absence/summary.json`)
+
+180 team-season stars, 1,684 star-out team-games (987 in absences of three or more games), and 1,971 teammate
+player-seasons with ≥ 200 star-out possessions.
+
+**S1 (primary) fails.** The usage coefficient on Δ_p is +0.14 pts/100 per SD (CI −0.11 to +0.38). It has Part D's
+sign, but the CI includes 0. In absences of three or more games it is +0.00 (CI −0.34 to +0.32). None of the other
+nine skills has a CI excluding 0; the largest is 3P% at −0.14 (CI −0.37 to +0.06).
+
+**S2: depleted teams do worse than additive.** In star-out games the star's team is −0.47 pts/100 (CI −0.81 to
+−0.11) below what its remaining players' ratings add up to, relative to star-in games. Losing a star costs about
+half a point per 100 more than his rating says. That is the opposite of a team-level floor effect: the remaining
+players do not rise to fill the gap on average. They fall slightly below it, consistent with role overload.
+
+**S3: no individual floor-raiser trait.** Δ_p in one season does not predict it in the next: r −0.00 (CI −0.07 to
++0.06) over 1,036 consecutive player-season pairs. The CI is narrow, so this is a well-measured zero, not just a
+lack of power.
+
+**What this says.** With the confounding removed by an absence the player did not choose, "floor raiser" does not
+exist as a repeatable individual trait. FLOOR_CEILING's player-slope result (split-half 0.08) is confirmed with a
+much cleaner design. The usage lean has the predicted sign but is not established. The one solid finding is at the
+team level: stars are worth slightly more than an additive rating credits when they sit.
