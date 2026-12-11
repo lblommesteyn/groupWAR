@@ -53,7 +53,7 @@ def game(d):
             if now - start[t] <= 8:
                 s['trans'] += 1
             if typ == 1:
-                s['fgm'] += 1; s['ast'] += bool(pd.notna(r.player2_id) and r.player2_id and 'AST' in desc)
+                s['fgm'] += 1; s['ast'] += bool(pd.notna(r.player2_id) and r.player2_id and pd.notna(r.player2_team_id) and int(r.player2_team_id) == t)  # correction: assister id, not 'AST' text
                 start[other(t)] = now; last_miss = None
             else:
                 last_miss = t
