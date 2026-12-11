@@ -1,0 +1,35 @@
+{
+ "cuts": {
+  "n": 893133,
+  "G1": {
+   "cut": 0.405,
+   "stay": 0.478
+  },
+  "G1_pass": false
+ },
+ "screens": {
+  "n": 20036,
+  "G1": {
+   "roll": -0.422,
+   "pop": 0.523,
+   "stay": 0.639
+  },
+  "G1_pass": false
+ },
+ "passes": {
+  "n": 85519,
+  "G1": {
+   "pass": 1.036
+  },
+  "G1_pass": true
+ },
+ "shots": {
+  "n": 29455,
+  "G1": {
+   "shoot": 1.09
+  },
+  "mean_y": 1.3537,
+  "mean_q_shoot": 1.3261,
+  "G1_pass": true
+ }
+}

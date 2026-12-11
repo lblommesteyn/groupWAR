@@ -58,3 +58,38 @@ league means 2025-26 vs 2026-27, as a check for drift in the CourtSketch coordin
 ## Results
 
 To be added below this line after the runs, without changing anything above.
+
+## Results: P1 and P2 (2026-12-10, after the protocol above, 4b725ff; plumbing 3eb093f, aae26ee, cd540fa, 65970a1)
+
+Files: `results/track2627/p1.json`, `results/track2627/p2_transfer.json`. 2026-27: 245 tracked games, 2.23M EPV
+samples, frozen 2025-26 models throughout.
+
+**P1. Traits persist across seasons: 4 of 5 pass.**
+
+| trait | players in both | r (2025-26 vs 2026-27) | 95% CI | Holm p (H0 r ≤ 0.2) | pass | league-mean drift (2025-26 SD) |
+|---|---|---|---|---|---|---|
+| cut DQ | 380 | **0.76** | 0.71 to 0.80 | < 0.001 | yes | −0.41 |
+| gravity | 171 | **0.65** | 0.54 to 0.73 | < 0.001 | yes | −0.16 |
+| shot/pass DQ | 89 | **0.60** | 0.38 to 0.76 | < 0.001 | yes | −0.28 |
+| pass-target DQ | 237 | **0.46** | 0.35 to 0.57 | < 0.001 | yes | −0.14 |
+| respect | 104 | 0.38 | 0.22 to 0.53 | 0.015 | no (r < 0.4) | +0.03 |
+
+- Four traits carry over a season, a new data provider and a year of roster change, measured with models that never
+  saw 2026-27. Respect misses the bar narrowly; its CI clears 0.2 but its estimate is under 0.4.
+- No trait drifts by more than 0.5 SD, so the within-season z-score fallback is not triggered (r is unaffected by
+  a shift anyway).
+
+**P2. Frozen action values on 2026-27: passes and shots transfer, cuts do not.**
+
+| decision | 2026-27 decisions | calibration slope (G1, pass 0.8–1.2) | pass |
+|---|---|---|---|
+| shot vs pass (Q shoot) | 29,455 | 1.09 | yes |
+| pass target | 85,519 | 1.04 | yes |
+| cut / stay | 893,133 | 0.41 / 0.48 | no |
+| screener roll / pop / stay | 20,036 | −0.42 / 0.52 / 0.64 | no (also failed in 2025-26) |
+
+- The cut values are compressed on 2026-27: predicted differences are about twice the realised ones. So 2026-27
+  cut DQ is measured with values that do not hold up, and its high P1 r says the cut-choice pattern is stable, not
+  that the values are right. Cut DQ also has the largest league-mean drift (−0.41 SD). A likely cause is the new
+  provider's integer-inch coordinates changing the movement features cuts are detected from; not tested.
+- Passes and shots, the two values built on the same scale as the outcome, transfer cleanly.
