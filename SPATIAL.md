@@ -83,3 +83,21 @@ possession value beyond DUNCAN's defensive ratings and box defense.
 
 **G2b (secondary, added before it was computed):** G2 with the possession's actual points as the outcome instead of
 EPV, same controls. Its job is to check that the spatial skills produce points, not only better-looking positions.
+
+## Amendment 1 (2026-12-11, after G1/G2, before any result for the skills below): separating skill from being left alone
+
+**Why:** OFF1 correlates −0.54 with usage. Stars sit at the bottom, because defenders stay attached to them; non-
+shooters whom defenses sag off sit near the top. So OFF1 mixes moving into space with being left alone. Two
+variants try to isolate the skill. Both are new skills and go through G1 and G2 exactly as above; OFF1 and OFF2 are
+unchanged.
+
+| skill | raw value | baseline features |
+|---|---|---|
+| **OFF1b** finds space, ignore-adjusted | off_reach_i, off-ball frames | OFF1's features, plus his assigned defender's distance to him and that defender's distance to the ball (matchups.py; nearest defender if none is assigned) |
+| **OFF3** moves into space | the change in off_reach_i over 1.0 s, off-ball, in windows where he moves ≥ 6 ft in that second (same possession, continuous frames) | at the window's start: his rim distance, his ball distance, the ball's rim distance, his defender's distance to him, and the shot clock |
+
+Minimum per player-season: 2,000 frames (OFF1b) or 300 windows (OFF3).
+
+**Reading fixed in advance:**
+- If OFF3 passes G1 and G2 with less correlation to usage than OFF1, the skill is moving into space.
+- If OFF1b loses OFF1's value, OFF1's value came from being left alone.
