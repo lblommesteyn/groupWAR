@@ -293,6 +293,74 @@ def partB2():
     nc.jdump(out, OUT / 'partB2.json'); print(json.dumps(out, indent=1))
 
 
+def partE2():
+    """TRACK2627 P3: Part E's model on 2025-26 + 2026-27 rows, traits measured within each season. 2026-27 rows use the
+    last DUNCAN-2 fit before the season (2026-04-19 snapshot) for every game (pregame); games before HOLDOUT only."""
+    Dt, R = rows(); n = Dt.n
+    BL = [x for w_ in ('tune', 'test') for x in nc.blocks(w_)]
+    TM = nc.games_table(); b27 = len(BL)
+    Rt = np.load(nc.NEXT / 'duncan2_ratings' / '2026-04-19.npz'); th = Rt['th']; o, d = th[:n], th[n:]; net = o - d
+    skipped = 0
+    for s_ in pickle.load(open(nc.LAT / 'ms2_stints_2627.pkl', 'rb'))['stints']:
+        g = s_['game_id']
+        if g not in TM:
+            continue
+        if any(p not in Dt.pix for side in s_['lineup'] for p in side):
+            skipped += 1; continue
+        lu = [[Dt.pix[p] for p in side] for side in s_['lineup']]
+        for kk in (0, 1):
+            po = s_['poss_team'][kk]
+            if po <= 0:
+                continue
+            O, D_ = lu[kk], lu[1 - kk]
+            R.append(dict(y=100 * s_['pts'][kk] / po, w=po, pred=o[O].sum() + d[D_].sum(), home=float(kk == 0), block=b27,
+                          game=g, tune=False, O=O, D=D_, qO=[net[O].sum() - net[p] for p in O], qD=[net[D_].sum() - net[p] for p in D_],
+                          QO=net[O].sum(), QD=net[D_].sum()))
+    print('2026-27 rows', sum(r['block'] == b27 for r in R), 'stints skipped (player not indexed)', skipped, flush=True)
+    gl = pd.read_parquet(nc.LAT / 'gamelogs.parquet'); gl['game_date'] = gl.game_date.astype(str).str[:10]
+    Zb = [block_skills(gl, b0, Dt.pix, n) for _, _, b0 in BL] + [block_skills(gl, '2026-10-20', Dt.pix, n)]
+    ZT = {}
+    for season, f in ((2026, 'tracking_traits.parquet'), (2027, 'tracking_traits_2627.parquet')):
+        tr = pd.read_parquet(OUT / f); tr = (tr - tr.mean()) / tr.std(); Z = np.zeros((n, len(TRK)))
+        for p, row in tr.iterrows():
+            i = Dt.pix.get(p, Dt.pix.get(int(p)))
+            if i is not None:
+                Z[i] = np.nan_to_num(row[TRK].values.astype(float))
+        ZT[season] = Z
+    y = np.array([r['y'] for r in R]); w = np.array([r['w'] for r in R]); pred = np.array([r['pred'] for r in R]); home = np.array([r['home'] for r in R])
+    gm = np.array([r['game'] for r in R]); season = np.array([2027 if r['block'] == b27 else BL[r['block']][1] for r in R])
+    QO = np.array([r['QO'] for r in R]); QD = np.array([r['QD'] for r in R]); zO, zD = (QO - QO.mean()) / QO.std(), (QD - QD.mean()) / QD.std()
+    base = np.column_stack([np.ones(len(y)), pred, home, zO, zD, zO ** 2, zD ** 2, zO * zD]); res = y - base @ wls(base, y, w)
+    q_all = np.concatenate([np.r_[r['qO'], r['qD']] for r in R]); mu, sd = q_all.mean(), q_all.std()
+    sel = np.flatnonzero(np.isin(season, (2026, 2027))); k, kt = len(SK), len(TRK)
+    X = np.zeros((len(sel), 2 * k)); XT = np.zeros((len(sel), 2 * kt))
+    for a, i in enumerate(sel):
+        r = R[i]; Z = Zb[r['block']]; Zt = ZT[season[i]]
+        for p, q in zip(r['O'], r['qO']):
+            X[a, :k] += Z[p] * (q - mu) / sd; XT[a, :kt] += Zt[p] * (q - mu) / sd
+        for p, q in zip(r['D'], r['qD']):
+            X[a, k:] += Z[p] * (q - mu) / sd; XT[a, kt:] += Zt[p] * (q - mu) / sd
+    rr, ww, gg = res[sel], w[sel], gm[sel]; XA = np.column_stack([X, XT])
+    ug = np.unique(gg); fo = dict(zip(ug, np.random.default_rng(0).integers(0, 5, len(ug)))); fold = np.array([fo[g] for g in gg])
+    dg = []
+    for q in range(5):
+        t_, e_ = fold != q, fold == q
+        e1 = (rr[e_] - XA[e_] @ wls(XA[t_], rr[t_], ww[t_])) ** 2; e0 = (rr[e_] - X[e_] @ wls(X[t_], rr[t_], ww[t_])) ** 2
+        dg.append(pd.Series(ww[e_] * (e1 - e0)).groupby(gg[e_]).sum())
+    pg = pd.concat(dg).values; rng = np.random.default_rng(0)
+    bs = [pg[rng.integers(0, len(pg), len(pg))].sum() / ww.sum() for _ in range(2000)]
+    prim = dict(diff_wmse=float(pg.sum() / ww.sum()), ci=np.percentile(bs, [2.5, 97.5]).tolist(), base_wmse=float(np.sum(ww * rr ** 2) / ww.sum()))
+    prim['pass'] = bool(prim['ci'][1] < 0)
+    b = wls(XA, rr, ww); gi = pd.factorize(gg)[0]; G = gi.max() + 1; rows_of = [np.flatnonzero(gi == j) for j in range(G)]; draws = []
+    for _ in range(1000):
+        m = np.concatenate([rows_of[j] for j in rng.integers(0, G, G)]); draws.append(wls(XA[m], rr[m], ww[m]))
+    draws = np.array(draws); o0 = 2 * k
+    gam = {t: dict(net=round(float(b[o0 + j] - b[o0 + kt + j]), 3), net_ci=np.percentile(draws[:, o0 + j] - draws[:, o0 + kt + j], [2.5, 97.5]).round(3).tolist())
+           for j, t in enumerate(TRK)}
+    out = dict(rows=int(len(sel)), rows_2627=int((season[sel] == 2027).sum()), games=int(len(ug)), primary=prim, tracking_gamma=gam)
+    nc.jdump(out, OUT / 'partE2.json'); print(json.dumps(out, indent=1))
+
+
 if __name__ == '__main__':
     import sys
-    {'D': partD, 'E': partE, 'B2': partB2}.get((sys.argv[1:] or ['main'])[0], main)()
+    {'D': partD, 'E': partE, 'E2': partE2, 'B2': partB2}.get((sys.argv[1:] or ['main'])[0], main)()
