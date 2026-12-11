@@ -120,3 +120,20 @@ CI includes 0. The largest is shooters (3P% + 3PA volume) at +0.11 (CI −0.06 t
   absent star's profile matches his own.
 - It is modest, it depends on the zero-vector correction above, and the Part 1 confounds still apply. The v2 design
   should re-test it as its pre-registered primary.
+
+## Part 3: tanking control, protocol (recorded 2026-12-11, before any Part 3 result)
+
+**Tank window (fixed now):** a team's regular-season games on or after March 1, if its win percentage in games
+before March 1 of that season is ≤ 0.400. Computed from game results in the stint data. Playoff games are never in
+the window.
+
+**Re-run with the tank window removed** from both star-out and star-in games:
+- S2 (team residual), S1 (usage), S3 (persistence) and Part 2's P2c (similarity to the star, zero vectors
+  excluded);
+- the same as above, with the window included, are the Part 1 and Part 2 results already reported.
+
+**Also:** S2 inside the tank window alone (star-out vs star-in, tanking teams' late games), to see whether the
+−0.47 is concentrated there.
+
+Reading: if S2 shrinks toward 0 without the tank window, the "stars are worth more than additive" result was mostly
+tanking. If P2c holds, role replacement is not a tanking artifact.
