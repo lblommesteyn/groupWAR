@@ -146,3 +146,27 @@ against weak teams or the O×D curvature.
 - S2, S1, S3 and P2c are re-run on the adjusted residuals, with and without the tank window.
 - Also reported: the mean opponent strength in star-out vs star-in games, to show whether stars sit against weaker
   teams.
+
+## Results: Part 3, tanking and opponent strength (2026-12-11; `results/star_absence/summary{_notank,_opp,_notank_opp}.json`, `types{...}.json`)
+
+| variant | S2 team (pts/100) | S1 usage | S3 year-to-year r | P2c similarity to star |
+|---|---|---|---|---|
+| base (Parts 1–2) | −0.47 (−0.81, −0.11) | +0.14 (−0.11, +0.38) | −0.00 (−0.07, +0.06) | +0.55 (+0.04, +1.05) |
+| tank window removed | −0.44 (−0.81, −0.05) | +0.16 (−0.08, +0.41) | −0.02 (−0.08, +0.05) | +0.55 (+0.03, +1.08) |
+| opponent-adjusted | −0.52 (−0.86, −0.16) | +0.14 (−0.12, +0.38) | +0.00 (−0.05, +0.07) | +0.56 (+0.05, +1.06) |
+| both | −0.48 (−0.85, −0.11) | +0.16 (−0.09, +0.41) | −0.01 (−0.08, +0.05) | +0.55 (+0.04, +1.08) |
+
+**Tanking**
+- 1,099 team-games fall in the tank window. Inside it, star-out games are −0.82 (CI −2.20 to +0.54; 151 star-out
+  games), larger but noisy.
+- Removing the window barely moves anything: S2 −0.44, CI still below 0.
+
+**Opponents**
+- Stars sit against slightly weaker opponents: mean opponent strength z +0.01 when the star is out against +0.07
+  when he plays. The difference is small.
+- The leftover opponent slope is −0.95 pts/100 per SD of opponent strength, which is the O×D curvature the additive
+  model misses.
+- Adjusting for it makes S2 slightly larger (−0.52).
+
+**Conclusion:** every result is robust to both controls. Teams without their star are about 0.5 pts/100 worse than
+additive. Floor raising does not repeat. Players similar to the star step up (+0.55, CI above 0 in every variant).
