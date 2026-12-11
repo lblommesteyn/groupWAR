@@ -1,13 +1,14 @@
 """STAR_ABSENCE.md Part 2: who steps up when the star sits (types, within-type persistence, similarity to the star).
   python star_types.py   -> results/star_absence/types.json, figs/star_types.png
 """
-import json
+import json, os
 import numpy as np
 import pandas as pd
 from sklearn.cluster import KMeans
 from masked_paths import ROOT
 
 R = ROOT / 'results/star_absence'
+TAG = os.environ.get('TAG', '')   # Part 3 variants: _notank, _opp, _notank_opp
 SK = ['usage', 'ast', 'tov', 'fg3a', 'fg3p', 'fta', 'oreb', 'dreb', 'blk', 'stl']
 
 
@@ -24,7 +25,7 @@ def wmean(d, col='d'):
 
 
 def main():
-    D = pd.read_parquet(R / 'deltas.parquet').dropna(subset=['team']); S = pd.read_parquet(R / 'stars.parquet')
+    D = pd.read_parquet(R / f'deltas{TAG}.parquet').dropna(subset=['team']); S = pd.read_parquet(R / 'stars.parquet')
     km = KMeans(6, n_init=20, random_state=0).fit(D[SK].values); D['type'] = km.labels_
     cent = pd.DataFrame(km.cluster_centers_, columns=SK); names = {}
     for i in range(6):
@@ -73,7 +74,7 @@ def main():
     bs = [coef(F.iloc[np.concatenate([clF[kF[i]] for i in rng.integers(0, len(kF), len(kF))])]) for _ in range(2000)]
     res['similarity'] = dict(coef=float(coef(F)), ci=np.percentile(bs, [2.5, 97.5]).round(3).tolist(), n=int(len(F)),
                              note='coef = change in delta (pts/100) per unit cosine similarity (range -1..1)')
-    json.dump(res, open(R / 'types.json', 'w'), indent=1, default=float); print(json.dumps(res, indent=1, default=float))
+    json.dump(res, open(R / f'types{TAG}.json', 'w'), indent=1, default=float); print(json.dumps(res, indent=1, default=float))
 
 
 if __name__ == '__main__':

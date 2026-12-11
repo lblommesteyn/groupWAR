@@ -1,7 +1,7 @@
 """STAR_ABSENCE.md: star absences as a natural experiment for floor raisers.
   python star_absence.py   (PC) -> results/star_absence/summary.json, deltas.parquet
 """
-import json
+import json, os
 from collections import defaultdict
 import numpy as np
 import pandas as pd
@@ -11,6 +11,8 @@ import next5 as n5
 from floor_ceiling import block_skills, SK
 
 OUT = nc.ROOT / 'results/star_absence'; OUT.mkdir(parents=True, exist_ok=True)
+TANK, OPP = os.environ.get('TANK') == '1', os.environ.get('OPP') == '1'   # Part 3 controls
+TAG = ('_notank' if TANK else '') + ('_opp' if OPP else '')
 MIN_OUT = 200.0
 
 
@@ -72,23 +74,56 @@ def main():
         by_b0[block_of[gid_row[r]][0]].append(r)
     for b0, rr in by_b0.items():
         rr = np.array(rr); res[rr] = Dt.Y[rr] - Dt.pred_rows(R[b0]['th'], R[b0]['b'], rr)
+    # Part 3: tank window and opponent strength (team records from game results)
+    TM = nc.games_table(); rec = defaultdict(list)
+    for g, (season, ) in ((g, (v[1],)) for g, v in block_of.items()):
+        if g.startswith('004') or g not in TM or g not in Dt.G:
+            continue
+        h, a, d = TM[g]; fh, fa = Dt.G[g]['final']
+        rec[(season, h)].append((d, fh - fa, g)); rec[(season, a)].append((d, fa - fh, g))
+    tank = set(); strength = {}
+    for (season, t), L in rec.items():
+        pre = [m for d, m, _ in L if d < f'{season}-03-01']
+        if pre and np.mean(np.array(pre) > 0) <= 0.4:
+            tank.update((g, t) for d, _, g in L if d >= f'{season}-03-01')
+        strength[(season, t)] = float(np.mean([m for _, m, _ in L]))
+    sv = np.array(list(strength.values())); zs = {k: (v - sv.mean()) / sv.std() for k, v in strength.items()}
+    opp_of = {}
+    for g in block_of:
+        if g in TM:
+            h, a, _ = TM[g]; opp_of[(g, h)] = a; opp_of[(g, a)] = h
+    print('tank-window team-games', len(tank), flush=True)
+    # signed residuals per (row, side) with opponent strength; beta on star-in rows
+    SR = []
+    for r in rows:
+        g = gid_row[r]; season = block_of[g][1]
+        for side, sign, t in ((0, 1.0, int(Dt.off_team[r])), (1, -1.0, int(Dt.def_team[r]))):
+            o = opp_of.get((g, t)); SR.append((r, side, sign * res[r], Dt.W[r], zs.get((season, o), 0.0), (g, t) in star_out))
+    SRa = np.array([(x[2], x[3], x[4], x[5]) for x in SR], float)
+    m_in = SRa[:, 3] == 0; beta = float(np.sum(SRa[m_in, 1] * SRa[m_in, 2] * SRa[m_in, 0]) / np.sum(SRa[m_in, 1] * SRa[m_in, 2] ** 2))
+    adj = {(x[0], x[1]): x[2] - (beta * x[4] if OPP else 0.0) for x in SR}
+    opp_mean = {k: float(np.average(SRa[SRa[:, 3] == v, 2], weights=SRa[SRa[:, 3] == v, 1])) for k, v in (('star_out', 1), ('star_in', 0))}
     # accumulate per (player, season, out flag, long flag)
-    acc = defaultdict(lambda: np.zeros(2)); team_acc = defaultdict(list)
+    acc = defaultdict(lambda: np.zeros(2)); team_acc = defaultdict(list); tank_acc = defaultdict(list)
     for r in rows:
         g = gid_row[r]; season = block_of[g][1]; w = Dt.W[r]
         for side, players, sign, t in ((0, Dt.O[r], 1.0, Dt.off_team[r]), (1, Dt.D[r], -1.0, Dt.def_team[r])):
             s = stars.get((season, int(t)))
             if s is None:
                 continue
-            out = (g, int(t)) in star_out; lng = (g, int(t)) in long_out
-            team_acc[(g, int(t))].append((sign * res[r] * w, w, out))
+            out = (g, int(t)) in star_out; lng = (g, int(t)) in long_out; v = adj[(r, side)]
+            if (g, int(t)) in tank:
+                tank_acc[(g, int(t))].append((v * w, w, out))
+                if TANK:
+                    continue
+            team_acc[(g, int(t))].append((v * w, w, out))
             for p in players:
                 pid = Dt.pids[p]
                 if pid == s:
                     continue
-                acc[(pid, season, out, False)] += [sign * res[r] * w, w]
+                acc[(pid, season, out, False)] += [v * w, w]
                 if lng:
-                    acc[(pid, season, True, True)] += [sign * res[r] * w, w]
+                    acc[(pid, season, True, True)] += [v * w, w]
     D = []
     keys = {(p, s) for p, s, _, _ in acc}
     for p, s in keys:
@@ -106,7 +141,7 @@ def main():
     for j, sk in enumerate(SK):
         D[sk] = [Z[s][Dt.pix[p], j] for p, s in zip(D.pid, D.season)]
     D['star'] = [stars.get((s_, t)) for s_, t in zip(D.season, D.team)]
-    D.to_parquet(OUT / 'deltas.parquet')
+    D.to_parquet(OUT / f'deltas{TAG}.parquet')
     SZ = pd.DataFrame([dict(season=s_, team=t, star=p, **{sk: Z[s_][Dt.pix[p], j] for j, sk in enumerate(SK)}) for (s_, t), p in stars.items()])
     SZ.to_parquet(OUT / 'stars.parquet')
     rng = np.random.default_rng(0)
@@ -134,6 +169,12 @@ def main():
     diff = lambda T_: np.average(T_.r[T_.out], weights=T_.w[T_.out]) - np.average(T_.r[~T_.out], weights=T_.w[~T_.out])
     bs = [diff(T.iloc[rng.integers(0, len(T), len(T))]) for _ in range(2000)]
     out['S2_team'] = dict(diff_pts100=float(diff(T)), ci=np.percentile(bs, [2.5, 97.5]).round(3).tolist(), out_games=int(T.out.sum()), in_games=int((~T.out).sum()))
+    out['opp_strength_mean_z'] = opp_mean; out['opp_beta'] = beta; out['tank_window_team_games'] = len(tank)
+    tg2 = [(sum(a for a, _, _ in v) / sum(w for _, w, _ in v), sum(w for _, w, _ in v), v[0][2]) for v in tank_acc.values()]
+    T2 = pd.DataFrame(tg2, columns=['r', 'w', 'out'])
+    if T2.out.sum() > 10 and (~T2.out).sum() > 10:
+        bs2 = [diff(T2.iloc[rng.integers(0, len(T2), len(T2))]) for _ in range(2000)]
+        out['S2_inside_tank_window'] = dict(diff_pts100=float(diff(T2)), ci=np.percentile(bs2, [2.5, 97.5]).round(3).tolist(), out_games=int(T2.out.sum()), in_games=int((~T2.out).sum()))
     # S3: cross-season r
     P = E.pivot_table(index='pid', columns='season', values='d'); pairs = []
     for s in sorted(P.columns)[:-1]:
@@ -143,7 +184,7 @@ def main():
         a = np.array(pairs); r = np.corrcoef(a.T)[0, 1]
         bsr = [np.corrcoef(a[i].T)[0, 1] for i in (rng.integers(0, len(a), len(a)) for _ in range(2000))]
         out['S3_trait'] = dict(r=float(r), ci=np.percentile(bsr, [2.5, 97.5]).round(3).tolist(), pairs=len(a))
-    nc.jdump(out, OUT / 'summary.json'); print(json.dumps(out, indent=1))
+    nc.jdump(out, OUT / f'summary{TAG}.json'); print(json.dumps(out, indent=1))
 
 
 if __name__ == '__main__':
