@@ -75,3 +75,63 @@ played by players on the team's 2025-26 roster).
 ## Results
 
 To be added below this line after the runs, without changing anything above.
+
+## Results (2026-12-11, after the protocol above, cee016b; code e.g. actions.py, scheme_fp.py; `results/scheme/fp.json`)
+
+**Implementation note, fixed before any result:** the ball holder drops out mid-dribble in about a quarter of frames,
+so holding runs bridge gaps of ≤ 1 s when the same offensive player holds on both sides.
+
+**Data:** 116,849 half-court possessions in 2025-26 and 53,801 in 2026-27. Tokens per 100 possessions in 2025-26:
+
+| token | per 100 | token | per 100 | token | per 100 |
+|---|---|---|---|---|---|
+| PASS_SWING | 78 | OFFSCR | 13 | ISO | 8 |
+| CUT | 66 | SHOT_MID | 13 | POST | 6 |
+| DRIVE | 34 | SHOT_RIM | 12 | DHO | 5 |
+| BS | 31 | PASS_KICK | 10 | | |
+| PASS_OTHER | 27 | PASS_SKIP | 8 | | |
+| SHOT_3 | 24 | PASS_ENTRY | 8 | | |
+
+**F1 (primary) fails.** Identifying a team from half its games (odd vs even):
+
+| | games per half | action fingerprint | box-score style |
+|---|---|---|---|
+| 2025-26 | 20 | 72% | 82% |
+| 2026-27 | 9 | 40% | 25% |
+
+Pooled difference +0.03 (CI −0.10 to +0.15). The action fingerprint identifies teams well above chance (3%), but no
+better than nine box-score style stats. It does better with fewer games and worse with more.
+
+**F2: team fingerprints do not carry across seasons.**
+- Against the 30 teams of 2025-26, a team's own 2025-26 fingerprint is the closest match to its 2026-27 one for only
+  7% of teams; its median rank is 11.5 of 30.
+- Coach change: +0.24 on distance (CI −0.57 to +1.16). Roster continuity: −1.19 (CI −3.17 to +0.61). Neither is
+  established.
+- Six offseason coach changes: CHI, DAL, MIL, NOP, ORL, POR.
+- **Caveat that may explain much of F2:** the two seasons come from different data providers (Game Pulse vs
+  CourtSketch) and different parts of the season (January–June vs October–November). Token rates shift
+  league-wide between them, so cross-season distance mixes scheme change with measurement change. F2 cannot
+  separate them.
+
+**F3: what a player does travels with him.** Shares of each player's holding runs and passes (≥ 300 runs in both
+seasons; 163 stayers, 41 movers):
+
+| share | r stayers | r movers | difference CI |
+|---|---|---|---|
+| ball screens as handler | 0.91 | 0.81 | −0.01 to +0.23 |
+| DHO share of passes | 0.82 | 0.74 | −0.06 to +0.25 |
+| drives | 0.80 | 0.83 | −0.14 to +0.10 |
+| post-ups | 0.52 | 0.68 | −0.37 to +0.05 |
+| isolations | 0.50 | 0.51 | −0.26 to +0.27 |
+
+**What this says.**
+- A player's action mix (how often he drives, posts, isolates, handles ball screens, hands off) belongs to the
+  player. Movers keep it almost as well as stayers.
+- Together with SCHEME_SEASON Part A, this splits the scheme question:
+  - **what** a player does travels with him;
+  - **how well his passing and shot-vs-pass decisions grade** (DQ) does not, and takes on the new team's level.
+- The scheme shows up in the value of the options around a player, not in his own action choices.
+- Team-level fingerprints are measurable within a season but not better than box-score style, and the cross-season
+  test is confounded by the provider change.
+- A scheme-aware value model should condition on the team's option structure (who is open, where, after which
+  action), not on its action counts.

@@ -1,0 +1,280 @@
+{
+ "F1_2025": {
+  "teams": 30,
+  "fingerprint_acc": 0.7166666666666667,
+  "box_acc": 0.8166666666666667,
+  "games_per_half": 20.5
+ },
+ "F1_2026": {
+  "teams": 30,
+  "fingerprint_acc": 0.4,
+  "box_acc": 0.25,
+  "games_per_half": 9.0
+ },
+ "F1": {
+  "diff": 0.025,
+  "ci": [
+   -0.1,
+   0.15
+  ],
+  "pass_": false
+ },
+ "F2": {
+  "teams": 30,
+  "coach_changes": 6,
+  "coach_coef": 0.23970003448901445,
+  "coach_ci": [
+   -0.569,
+   1.164
+  ],
+  "continuity_coef": -1.189416792871121,
+  "continuity_ci": [
+   -3.167,
+   0.611
+  ],
+  "own_team_rank_median": 11.5,
+  "own_team_top1": 0.06666666666666667,
+  "table": [
+   {
+    "team": "ATL",
+    "dist": 4.371,
+    "coach": 0,
+    "continuity": 0.683
+   },
+   {
+    "team": "BOS",
+    "dist": 8.477,
+    "coach": 0,
+    "continuity": 0.804
+   },
+   {
+    "team": "CLE",
+    "dist": 5.155,
+    "coach": 0,
+    "continuity": 0.733
+   },
+   {
+    "team": "NOP",
+    "dist": 5.626,
+    "coach": 1,
+    "continuity": 0.899
+   },
+   {
+    "team": "CHI",
+    "dist": 5.928,
+    "coach": 1,
+    "continuity": 0.673
+   },
+   {
+    "team": "DAL",
+    "dist": 8.411,
+    "coach": 1,
+    "continuity": 0.561
+   },
+   {
+    "team": "DEN",
+    "dist": 7.535,
+    "coach": 0,
+    "continuity": 0.751
+   },
+   {
+    "team": "GSW",
+    "dist": 5.669,
+    "coach": 0,
+    "continuity": 0.725
+   },
+   {
+    "team": "HOU",
+    "dist": 6.844,
+    "coach": 0,
+    "continuity": 0.757
+   },
+   {
+    "team": "LAC",
+    "dist": 6.388,
+    "coach": 0,
+    "continuity": 0.623
+   },
+   {
+    "team": "LAL",
+    "dist": 6.448,
+    "coach": 0,
+    "continuity": 0.385
+   },
+   {
+    "team": "MIA",
+    "dist": 6.499,
+    "coach": 0,
+    "continuity": 0.585
+   },
+   {
+    "team": "MIL",
+    "dist": 6.105,
+    "coach": 1,
+    "continuity": 0.434
+   },
+   {
+    "team": "MIN",
+    "dist": 6.944,
+    "coach": 0,
+    "continuity": 0.666
+   },
+   {
+    "team": "BKN",
+    "dist": 5.866,
+    "coach": 0,
+    "continuity": 0.641
+   },
+   {
+    "team": "NYK",
+    "dist": 6.224,
+    "coach": 0,
+    "continuity": 0.92
+   },
+   {
+    "team": "ORL",
+    "dist": 6.755,
+    "coach": 1,
+    "continuity": 0.961
+   },
+   {
+    "team": "IND",
+    "dist": 5.297,
+    "coach": 0,
+    "continuity": 0.787
+   },
+   {
+    "team": "PHI",
+    "dist": 6.154,
+    "coach": 0,
+    "continuity": 0.473
+   },
+   {
+    "team": "PHX",
+    "dist": 6.01,
+    "coach": 0,
+    "continuity": 0.79
+   },
+   {
+    "team": "POR",
+    "dist": 5.834,
+    "coach": 1,
+    "continuity": 0.807
+   },
+   {
+    "team": "SAC",
+    "dist": 6.315,
+    "coach": 0,
+    "continuity": 0.681
+   },
+   {
+    "team": "SAS",
+    "dist": 5.95,
+    "coach": 0,
+    "continuity": 0.978
+   },
+   {
+    "team": "OKC",
+    "dist": 5.898,
+    "coach": 0,
+    "continuity": 0.718
+   },
+   {
+    "team": "TOR",
+    "dist": 5.256,
+    "coach": 0,
+    "continuity": 0.885
+   },
+   {
+    "team": "UTA",
+    "dist": 7.644,
+    "coach": 0,
+    "continuity": 0.634
+   },
+   {
+    "team": "MEM",
+    "dist": 4.858,
+    "coach": 0,
+    "continuity": 0.685
+   },
+   {
+    "team": "WAS",
+    "dist": 6.764,
+    "coach": 0,
+    "continuity": 0.702
+   },
+   {
+    "team": "DET",
+    "dist": 5.651,
+    "coach": 0,
+    "continuity": 0.844
+   },
+   {
+    "team": "CHA",
+    "dist": 7.07,
+    "coach": 0,
+    "continuity": 0.555
+   }
+  ],
+  "coach_list": [
+   "CHI",
+   "DAL",
+   "MIL",
+   "NOP",
+   "ORL",
+   "POR"
+  ]
+ },
+ "F3": {
+  "drive": {
+   "stayers": 163,
+   "movers": 41,
+   "r_stay": 0.798,
+   "r_move": 0.83,
+   "diff_ci": [
+    -0.135,
+    0.104
+   ]
+  },
+  "post": {
+   "stayers": 163,
+   "movers": 41,
+   "r_stay": 0.517,
+   "r_move": 0.676,
+   "diff_ci": [
+    -0.368,
+    0.054
+   ]
+  },
+  "iso": {
+   "stayers": 163,
+   "movers": 41,
+   "r_stay": 0.501,
+   "r_move": 0.508,
+   "diff_ci": [
+    -0.257,
+    0.267
+   ]
+  },
+  "bs": {
+   "stayers": 163,
+   "movers": 41,
+   "r_stay": 0.905,
+   "r_move": 0.814,
+   "diff_ci": [
+    -0.01,
+    0.234
+   ]
+  },
+  "dho": {
+   "stayers": 163,
+   "movers": 41,
+   "r_stay": 0.819,
+   "r_move": 0.741,
+   "diff_ci": [
+    -0.063,
+    0.246
+   ]
+  }
+ }
+}
