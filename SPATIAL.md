@@ -122,3 +122,18 @@ adding them changes neither held-out stints nor pregame log loss. No live shadow
   point per 100 per player, below what plus-minus noise lets a prior use with one tracked half-season.
 - It is the same pattern as SCHEME_SEASON and STAR_ABSENCE: real, player-owned tracking effects that are too small
   to move a rating or a pregame forecast measurably.
+
+## Results: G2b, actual points (2026-12-11; `results/spatial/gates.json`)
+
+| skill | G2 on EPV (per SD) | G2b on actual points (per SD) |
+|---|---|---|
+| OFF1 finds space | +0.0046 (+0.0033, +0.0060) | +0.0026 (−0.0058, +0.0120) |
+| OFF2 open at catch | +0.0016 (+0.0004, +0.0028) | −0.0003 (−0.0081, +0.0083) |
+| DEF1 cover | −0.0007 (−0.0018, +0.0001) | +0.0006 (−0.0062, +0.0078) |
+
+**The points check is inconclusive.**
+- Possession points are about seven times noisier than EPV, so the CIs are wide enough to include both zero and
+  the EPV-sized effect.
+- OFF1 keeps the EPV result's sign at about half its size. OFF2 does not.
+- So the G2 result is confirmed as better positions. Whether it converts to more points is not established with
+  one tracked half-season.
