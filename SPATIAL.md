@@ -137,3 +137,27 @@ adding them changes neither held-out stints nor pregame log loss. No live shadow
 - OFF1 keeps the EPV result's sign at about half its size. OFF2 does not.
 - So the G2 result is confirmed as better positions. Whether it converts to more points is not established with
   one tracked half-season.
+
+## Results: amendment 1 (2026-12-11; `results/spatial/gates_amend1.json`)
+
+**Implementation note:** the first two runs were killed. They were thrashing in swap while sharing the 17 GB Mac with
+another job. This run was alone, with OMP_NUM_THREADS=6. The code is unchanged.
+
+| skill | split-half | r stayers | r movers (CI) | G1 | G2 per SD (CI) | G2 | G2b actual points (CI) | corr with usage |
+|---|---|---|---|---|---|---|---|---|
+| OFF1 (reference) | 0.81 | 0.83 | 0.76 | pass | +0.0046 (+0.0033, +0.0060) | pass | +0.0026 (−0.0058, +0.0120) | −0.54 |
+| **OFF1b ignore-adjusted** | 0.75 | 0.75 | 0.72 (0.62, 0.82) | **pass** | **+0.0042** (+0.0030, +0.0054) | **pass** | +0.0031 (−0.0047, +0.0096) | **−0.30** |
+| **OFF3 moves into space** | 0.68 | 0.79 | 0.58 (0.43, 0.72) | **pass** | **+0.0050** (+0.0036, +0.0063) | **pass** | −0.0032 (−0.0099, +0.0047) | −0.60 |
+
+**Applying the pre-registered readings:**
+- **OFF1b keeps OFF1's value** (+0.0042 against +0.0046) once the defender's sag is in the baseline, and its link to
+  usage halves (−0.30 against −0.54). So OFF1's value did **not** come from being left alone: most of it is the
+  player finding space beyond how much his defender helps off him.
+- **OFF3 does not meet its reading.** It passes G1 and G2, but its correlation with usage is more negative (−0.60),
+  not less. Moving into space off the ball is largely what low-usage, off-ball roles do; stars have the ball. So
+  OFF3 mixes skill with role. Movers also keep it less well (0.58 against 0.79).
+- **Actual points** (G2b) stay inconclusive for all three, as before. Possession points are about seven times
+  noisier than EPV.
+
+**Conclusion:** the ignore-adjusted "finds space" (OFF1b) is the cleanest spatial skill. It is player-owned, worth
+possession value beyond DUNCAN-2 and box rates, and only weakly tied to usage.

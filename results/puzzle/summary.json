@@ -1,0 +1,190 @@
+{
+ "P1_2025": {
+  "team_games": 1276,
+  "stat": 550.8426447990762,
+  "null_median": 41.454034214349534,
+  "p": 0.0,
+  "top_slopes": [
+   {
+    "coverage": "depth_c",
+    "token": "BS",
+    "slope_sd": 3.003
+   },
+   {
+    "coverage": "gap_c",
+    "token": "BS",
+    "slope_sd": -2.828
+   },
+   {
+    "coverage": "depth_c",
+    "token": "OFFSCR",
+    "slope_sd": 2.081
+   },
+   {
+    "coverage": "gap_c",
+    "token": "OFFSCR",
+    "slope_sd": -2.078
+   },
+   {
+    "coverage": "depth_c",
+    "token": "PASS_SKIP",
+    "slope_sd": -1.516
+   },
+   {
+    "coverage": "gap_c",
+    "token": "PASS_SKIP",
+    "slope_sd": 1.418
+   },
+   {
+    "coverage": "depth_c",
+    "token": "PASS_ENTRY",
+    "slope_sd": -0.957
+   },
+   {
+    "coverage": "gap_c",
+    "token": "PASS_ENTRY",
+    "slope_sd": 0.871
+   }
+  ]
+ },
+ "P1_2026": {
+  "team_games": 492,
+  "stat": 261.27127817952487,
+  "null_median": 43.516066608985724,
+  "p": 0.0,
+  "top_slopes": [
+   {
+    "coverage": "gap_c",
+    "token": "OFFSCR",
+    "slope_sd": -1.546
+   },
+   {
+    "coverage": "depth_c",
+    "token": "OFFSCR",
+    "slope_sd": 1.522
+   },
+   {
+    "coverage": "depth_c",
+    "token": "BS",
+    "slope_sd": 1.313
+   },
+   {
+    "coverage": "gap_c",
+    "token": "BS",
+    "slope_sd": -1.19
+   },
+   {
+    "coverage": "gap_c",
+    "token": "PASS_KICK",
+    "slope_sd": 0.731
+   },
+   {
+    "coverage": "depth_c",
+    "token": "PASS_KICK",
+    "slope_sd": -0.717
+   },
+   {
+    "coverage": "depth_c",
+    "token": "PASS_SKIP",
+    "slope_sd": -0.684
+   },
+   {
+    "coverage": "depth_c",
+    "token": "ISO",
+    "slope_sd": -0.673
+   }
+  ]
+ },
+ "P2": {
+  "split_half_r": 0.380450463141188,
+  "teams": 30,
+  "payoff_r": -0.13579863036392764,
+  "note": "payoff exploratory, 30 teams"
+ },
+ "P3": {
+  "rows": 430,
+  "r": -0.032400156299201746,
+  "ci": [
+   -0.143,
+   0.076
+  ]
+ },
+ "P3_playoff_mix": {
+  "BS": {
+   "reg": 30.5,
+   "playoffs": 36.48
+  },
+  "CUT": {
+   "reg": 66.08,
+   "playoffs": 67.93
+  },
+  "DRIVE": {
+   "reg": 33.35,
+   "playoffs": 36.79
+  },
+  "POST": {
+   "reg": 6.14,
+   "playoffs": 5.15
+  },
+  "ISO": {
+   "reg": 7.31,
+   "playoffs": 9.34
+  },
+  "OFFSCR": {
+   "reg": 12.73,
+   "playoffs": 15.72
+  },
+  "DHO": {
+   "reg": 5.11,
+   "playoffs": 6.73
+  },
+  "PASS_ENTRY": {
+   "reg": 8.29,
+   "playoffs": 7.9
+  },
+  "PASS_KICK": {
+   "reg": 10.14,
+   "playoffs": 10.44
+  },
+  "PASS_SKIP": {
+   "reg": 8.43,
+   "playoffs": 7.6
+  },
+  "PASS_SWING": {
+   "reg": 77.11,
+   "playoffs": 80.42
+  },
+  "PASS_OTHER": {
+   "reg": 26.24,
+   "playoffs": 28.2
+  },
+  "SHOT_RIM": {
+   "reg": 12.22,
+   "playoffs": 13.18
+  },
+  "SHOT_MID": {
+   "reg": 12.17,
+   "playoffs": 14.28
+  },
+  "SHOT_3": {
+   "reg": 23.47,
+   "playoffs": 25.07
+  }
+ },
+ "P4": {
+  "possessions": 105865,
+  "mismatch_coef_per_sd": 0.002020630959481606,
+  "ci": [
+   0.00045,
+   0.00353
+  ],
+  "fs_coef": 0.017836193266382753,
+  "pass": false
+ },
+ "P5": {
+  "nop27_to_orl26": 5.057176086856359,
+  "nop27_to_nop26": 5.626472438648681,
+  "nop27_to_others_median": 5.838002326350162,
+  "rank_of_orl26": 10
+ }
+}

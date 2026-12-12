@@ -83,3 +83,46 @@ teams. Descriptive only.
 ## Results
 
 To be added below this line after the runs, without changing anything above.
+
+## Results (2026-12-11, after the protocol above, 25a2687; `results/puzzle/summary.json`)
+
+The first attempt was killed (swap thrashing alongside another job), then rerun alone with the code unchanged.
+
+**P1 (primary) passes: offenses change their action mix with the coverage they face.**
+- 2025-26: statistic 551 against a permutation-null median of 41, p < 0.0005, over 1,276 team-games.
+- 2026-27 replication: 261 against 44, p < 0.0005, over 492 team-games.
+- The largest slopes are on ball screens and off-ball screens, against screener-defender depth (+) and gap (−) in
+  both seasons. Depth and gap are strongly collinear, so the individual slopes (±2–3 SD) offset each other and are
+  not interpretable one by one. The joint test, which keeps that collinearity in its null, is the claim.
+
+**P2:**
+- Team adaptiveness has split-half r 0.38 across 30 teams. Some teams adapt consistently more than others.
+- Its link to payoff is r −0.14 (exploratory): no sign that adapting more pays.
+
+**P3 fails:**
+- Teams do not shift toward the actions that worked for them early in the season: r −0.03 (CI −0.14, +0.08), 430
+  team × token pairs.
+- Regular season to playoffs, per 100 half-court possessions:
+
+  | action | regular season | playoffs |
+  |---|---|---|
+  | ball screens | 30.5 | 36.5 |
+  | isolations | 7.3 | 9.3 |
+  | off-ball screens | 12.7 | 15.7 |
+  | handoffs | 5.1 | 6.7 |
+  | drives | 33.4 | 36.8 |
+  | post-ups | 6.1 | 5.2 |
+  | mid-range shots | 12.2 | 14.3 |
+
+**P4 fails, in the wrong direction.**
+- Lineup-system mismatch is +0.0020 per SD (CI +0.0005, +0.0035): more mismatch goes with slightly *better*
+  possessions.
+- Over the same possessions, the lineup's summed finds-space skill is +0.018 per SD.
+- The mismatch measure is a distance, so it cannot tell a lineup with more creation than the system calls (likely
+  good) from one with less (likely bad). A directional version (surplus vs deficit per action) would be a new,
+  separately registered test.
+
+**P5 (Mosley, descriptive):**
+- NOP 2026-27's fingerprint is closer to Mosley's ORL 2025-26 (distance 5.06) than to NOP's own 2025-26 (5.63) or the
+  median other team (5.84).
+- ORL 2025-26 ranks 10th closest of 30, so this is a lean, with the provider change as a caveat.

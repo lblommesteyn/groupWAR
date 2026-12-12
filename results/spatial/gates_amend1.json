@@ -1,0 +1,68 @@
+{
+ "OFF1b_baseline_r2_2026": 0.3556216169044978,
+ "OFF1b_splithalf_2026": 0.7494391038179629,
+ "OFF1b_baseline_r2_2027": 0.36520412896348053,
+ "OFF1b_splithalf_2027": 0.6844939878625681,
+ "OFF1b_G1": {
+  "split_half_2026": 0.7494391038179629,
+  "r_stayers": 0.7527215421171023,
+  "r_movers": 0.7228631707466352,
+  "ci_movers": [
+   0.617,
+   0.816
+  ],
+  "stayers": 248,
+  "movers": 84,
+  "pass_": true
+ },
+ "OFF1b_corr_usage": -0.3024820651989578,
+ "OFF3_baseline_r2_2026": 0.17675742492316904,
+ "OFF3_splithalf_2026": 0.6836279563527135,
+ "OFF3_baseline_r2_2027": 0.16829557757517533,
+ "OFF3_splithalf_2027": 0.631123983285107,
+ "OFF3_G1": {
+  "split_half_2026": 0.6836279563527135,
+  "r_stayers": 0.7915053107719405,
+  "r_movers": 0.5832227688487079,
+  "ci_movers": [
+   0.429,
+   0.724
+  ],
+  "stayers": 264,
+  "movers": 88,
+  "pass_": true
+ },
+ "OFF3_corr_usage": -0.6039687377517897,
+ "OFF1b_G2": {
+  "coef_pts_per_poss_per_sd": 0.004167419247800932,
+  "ci": [
+   0.00304,
+   0.00535
+  ],
+  "possessions": 107008,
+  "pass_": true
+ },
+ "OFF1b_G2b_points": {
+  "coef_pts_per_poss_per_sd": 0.003058758556007456,
+  "ci": [
+   -0.00469,
+   0.00957
+  ]
+ },
+ "OFF3_G2": {
+  "coef_pts_per_poss_per_sd": 0.005009643970219966,
+  "ci": [
+   0.00361,
+   0.00634
+  ],
+  "possessions": 107008,
+  "pass_": true
+ },
+ "OFF3_G2b_points": {
+  "coef_pts_per_poss_per_sd": -0.003198039283492321,
+  "ci": [
+   -0.00992,
+   0.00469
+  ]
+ }
+}
